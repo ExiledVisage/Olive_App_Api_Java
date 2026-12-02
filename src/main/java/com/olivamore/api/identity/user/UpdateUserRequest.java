@@ -20,7 +20,8 @@ record UpdateUserRequest(
 	@Size(max = 255, message = MessageKeys.SIZE_MAX)
 	String email,
 
-	@Size(min = 8, message = MessageKeys.SIZE_MIN)
+	/** Verilirse bos olamaz; en kisa uzunluk simdilik yok (docs/MULTI_TENANCY.md). */
+	@Size(min = 1, message = MessageKeys.REQUIRED)
 	String password,
 
 	Patch<List<String>> roles) {

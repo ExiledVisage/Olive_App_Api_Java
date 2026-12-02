@@ -34,7 +34,6 @@ class PlatformCompanies {
 	private static final Pattern SLUG = Pattern.compile("[a-z][a-z0-9]{1,39}");
 	private static final int MAX_NAME = 255;
 	private static final int MAX_CODE = 20;
-	private static final int MIN_PASSWORD = 8;
 	static final String INACTIVE = "Şirket pasif; girmeden önce etkinleştirin.";
 
 	/** Liste satiri: sirketin ozeti (yalniz sayilar). */
@@ -235,10 +234,9 @@ class PlatformCompanies {
 	}
 
 	private static void password(String value, String field, ValidationErrors errors) {
+		// Simdilik en kisa uzunluk yok (demo hesaplari 123); surumden once geri gelir
 		if (value == null || value.isBlank()) {
 			errors.add(field, MessageKeys.REQUIRED);
-		} else if (value.length() < MIN_PASSWORD) {
-			errors.add(field, MessageKeys.SIZE_MIN, "min", MIN_PASSWORD);
 		}
 	}
 

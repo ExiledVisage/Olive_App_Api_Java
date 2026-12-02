@@ -491,26 +491,6 @@
       }
     }
   }, {
-    "name" : "users update kisa sifre",
-    "method" : "PATCH",
-    "path" : "/api/users/10",
-    "body" : {
-      "name" : "X",
-      "email" : "test@olivamore.com",
-      "password" : "kisa"
-    },
-    "status" : 422,
-    "headers" : { },
-    "response" : {
-      "title" : "Unprocessable Content",
-      "status" : 422,
-      "detail" : "The password field must be at least 8 characters.",
-      "instance" : "/api/users/10",
-      "errors" : {
-        "password" : [ "The password field must be at least 8 characters." ]
-      }
-    }
-  }, {
     "name" : "user roles bos",
     "method" : "PATCH",
     "path" : "/api/users/10/roles",

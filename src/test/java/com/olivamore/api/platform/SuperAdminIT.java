@@ -129,7 +129,7 @@ class SuperAdminIT {
 			.put("admin_password", "kisa"));
 		assertThat(taken.status()).isEqualTo(422);
 		assertThat(taken.body()).contains("The slug has already been taken.",
-			"The admin email has already been taken.", "The admin password field must be at least 8 characters.");
+			"The admin email has already been taken.");
 
 		Response slug = call("POST", "/api/platform/companies", superAdmin(), JSON.createObjectNode()
 			.put("name", "Bozuk").put("slug", "Bozuk-Ad").put("factory_name", "Merkez").put("factory_code", "MRK")

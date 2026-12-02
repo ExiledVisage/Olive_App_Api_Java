@@ -30,7 +30,7 @@ class IdentityScenarioIT {
 			.mask("<jwt>|[\\w-]+\\.[\\w-]+\\.[\\w-]+")
 			.mask("<refresh>|[\\w-]{43}")
 			.run()
-			.assertPassed(50);
+			.assertPassed(49);
 	}
 
 }

@@ -277,8 +277,8 @@ kalkti); sirketi ve ilk admini super admin acar, calisanlari sirketin admini (Ku
   | `POST /api/platform/companies/{id}/enter`, `POST /api/platform/exit` | sirkete admin olarak gir / cik |
   | `GET /api/platform/audit-log?company_id=&limit=` | denetim kaydi, en yeni once |
 
-  Sirket acma once butun alanlari denetler (kisa ad bicimi ve tekilligi, e-posta butun sistemde tekil, sifre en az
-  8), sonra semayi kurar, migration'in actigi ilk fabrikaya verilen adi ve kodu yazar, admini acar.
+  Sirket acma once butun alanlari denetler (kisa ad bicimi ve tekilligi, e-posta butun sistemde tekil, sifre bos
+  olamaz), sonra semayi kurar, migration'in actigi ilk fabrikaya verilen adi ve kodu yazar, admini acar.
 - **Sirkete girme:** oturumda `acting_company_id`. O oturumun istekleri sirketin semasinda ve rolunde, admin
   yetkisiyle (fabrika secimi normal); `/api/auth/me` rollerde `super_admin` ve `admin`. Cikinca ya da sirket
   pasiflesince oturum girmemis hale doner. Super adminin platform satirini sirketin rolu gormez; kendi kaydi sistem
@@ -292,8 +292,9 @@ kalkti); sirketi ve ilk admini super admin acar, calisanlari sirketin admini (Ku
   ve admini ile baslar, dogrulama once, sirkete girip cikma ve denetim, pasif sirket (kullanicilari ve super admin
   disarida), ek admin.
 
-Acik: ilk adminin (ve adminin actigi calisanin) ilk giriste sifresini degistirmesi zorunlu olsun mu (oneri: evet,
-demo veride kapali).
+Karar (kullanici, 2026-12-03): simdilik ilk giriste sifre degistirme zorunlu degil; demo hesaplarinin hepsi `123`.
+Uygulamadan acilan hesaplarda da en kisa sifre uzunlugu kaldirildi (kullanici ekle/duzenle, sirket acma, ek admin);
+yalniz sunucudaki super admin komutu en az 8 ister.
 
 ## Surumden once sart
 
@@ -303,6 +304,8 @@ Gercek bir sirket sisteme girmeden once yapilmadan surum cikmaz:
 - Yerel ve sunucu veritabaninda uygulamanin superuser olmayan rollerle calistigi dogrulanmis olmali (RLS superuser'a
   uygulanmaz).
 - Yedekleme (sirket basina) ve geri yukleme denenmis olmali.
+- Sifre kurallari geri gelmeli: en az 8 karakter (2026-12-03'te demo icin kaldirildi), istenirse ilk giriste sifre
+  degistirme.
 
 ## Fikir: sirket geneli yonetici arayuzu (simdilik yapilmayacak)
 

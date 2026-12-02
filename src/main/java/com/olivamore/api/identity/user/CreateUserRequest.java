@@ -18,8 +18,8 @@ record CreateUserRequest(
 	@Size(max = 255, message = MessageKeys.SIZE_MAX)
 	String email,
 
+	/** Simdilik en kisa uzunluk yok (demo hesaplari 123); surumden once geri gelir (docs/MULTI_TENANCY.md). */
 	@NotBlank(message = MessageKeys.REQUIRED)
-	@Size(min = 8, message = MessageKeys.SIZE_MIN)
 	String password,
 
 	List<String> roles) {
