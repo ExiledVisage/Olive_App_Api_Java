@@ -36,4 +36,4 @@ insert into stage_extension_types (id, key, name, description) values
 	(5, 'pre_settling', 'Pre-settling', 'Bu asamada urun on dinlendirme tankina alinir; asama tank bosaltilinca tamamlanir, fark tortu olur.'),
 	(6, 'timer', 'Timer', 'Bu asamada makine suresi kronometreyle olculur; makine bitirilmeden asama tamamlanmaz.'),
 	(7, 'yield', 'Yield', 'Bu asamada randiman hesaplanir: on dinlendirmeden son tanka giden yag / sikima giren zeytin x 100 (kg); elle degistirilirse hesaplanan deger ve sapma orani kaydedilir.'),
-	(8, 'machine_route', 'Machine Route', 'Bu asamada parti sirayla makinelerden gecer (Kirici, Malaksor...); her makine icin sure ve olcumler girilen bir adim acilir. Kronometre baslamadan adim baslamaz, acik adim varken kronometre bitmez.');
+	(8, 'machine_route', 'Machine Route', 'Bu asamada parti sirayla makinelerden gecer (Kirici, Malaksor...); her makine icin sure ve olcumler girilen bir adim acilir. Makineler sirayla calisir; 1. adim kronometreyi baslatir, acik adim varken kronometre bitmez.');

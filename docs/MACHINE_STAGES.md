@@ -33,6 +33,7 @@ Boşalt'tan sonra yaglar son tankta karismistir, parti basina filtrelenmis yag o
 1. **Zeytinyagi kilo ile tutulur** (fabrika standardi). Gemlik/Ayvalik zeytinyagi tiplerinin birimi KG olur.
    Cevrim zaten ortak (`UnitConversion`, yogunluk 0.916 kg/L): tanklar litre kalabilir, dolum litre gosterir.
 2. **Ayiklama:** veri girisi yok, yalniz surec asamasi. Kilo alani kalkar. Fire = 1. tartim - 2. tartim, hesaplanir.
+   Seed'de kronometresi var (`timer`, 2026-11-27): Baslat / Bitir ile ayiklama suresi olculur.
 3. **Kalan zeytin** = 2. tartimin miktari; randiman ve pirina hesabi bunun uzerinden. Gruplarda grubun kilosu.
 4. **Sikim: Baslat / Bitir.**
    - Baslat: sure sayaci, alanlar kilitli.

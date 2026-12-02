@@ -244,10 +244,13 @@ final class DemoFactory {
 			return false;
 		}
 
+		// Ayiklama kronometreyle
+		machine(operator, batch, stages.get(1), "start");
 		BigDecimal foreign = scale(batch.kg.multiply(decimal(0.004, 0.015)), 1);
 		if (!later(25, 50)) {
 			return false;
 		}
+		machine(operator, batch, stages.get(1), "finish");
 		complete(operator, batch, stages.get(1), null);
 
 		BigDecimal sorted = scale(batch.kg.subtract(foreign), 1);
@@ -337,40 +340,38 @@ final class DemoFactory {
 	}
 
 	/**
-	 * Sikim: kronometre calisirken parti sirayla Kirici, Malaksor, Dekantor, Separator'dan gecer. Akis surekli
-	 * oldugu icin bir sonraki makine oncekisi bitmeden baslar; malaksor 30-50 dk.
+	 * Sikim: parti sirayla Kirici, Malaksor, Dekantor, Separator'dan gecer; makine onceki bitince baslar, 1. makine
+	 * kronometreyi de baslatir. Malaksor 30-50 dk. Olcumler cogunlukla bitiste, arada bir sonradan girilir.
 	 */
 	private boolean pressing(String operator, Batch batch, long stage, BigDecimal kg) {
 		String steps = "/api/batch-processes/" + process(batch, stage) + "/machine-runs/";
-		machine(operator, batch, stage, "start");
 		api.post(operator, steps + "1/start", Map.of());
-		if (!later(2, 4)) {
-			return false;
-		}
-		api.post(operator, steps + "2/start", Map.of());
 		if (!later(12, 20)) {
 			return false;
 		}
 		api.post(operator, steps + "1/finish", body("values", body("elek_capi", between(5, 7),
 			"devir", between(2800, 3000), "hamur_sicakligi", tenth(22, 27), "besleme_debisi", between(1800, 2400))));
-		if (!later(18, 30)) {
+		api.post(operator, steps + "2/start", Map.of());
+		if (!later(30, 50)) {
 			return false;
 		}
-		api.post(operator, steps + "2/finish", body("values", body("sicaklik", tenth(25, 28.5),
+		Map<String, Object> malaxer = body("sicaklik", tenth(25, 28.5),
 			"devir", between(18, 25), "inert_gaz", random.nextDouble() < 0.2, "ceket_suyu_sicakligi", tenth(30, 38),
-			"hazne_dolulugu", kg, "mikro_talk", random.nextDouble() < 0.25 ? tenth(0.5, 2) : null)));
-		api.post(operator, steps + "3/start", Map.of());
-		if (!later(2, 4)) {
-			return false;
+			"hazne_dolulugu", kg, "mikro_talk", random.nextDouble() < 0.25 ? tenth(0.5, 2) : null);
+		boolean afterwards = random.nextDouble() < 0.3;
+		api.post(operator, steps + "2/finish", afterwards ? Map.of() : body("values", malaxer));
+		if (afterwards) {
+			api.patch(operator, steps + "2", body("values", malaxer));
 		}
-		api.post(operator, steps + "4/start", Map.of());
+		api.post(operator, steps + "3/start", Map.of());
 		if (!later(15, 25)) {
 			return false;
 		}
 		api.post(operator, steps + "3/finish", body("values", body("devir", between(3000, 3400),
 			"debi", between(1800, 2200), "su_ilavesi", tenth(0, 8), "diferansiyel_devir", tenth(8, 15),
 			"su_sicakligi", tenth(25, 30), "yag_cikis_sicakligi", tenth(24, 28))));
-		if (!later(2, 5)) {
+		api.post(operator, steps + "4/start", Map.of());
+		if (!later(4, 8)) {
 			return false;
 		}
 		api.post(operator, steps + "4/finish", body("values", body("devir", between(6500, 7200),

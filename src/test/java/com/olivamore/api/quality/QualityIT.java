@@ -134,7 +134,7 @@ class QualityIT {
 		assertThat(first.get("ok").asBoolean()).isTrue();
 		assertThat(first.get("cap_ok").isNull()).isTrue();
 
-		JsonNode off = data(api.post(path + "/filling-checks", Map.of("weights", List.of(target + 50),
+		JsonNode off = data(api.post(path + "/filling-checks", Map.of("weights", List.of(target * 1.2),
 			"coding_ok", false)));
 		assertThat(off.get("checks").get(1).get("weight_ok").asBoolean()).isFalse();
 		assertThat(off.get("summary").get("failed_count").asInt()).isEqualTo(1);

@@ -39,8 +39,9 @@ public class MachineRuns {
 		Long busyBatchProcessId) {
 	}
 
+	/** @param missingValues bitmis ama zorunlu olcumu eksik ("veri bekleniyor") */
 	public record Run(long id, int stepOrder, long machineTypeId, PartInfo part, LocalDateTime startedAt,
-		LocalDateTime finishedAt, String note, List<RunValue> values) {
+		LocalDateTime finishedAt, String note, List<RunValue> values, boolean missingValues) {
 	}
 
 	public record RunValue(long fieldId, String fieldKey, String label, String unit, JsonNode value,
@@ -102,17 +103,23 @@ public class MachineRuns {
 		runs.save(new MachineRun(batchProcessId, step, part.getMachine().getMachineType(), part, at));
 	}
 
-	/** Adim biter; olcumler tipin alanlarina gore (aralik disi kaydedilir, isaretlenir). */
+	/**
+	 * Adim biter. Olcumler verilmezse sonra girilir ({@link #correct}); verilirse tipin alanlarina gore denetlenir
+	 * (aralik disi kaydedilir, isaretlenir). Zorunlu olcum eksikse asama tamamlanmaz ({@link #missingValues}).
+	 */
 	@Transactional
 	public void finish(long batchProcessId, int step, JsonNode values, String note, LocalDateTime at) {
 		MachineRun run = find(batchProcessId, step);
 		if (!run.isOpen()) {
 			throw new BusinessRuleException("'" + run.getMachineType().getName() + "' adımı zaten bitirildi.");
 		}
-		ValidationErrors errors = new ValidationErrors();
-		Map<MachineTypeField, JsonNode> checked = MachineFieldValues.runValues(run.getMachineType(), values, errors);
-		errors.throwIfAny();
-		run.replaceValues(checked);
+		if (values != null && !values.isNull()) {
+			ValidationErrors errors = new ValidationErrors();
+			Map<MachineTypeField, JsonNode> checked = MachineFieldValues.runValues(run.getMachineType(), values,
+				errors);
+			errors.throwIfAny();
+			run.replaceValues(checked);
+		}
 		if (note != null) {
 			run.changeNote(note);
 		}
@@ -149,6 +156,22 @@ public class MachineRuns {
 		if (checked != null) {
 			run.replaceValues(checked);
 		}
+	}
+
+	/** Bitmis ama zorunlu olcumu eksik adimlarin makine tipi adlari (adim sirasiyla). */
+	@Transactional(readOnly = true)
+	public List<String> missingValues(long batchProcessId) {
+		return runs.findByBatchProcessIdOrderByStepOrder(batchProcessId).stream()
+			.filter(r -> !r.isOpen() && missesRequired(r))
+			.map(r -> r.getMachineType().getName())
+			.toList();
+	}
+
+	/** Tipin aktif zorunlu calisma alanlarindan biri bos. */
+	static boolean missesRequired(MachineRun run) {
+		List<Long> filled = run.getValues().stream().map(v -> v.getField().getId()).toList();
+		return run.getMachineType().getFields().stream()
+			.anyMatch(f -> f.isActive() && f.isRequired() && !f.forMachine() && !filled.contains(f.getId()));
 	}
 
 	/** Asama geri alindi: adimlar ve olcumleri silinir. */
@@ -191,7 +214,8 @@ public class MachineRuns {
 			run.getValues().stream()
 				.map(v -> new RunValue(v.getField().getId(), v.getField().getFieldKey(), v.getField().getLabel(),
 					v.getField().getUnit(), v.json(), MachineFieldValues.outOfRange(v.getField(), v.json())))
-				.toList());
+				.toList(),
+			!run.isOpen() && missesRequired(run));
 	}
 
 }

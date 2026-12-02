@@ -10,40 +10,29 @@
         "date" : "2026-11-04",
         "production" : {
           "entered_today" : [ {
-            "id" : 579,
-            "batch_code" : "P-261104-02",
+            "id" : 553,
+            "batch_code" : "P-261104-01",
             "status" : "in_progress",
-            "quantity_kg" : 2465.0,
+            "quantity_kg" : 8185.0,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T12:08:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T07:07:00Z",
             "completed_at" : null,
-            "current_stage" : null
-          }, {
-            "id" : 577,
-            "batch_code" : "P-261104-01",
-            "status" : "completed",
-            "quantity_kg" : 6655.0,
-            "supplier" : "Kemal Şahin",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T07:08:00Z",
-            "started_at" : "2026-11-04T07:08:00Z",
-            "completed_at" : "2026-11-06T08:42:00Z",
             "current_stage" : null
           } ],
           "in_production" : [ {
-            "id" : 580,
-            "batch_code" : "P-261104-02-1",
+            "id" : 554,
+            "batch_code" : "P-261104-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 2432.0,
+            "quantity_kg" : 8078.3,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T13:27:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T08:46:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3767,
+              "batch_process_id" : 3598,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -51,17 +40,17 @@
               "total_count" : 9
             }
           }, {
-            "id" : 582,
+            "id" : 556,
             "batch_code" : "P-261105-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6808.1,
-            "supplier" : "Ali Aslan",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T07:03:00Z",
-            "started_at" : "2026-11-05T08:25:00Z",
+            "quantity_kg" : 7099.8,
+            "supplier" : "Osman Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-05T07:02:00Z",
+            "started_at" : "2026-11-05T08:15:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3780,
+              "batch_process_id" : 3611,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -69,121 +58,114 @@
               "total_count" : 9
             }
           }, {
-            "id" : 586,
+            "id" : 558,
             "batch_code" : "P-261106-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6335.6,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T08:37:00Z",
+            "quantity_kg" : 7455.3,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T08:21:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3806,
+              "batch_process_id" : 3624,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
               "done_count" : 6,
-              "total_count" : 9
-            }
-          }, {
-            "id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "status" : "in_progress",
-            "quantity_kg" : 7765.7,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T13:54:00Z",
-            "completed_at" : null,
-            "current_stage" : {
-              "batch_process_id" : 3818,
-              "name" : "Sıkım",
-              "order" : 5,
-              "status" : "completed",
-              "done_count" : 5,
               "total_count" : 9
             }
           } ],
           "completed_today" : [ {
-            "id" : 574,
+            "id" : 552,
+            "batch_code" : "P-261103-02-1",
+            "status" : "completed",
+            "quantity_kg" : 2233.7,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-03T12:12:00Z",
+            "started_at" : "2026-11-03T13:30:00Z",
+            "completed_at" : "2026-11-04T11:19:00Z",
+            "current_stage" : null
+          }, {
+            "id" : 550,
             "batch_code" : "P-261103-01-1",
             "status" : "completed",
-            "quantity_kg" : 5423.6,
-            "supplier" : "Doğan Tarım",
+            "quantity_kg" : 6263.9,
+            "supplier" : "Kemal Şahin",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-03T07:00:00Z",
-            "started_at" : "2026-11-03T08:26:00Z",
-            "completed_at" : "2026-11-04T09:15:00Z",
+            "received_at" : "2026-11-03T07:03:00Z",
+            "started_at" : "2026-11-03T08:23:00Z",
+            "completed_at" : "2026-11-04T10:33:00Z",
             "current_stage" : null
           }, {
-            "id" : 572,
-            "batch_code" : "P-261102-01-1",
+            "id" : 548,
+            "batch_code" : "P-261102-02-1",
             "status" : "completed",
-            "quantity_kg" : 7179.3,
-            "supplier" : "Doğan Tarım",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-02T07:02:00Z",
-            "started_at" : "2026-11-02T08:30:00Z",
-            "completed_at" : "2026-11-04T08:14:00Z",
+            "quantity_kg" : 8344.4,
+            "supplier" : "Arslan Zeytincilik",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-02T07:22:00Z",
+            "started_at" : "2026-11-02T08:42:00Z",
+            "completed_at" : "2026-11-04T09:18:00Z",
             "current_stage" : null
           }, {
-            "id" : 570,
+            "id" : 546,
             "batch_code" : "P-261101-01-1",
             "status" : "completed",
-            "quantity_kg" : 2369.7,
-            "supplier" : "Erdoğan Çiftliği",
-            "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-01T07:09:00Z",
-            "started_at" : "2026-11-01T08:31:00Z",
-            "completed_at" : "2026-11-04T07:40:00Z",
+            "quantity_kg" : 2294.2,
+            "supplier" : "Ali Güneş",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-01T07:10:00Z",
+            "started_at" : "2026-11-01T08:22:00Z",
+            "completed_at" : "2026-11-04T08:08:00Z",
             "current_stage" : null
           } ]
         },
         "stages" : {
-          "completed_today" : 29,
+          "completed_today" : 22,
           "awaiting_approval" : [ ]
         },
         "filling_runs" : {
           "completed_today" : [ {
-            "id" : 471,
+            "id" : 445,
             "status" : "completed",
+            "quantity" : 186,
+            "finished_product_id" : 4,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
+            "volume_litre" : 1.0,
+            "source_storage_unit" : "Gemlik Dolum Tankı",
+            "started_at" : "2026-11-04T13:07:00Z",
+            "completed_at" : "2026-11-04T14:39:00Z"
+          }, {
+            "id" : 444,
+            "status" : "completed",
+            "quantity" : 1950,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
+            "source_storage_unit" : "Ayvalık Dolum Tankı",
+            "started_at" : "2026-11-04T10:07:00Z",
+            "completed_at" : "2026-11-04T11:33:00Z"
+          } ],
+          "in_progress" : [ {
+            "id" : 449,
+            "status" : "in_progress",
             "quantity" : 1500,
             "finished_product_id" : 2,
             "finished_product" : "Naturel Sızma Gemlik 0.3 500ml",
             "volume_litre" : 0.5,
             "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-04T12:50:00Z",
-            "completed_at" : "2026-11-04T15:19:00Z"
-          }, {
-            "id" : 470,
-            "status" : "completed",
-            "quantity" : 690,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
-            "source_storage_unit" : "Ayvalık Dolum Tankı",
-            "started_at" : "2026-11-04T09:47:00Z",
-            "completed_at" : "2026-11-04T11:32:00Z"
-          } ],
-          "in_progress" : [ {
-            "id" : 475,
-            "status" : "in_progress",
-            "quantity" : 800,
-            "finished_product_id" : 4,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
-            "volume_litre" : 1.0,
-            "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-06T11:07:00Z",
+            "started_at" : "2026-11-06T10:07:00Z",
             "completed_at" : null
           } ],
           "planned" : [ {
-            "id" : 474,
+            "id" : 448,
             "status" : "planned",
-            "quantity" : 564,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
+            "quantity" : 1974,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Ayvalık Dolum Tankı",
             "started_at" : null,
             "completed_at" : null
@@ -191,71 +173,69 @@
         },
         "orders" : {
           "completed_today" : [ {
-            "id" : 349,
+            "id" : 341,
             "status" : "shipped",
-            "customer" : "Zeynep Arslan",
-            "order_date" : "2026-11-03",
+            "customer" : "Ali Koç",
+            "order_date" : "2026-11-02",
             "item_count" : 3
           } ],
           "open" : [ {
-            "id" : 351,
+            "id" : 344,
             "status" : "ready",
-            "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-04",
-            "item_count" : 3
-          }, {
-            "id" : 352,
-            "status" : "ready",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Emre Yıldız",
             "order_date" : "2026-11-05",
             "item_count" : 3
           }, {
-            "id" : 353,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-05",
-            "item_count" : 2
-          }, {
-            "id" : 354,
+            "id" : 345,
             "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
             "order_date" : "2026-11-06",
             "item_count" : 2
           }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
+            "id" : 347,
             "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
+            "customer" : "Can Polat",
             "order_date" : "2026-11-06",
-            "item_count" : 1
+            "item_count" : 3
           }, {
-            "id" : 357,
+            "id" : 348,
             "status" : "in_production",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Elif Doğan",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           }, {
-            "id" : 358,
+            "id" : 349,
             "status" : "ready",
-            "customer" : "Mehmet Demir",
+            "customer" : "Hakan Güneş",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           } ],
           "planned_today" : [ {
-            "id" : 351,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
+            "id" : 342,
+            "status" : "shipped",
+            "customer" : "Ayşe Karaca",
             "order_date" : "2026-11-04",
-            "item_count" : 3
+            "item_count" : 2
+          }, {
+            "id" : 343,
+            "status" : "shipped",
+            "customer" : "Mehmet Demir",
+            "order_date" : "2026-11-04",
+            "item_count" : 2
           } ]
         },
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0
@@ -300,51 +280,40 @@
         "date" : "2026-11-06",
         "production" : {
           "entered_today" : [ {
-            "id" : 589,
+            "id" : 559,
             "batch_code" : "P-261106-03",
             "status" : "pending",
             "quantity_kg" : null,
             "supplier" : "Öztürk Bahçeleri",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T15:08:00Z",
+            "received_at" : "2026-11-06T15:02:00Z",
             "started_at" : null,
             "completed_at" : null,
             "current_stage" : null
           }, {
-            "id" : 587,
-            "batch_code" : "P-261106-02",
-            "status" : "in_progress",
-            "quantity_kg" : 7840.0,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T12:39:00Z",
-            "completed_at" : null,
-            "current_stage" : null
-          }, {
-            "id" : 585,
+            "id" : 557,
             "batch_code" : "P-261106-01",
             "status" : "in_progress",
-            "quantity_kg" : 6375.0,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T07:02:00Z",
+            "quantity_kg" : 7525.0,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T07:08:00Z",
             "completed_at" : null,
             "current_stage" : null
           } ],
           "in_production" : [ {
-            "id" : 580,
-            "batch_code" : "P-261104-02-1",
+            "id" : 554,
+            "batch_code" : "P-261104-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 2432.0,
+            "quantity_kg" : 8078.3,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T13:27:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T08:46:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3767,
+              "batch_process_id" : 3598,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -352,17 +321,17 @@
               "total_count" : 9
             }
           }, {
-            "id" : 582,
+            "id" : 556,
             "batch_code" : "P-261105-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6808.1,
-            "supplier" : "Ali Aslan",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T07:03:00Z",
-            "started_at" : "2026-11-05T08:25:00Z",
+            "quantity_kg" : 7099.8,
+            "supplier" : "Osman Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-05T07:02:00Z",
+            "started_at" : "2026-11-05T08:15:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3780,
+              "batch_process_id" : 3611,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -370,191 +339,138 @@
               "total_count" : 9
             }
           }, {
-            "id" : 586,
+            "id" : 558,
             "batch_code" : "P-261106-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6335.6,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T08:37:00Z",
+            "quantity_kg" : 7455.3,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T08:21:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3806,
+              "batch_process_id" : 3624,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
               "done_count" : 6,
-              "total_count" : 9
-            }
-          }, {
-            "id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "status" : "in_progress",
-            "quantity_kg" : 7765.7,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T13:54:00Z",
-            "completed_at" : null,
-            "current_stage" : {
-              "batch_process_id" : 3818,
-              "name" : "Sıkım",
-              "order" : 5,
-              "status" : "completed",
-              "done_count" : 5,
               "total_count" : 9
             }
           } ],
-          "completed_today" : [ {
-            "id" : 584,
-            "batch_code" : "P-261105-02-1",
-            "status" : "completed",
-            "quantity_kg" : 7383.2,
-            "supplier" : "Ali Güneş",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T11:41:00Z",
-            "started_at" : "2026-11-05T13:02:00Z",
-            "completed_at" : "2026-11-06T09:36:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 578,
-            "batch_code" : "P-261104-01-1",
-            "status" : "completed",
-            "quantity_kg" : 6571.4,
-            "supplier" : "Kemal Şahin",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T07:08:00Z",
-            "started_at" : "2026-11-04T08:36:00Z",
-            "completed_at" : "2026-11-06T08:42:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 576,
-            "batch_code" : "P-261103-02-1",
-            "status" : "completed",
-            "quantity_kg" : 6217.2,
-            "supplier" : "Güneş Tarım",
-            "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-03T11:52:00Z",
-            "started_at" : "2026-11-03T13:16:00Z",
-            "completed_at" : "2026-11-06T07:51:00Z",
-            "current_stage" : null
-          } ]
+          "completed_today" : [ ]
         },
         "stages" : {
-          "completed_today" : 28,
+          "completed_today" : 10,
           "awaiting_approval" : [ ]
         },
         "filling_runs" : {
           "completed_today" : [ ],
           "in_progress" : [ {
-            "id" : 475,
+            "id" : 449,
             "status" : "in_progress",
-            "quantity" : 800,
-            "finished_product_id" : 4,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
-            "volume_litre" : 1.0,
+            "quantity" : 1500,
+            "finished_product_id" : 2,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 500ml",
+            "volume_litre" : 0.5,
             "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-06T11:07:00Z",
+            "started_at" : "2026-11-06T10:07:00Z",
             "completed_at" : null
           } ],
           "planned" : [ {
-            "id" : 474,
+            "id" : 448,
             "status" : "planned",
-            "quantity" : 564,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
+            "quantity" : 1974,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Ayvalık Dolum Tankı",
             "started_at" : null,
             "completed_at" : null
           } ]
         },
         "orders" : {
-          "completed_today" : [ ],
-          "open" : [ {
-            "id" : 351,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
+          "completed_today" : [ {
+            "id" : 342,
+            "status" : "shipped",
+            "customer" : "Ayşe Karaca",
             "order_date" : "2026-11-04",
-            "item_count" : 3
-          }, {
-            "id" : 352,
+            "item_count" : 2
+          } ],
+          "open" : [ {
+            "id" : 344,
             "status" : "ready",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Emre Yıldız",
             "order_date" : "2026-11-05",
             "item_count" : 3
           }, {
-            "id" : 353,
+            "id" : 345,
+            "status" : "draft",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 347,
+            "status" : "stock_check",
+            "customer" : "Can Polat",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 348,
+            "status" : "in_production",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 349,
             "status" : "ready",
             "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-05",
-            "item_count" : 2
-          }, {
-            "id" : 354,
-            "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
             "order_date" : "2026-11-06",
             "item_count" : 2
-          }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
-            "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
-            "order_date" : "2026-11-06",
-            "item_count" : 1
-          }, {
-            "id" : 357,
-            "status" : "in_production",
-            "customer" : "Ayşe Karaca",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 358,
-            "status" : "ready",
-            "customer" : "Mehmet Demir",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
           } ],
           "planned_today" : [ {
-            "id" : 354,
+            "id" : 345,
             "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
             "order_date" : "2026-11-06",
             "item_count" : 2
           }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
+            "id" : 347,
             "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
+            "customer" : "Can Polat",
             "order_date" : "2026-11-06",
-            "item_count" : 1
+            "item_count" : 3
           }, {
-            "id" : 357,
+            "id" : 348,
             "status" : "in_production",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Elif Doğan",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           }, {
-            "id" : 358,
+            "id" : 349,
             "status" : "ready",
-            "customer" : "Mehmet Demir",
+            "customer" : "Hakan Güneş",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           } ]
         },
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0
@@ -598,19 +514,30 @@
       "data" : {
         "date" : "2026-09-29",
         "production" : {
-          "entered_today" : [ ],
+          "entered_today" : [ {
+            "id" : 447,
+            "batch_code" : "P-260929-01",
+            "status" : "completed",
+            "quantity_kg" : 7795.0,
+            "supplier" : "Arslan Tarım",
+            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-09-29T07:06:00Z",
+            "started_at" : "2026-09-29T07:06:00Z",
+            "completed_at" : "2026-10-01T08:45:00Z",
+            "current_stage" : null
+          } ],
           "in_production" : [ {
-            "id" : 580,
-            "batch_code" : "P-261104-02-1",
+            "id" : 554,
+            "batch_code" : "P-261104-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 2432.0,
+            "quantity_kg" : 8078.3,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T13:27:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T08:46:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3767,
+              "batch_process_id" : 3598,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -618,17 +545,17 @@
               "total_count" : 9
             }
           }, {
-            "id" : 582,
+            "id" : 556,
             "batch_code" : "P-261105-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6808.1,
-            "supplier" : "Ali Aslan",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T07:03:00Z",
-            "started_at" : "2026-11-05T08:25:00Z",
+            "quantity_kg" : 7099.8,
+            "supplier" : "Osman Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-05T07:02:00Z",
+            "started_at" : "2026-11-05T08:15:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3780,
+              "batch_process_id" : 3611,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -636,89 +563,82 @@
               "total_count" : 9
             }
           }, {
-            "id" : 586,
+            "id" : 558,
             "batch_code" : "P-261106-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6335.6,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T08:37:00Z",
+            "quantity_kg" : 7455.3,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T08:21:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3806,
+              "batch_process_id" : 3624,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
               "done_count" : 6,
-              "total_count" : 9
-            }
-          }, {
-            "id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "status" : "in_progress",
-            "quantity_kg" : 7765.7,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T13:54:00Z",
-            "completed_at" : null,
-            "current_stage" : {
-              "batch_process_id" : 3818,
-              "name" : "Sıkım",
-              "order" : 5,
-              "status" : "completed",
-              "done_count" : 5,
               "total_count" : 9
             }
           } ],
           "completed_today" : [ {
-            "id" : 472,
+            "id" : 446,
+            "batch_code" : "P-260927-01-1",
+            "status" : "completed",
+            "quantity_kg" : 5054.7,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-09-27T07:05:00Z",
+            "started_at" : "2026-09-27T08:21:00Z",
+            "completed_at" : "2026-09-29T09:00:00Z",
+            "current_stage" : null
+          }, {
+            "id" : 444,
             "batch_code" : "P-260926-01-1",
             "status" : "completed",
-            "quantity_kg" : 6960.9,
-            "supplier" : "Güneş Tarım",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-09-26T07:08:00Z",
-            "started_at" : "2026-09-26T08:37:00Z",
-            "completed_at" : "2026-09-29T07:58:00Z",
+            "quantity_kg" : 3683.4,
+            "supplier" : "Osman Çetin",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-09-26T07:05:00Z",
+            "started_at" : "2026-09-26T08:26:00Z",
+            "completed_at" : "2026-09-29T08:05:00Z",
             "current_stage" : null
           } ]
         },
         "stages" : {
-          "completed_today" : 3,
+          "completed_today" : 16,
           "awaiting_approval" : [ ]
         },
         "filling_runs" : {
           "completed_today" : [ {
-            "id" : 415,
+            "id" : 385,
             "status" : "completed",
-            "quantity" : 800,
-            "finished_product_id" : 8,
-            "finished_product" : "Naturel Sızma Gemlik 0.8 1L",
-            "volume_litre" : 1.0,
+            "quantity" : 2000,
+            "finished_product_id" : 6,
+            "finished_product" : "Naturel Sızma Gemlik 0.8 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Gemlik Dolum Tankı (Üretim)",
-            "started_at" : "2026-09-29T10:09:00Z",
-            "completed_at" : "2026-09-29T12:49:00Z"
+            "started_at" : "2026-09-29T09:17:00Z",
+            "completed_at" : "2026-09-29T10:43:00Z"
           } ],
           "in_progress" : [ {
-            "id" : 475,
+            "id" : 449,
             "status" : "in_progress",
-            "quantity" : 800,
-            "finished_product_id" : 4,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
-            "volume_litre" : 1.0,
+            "quantity" : 1500,
+            "finished_product_id" : 2,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 500ml",
+            "volume_litre" : 0.5,
             "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-06T11:07:00Z",
+            "started_at" : "2026-11-06T10:07:00Z",
             "completed_at" : null
           } ],
           "planned" : [ {
-            "id" : 474,
+            "id" : 448,
             "status" : "planned",
-            "quantity" : 564,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
+            "quantity" : 1974,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Ayvalık Dolum Tankı",
             "started_at" : null,
             "completed_at" : null
@@ -727,70 +647,56 @@
         "orders" : {
           "completed_today" : [ ],
           "open" : [ {
-            "id" : 351,
+            "id" : 344,
             "status" : "ready",
-            "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-04",
-            "item_count" : 3
-          }, {
-            "id" : 352,
-            "status" : "ready",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Emre Yıldız",
             "order_date" : "2026-11-05",
             "item_count" : 3
           }, {
-            "id" : 353,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-05",
-            "item_count" : 2
-          }, {
-            "id" : 354,
+            "id" : 345,
             "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
             "order_date" : "2026-11-06",
             "item_count" : 2
           }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
+            "id" : 347,
             "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
+            "customer" : "Can Polat",
             "order_date" : "2026-11-06",
-            "item_count" : 1
+            "item_count" : 3
           }, {
-            "id" : 357,
+            "id" : 348,
             "status" : "in_production",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Elif Doğan",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           }, {
-            "id" : 358,
+            "id" : 349,
             "status" : "ready",
-            "customer" : "Mehmet Demir",
+            "customer" : "Hakan Güneş",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           } ],
           "planned_today" : [ {
-            "id" : 310,
+            "id" : 301,
             "status" : "shipped",
-            "customer" : "Can Polat",
-            "order_date" : "2026-09-29",
-            "item_count" : 1
-          }, {
-            "id" : 311,
-            "status" : "shipped",
-            "customer" : "Ahmet Yılmaz",
+            "customer" : "Burak Öztürk",
             "order_date" : "2026-09-29",
             "item_count" : 2
           } ]
         },
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0
@@ -835,29 +741,29 @@
         "date" : "2026-01-29",
         "production" : {
           "entered_today" : [ {
-            "id" : 243,
+            "id" : 229,
             "batch_code" : "P-260129-01",
             "status" : "completed",
-            "quantity_kg" : 8320.0,
-            "supplier" : "Polat Bahçeleri",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-01-29T07:10:00Z",
-            "started_at" : "2026-01-29T07:10:00Z",
-            "completed_at" : "2026-01-31T10:18:00Z",
+            "quantity_kg" : 2110.0,
+            "supplier" : "Kemal Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-01-29T07:08:00Z",
+            "started_at" : "2026-01-29T07:08:00Z",
+            "completed_at" : "2026-01-30T08:26:00Z",
             "current_stage" : null
           } ],
           "in_production" : [ {
-            "id" : 580,
-            "batch_code" : "P-261104-02-1",
+            "id" : 554,
+            "batch_code" : "P-261104-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 2432.0,
+            "quantity_kg" : 8078.3,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T13:27:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T08:46:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3767,
+              "batch_process_id" : 3598,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -865,17 +771,17 @@
               "total_count" : 9
             }
           }, {
-            "id" : 582,
+            "id" : 556,
             "batch_code" : "P-261105-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6808.1,
-            "supplier" : "Ali Aslan",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T07:03:00Z",
-            "started_at" : "2026-11-05T08:25:00Z",
+            "quantity_kg" : 7099.8,
+            "supplier" : "Osman Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-05T07:02:00Z",
+            "started_at" : "2026-11-05T08:15:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3780,
+              "batch_process_id" : 3611,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -883,39 +789,21 @@
               "total_count" : 9
             }
           }, {
-            "id" : 586,
+            "id" : 558,
             "batch_code" : "P-261106-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6335.6,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T08:37:00Z",
+            "quantity_kg" : 7455.3,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T08:21:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3806,
+              "batch_process_id" : 3624,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
               "done_count" : 6,
-              "total_count" : 9
-            }
-          }, {
-            "id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "status" : "in_progress",
-            "quantity_kg" : 7765.7,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T13:54:00Z",
-            "completed_at" : null,
-            "current_stage" : {
-              "batch_process_id" : 3818,
-              "name" : "Sıkım",
-              "order" : 5,
-              "status" : "completed",
-              "done_count" : 5,
               "total_count" : 9
             }
           } ],
@@ -927,34 +815,44 @@
         },
         "filling_runs" : {
           "completed_today" : [ {
-            "id" : 141,
+            "id" : 149,
             "status" : "completed",
-            "quantity" : 354,
-            "finished_product_id" : 5,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 5L",
-            "volume_litre" : 5.0,
+            "quantity" : 304,
+            "finished_product_id" : 3,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 750ml",
+            "volume_litre" : 0.75,
             "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-01-29T09:42:00Z",
-            "completed_at" : "2026-01-29T12:01:00Z"
-          } ],
-          "in_progress" : [ {
-            "id" : 475,
-            "status" : "in_progress",
+            "started_at" : "2026-01-29T14:01:00Z",
+            "completed_at" : "2026-01-29T16:55:00Z"
+          }, {
+            "id" : 148,
+            "status" : "completed",
             "quantity" : 800,
-            "finished_product_id" : 4,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
-            "volume_litre" : 1.0,
-            "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-06T11:07:00Z",
-            "completed_at" : null
-          } ],
-          "planned" : [ {
-            "id" : 474,
-            "status" : "planned",
-            "quantity" : 564,
             "finished_product_id" : 11,
             "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
             "volume_litre" : 0.75,
+            "source_storage_unit" : "Ayvalık Dolum Tankı",
+            "started_at" : "2026-01-29T10:52:00Z",
+            "completed_at" : "2026-01-29T12:28:00Z"
+          } ],
+          "in_progress" : [ {
+            "id" : 449,
+            "status" : "in_progress",
+            "quantity" : 1500,
+            "finished_product_id" : 2,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 500ml",
+            "volume_litre" : 0.5,
+            "source_storage_unit" : "Gemlik Dolum Tankı",
+            "started_at" : "2026-11-06T10:07:00Z",
+            "completed_at" : null
+          } ],
+          "planned" : [ {
+            "id" : 448,
+            "status" : "planned",
+            "quantity" : 1974,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Ayvalık Dolum Tankı",
             "started_at" : null,
             "completed_at" : null
@@ -962,77 +860,69 @@
         },
         "orders" : {
           "completed_today" : [ {
+            "id" : 75,
+            "status" : "shipped",
+            "customer" : "Emre Yıldız",
+            "order_date" : "2026-01-28",
+            "item_count" : 3
+          }, {
             "id" : 74,
             "status" : "shipped",
-            "customer" : "Burak Öztürk",
+            "customer" : "Emre Yıldız",
+            "order_date" : "2026-01-27",
+            "item_count" : 2
+          }, {
+            "id" : 73,
+            "status" : "shipped",
+            "customer" : "Ahmet Yılmaz",
             "order_date" : "2026-01-26",
-            "item_count" : 1
+            "item_count" : 2
           } ],
           "open" : [ {
-            "id" : 351,
+            "id" : 344,
             "status" : "ready",
-            "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-04",
-            "item_count" : 3
-          }, {
-            "id" : 352,
-            "status" : "ready",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Emre Yıldız",
             "order_date" : "2026-11-05",
             "item_count" : 3
           }, {
-            "id" : 353,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-05",
-            "item_count" : 2
-          }, {
-            "id" : 354,
+            "id" : 345,
             "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 2
-          }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
-            "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
-            "order_date" : "2026-11-06",
-            "item_count" : 1
-          }, {
-            "id" : 357,
-            "status" : "in_production",
-            "customer" : "Ayşe Karaca",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 358,
-            "status" : "ready",
-            "customer" : "Mehmet Demir",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          } ],
-          "planned_today" : [ {
-            "id" : 76,
-            "status" : "shipped",
             "customer" : "Elif Doğan",
-            "order_date" : "2026-01-29",
-            "item_count" : 1
+            "order_date" : "2026-11-06",
+            "item_count" : 3
           }, {
-            "id" : 77,
-            "status" : "shipped",
-            "customer" : "Burak Öztürk",
-            "order_date" : "2026-01-29",
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
+            "order_date" : "2026-11-06",
             "item_count" : 2
-          } ]
+          }, {
+            "id" : 347,
+            "status" : "stock_check",
+            "customer" : "Can Polat",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 348,
+            "status" : "in_production",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 349,
+            "status" : "ready",
+            "customer" : "Hakan Güneş",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          } ],
+          "planned_today" : [ ]
         },
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0
@@ -1078,17 +968,17 @@
         "production" : {
           "entered_today" : [ ],
           "in_production" : [ {
-            "id" : 580,
-            "batch_code" : "P-261104-02-1",
+            "id" : 554,
+            "batch_code" : "P-261104-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 2432.0,
+            "quantity_kg" : 8078.3,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T13:27:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T08:46:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3767,
+              "batch_process_id" : 3598,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -1096,17 +986,17 @@
               "total_count" : 9
             }
           }, {
-            "id" : 582,
+            "id" : 556,
             "batch_code" : "P-261105-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6808.1,
-            "supplier" : "Ali Aslan",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T07:03:00Z",
-            "started_at" : "2026-11-05T08:25:00Z",
+            "quantity_kg" : 7099.8,
+            "supplier" : "Osman Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-05T07:02:00Z",
+            "started_at" : "2026-11-05T08:15:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3780,
+              "batch_process_id" : 3611,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -1114,39 +1004,21 @@
               "total_count" : 9
             }
           }, {
-            "id" : 586,
+            "id" : 558,
             "batch_code" : "P-261106-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6335.6,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T08:37:00Z",
+            "quantity_kg" : 7455.3,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T08:21:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3806,
+              "batch_process_id" : 3624,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
               "done_count" : 6,
-              "total_count" : 9
-            }
-          }, {
-            "id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "status" : "in_progress",
-            "quantity_kg" : 7765.7,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T13:54:00Z",
-            "completed_at" : null,
-            "current_stage" : {
-              "batch_process_id" : 3818,
-              "name" : "Sıkım",
-              "order" : 5,
-              "status" : "completed",
-              "done_count" : 5,
               "total_count" : 9
             }
           } ],
@@ -1159,23 +1031,23 @@
         "filling_runs" : {
           "completed_today" : [ ],
           "in_progress" : [ {
-            "id" : 475,
+            "id" : 449,
             "status" : "in_progress",
-            "quantity" : 800,
-            "finished_product_id" : 4,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
-            "volume_litre" : 1.0,
+            "quantity" : 1500,
+            "finished_product_id" : 2,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 500ml",
+            "volume_litre" : 0.5,
             "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-06T11:07:00Z",
+            "started_at" : "2026-11-06T10:07:00Z",
             "completed_at" : null
           } ],
           "planned" : [ {
-            "id" : 474,
+            "id" : 448,
             "status" : "planned",
-            "quantity" : 564,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
+            "quantity" : 1974,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Ayvalık Dolum Tankı",
             "started_at" : null,
             "completed_at" : null
@@ -1184,58 +1056,50 @@
         "orders" : {
           "completed_today" : [ ],
           "open" : [ {
-            "id" : 351,
+            "id" : 344,
             "status" : "ready",
-            "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-04",
-            "item_count" : 3
-          }, {
-            "id" : 352,
-            "status" : "ready",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Emre Yıldız",
             "order_date" : "2026-11-05",
             "item_count" : 3
           }, {
-            "id" : 353,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-05",
-            "item_count" : 2
-          }, {
-            "id" : 354,
+            "id" : 345,
             "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
             "order_date" : "2026-11-06",
             "item_count" : 2
           }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
+            "id" : 347,
             "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
+            "customer" : "Can Polat",
             "order_date" : "2026-11-06",
-            "item_count" : 1
+            "item_count" : 3
           }, {
-            "id" : 357,
+            "id" : 348,
             "status" : "in_production",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Elif Doğan",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           }, {
-            "id" : 358,
+            "id" : 349,
             "status" : "ready",
-            "customer" : "Mehmet Demir",
+            "customer" : "Hakan Güneş",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           } ],
           "planned_today" : [ ]
         },
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0
@@ -1280,51 +1144,40 @@
         "date" : "2026-11-06",
         "production" : {
           "entered_today" : [ {
-            "id" : 589,
+            "id" : 559,
             "batch_code" : "P-261106-03",
             "status" : "pending",
             "quantity_kg" : null,
             "supplier" : "Öztürk Bahçeleri",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T15:08:00Z",
+            "received_at" : "2026-11-06T15:02:00Z",
             "started_at" : null,
             "completed_at" : null,
             "current_stage" : null
           }, {
-            "id" : 587,
-            "batch_code" : "P-261106-02",
-            "status" : "in_progress",
-            "quantity_kg" : 7840.0,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T12:39:00Z",
-            "completed_at" : null,
-            "current_stage" : null
-          }, {
-            "id" : 585,
+            "id" : 557,
             "batch_code" : "P-261106-01",
             "status" : "in_progress",
-            "quantity_kg" : 6375.0,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T07:02:00Z",
+            "quantity_kg" : 7525.0,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T07:08:00Z",
             "completed_at" : null,
             "current_stage" : null
           } ],
           "in_production" : [ {
-            "id" : 580,
-            "batch_code" : "P-261104-02-1",
+            "id" : 554,
+            "batch_code" : "P-261104-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 2432.0,
+            "quantity_kg" : 8078.3,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T13:27:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T08:46:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3767,
+              "batch_process_id" : 3598,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -1332,17 +1185,17 @@
               "total_count" : 9
             }
           }, {
-            "id" : 582,
+            "id" : 556,
             "batch_code" : "P-261105-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6808.1,
-            "supplier" : "Ali Aslan",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T07:03:00Z",
-            "started_at" : "2026-11-05T08:25:00Z",
+            "quantity_kg" : 7099.8,
+            "supplier" : "Osman Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-05T07:02:00Z",
+            "started_at" : "2026-11-05T08:15:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3780,
+              "batch_process_id" : 3611,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -1350,191 +1203,138 @@
               "total_count" : 9
             }
           }, {
-            "id" : 586,
+            "id" : 558,
             "batch_code" : "P-261106-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6335.6,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T08:37:00Z",
+            "quantity_kg" : 7455.3,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T08:21:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3806,
+              "batch_process_id" : 3624,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
               "done_count" : 6,
-              "total_count" : 9
-            }
-          }, {
-            "id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "status" : "in_progress",
-            "quantity_kg" : 7765.7,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T13:54:00Z",
-            "completed_at" : null,
-            "current_stage" : {
-              "batch_process_id" : 3818,
-              "name" : "Sıkım",
-              "order" : 5,
-              "status" : "completed",
-              "done_count" : 5,
               "total_count" : 9
             }
           } ],
-          "completed_today" : [ {
-            "id" : 584,
-            "batch_code" : "P-261105-02-1",
-            "status" : "completed",
-            "quantity_kg" : 7383.2,
-            "supplier" : "Ali Güneş",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T11:41:00Z",
-            "started_at" : "2026-11-05T13:02:00Z",
-            "completed_at" : "2026-11-06T09:36:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 578,
-            "batch_code" : "P-261104-01-1",
-            "status" : "completed",
-            "quantity_kg" : 6571.4,
-            "supplier" : "Kemal Şahin",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T07:08:00Z",
-            "started_at" : "2026-11-04T08:36:00Z",
-            "completed_at" : "2026-11-06T08:42:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 576,
-            "batch_code" : "P-261103-02-1",
-            "status" : "completed",
-            "quantity_kg" : 6217.2,
-            "supplier" : "Güneş Tarım",
-            "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-03T11:52:00Z",
-            "started_at" : "2026-11-03T13:16:00Z",
-            "completed_at" : "2026-11-06T07:51:00Z",
-            "current_stage" : null
-          } ]
+          "completed_today" : [ ]
         },
         "stages" : {
-          "completed_today" : 28,
+          "completed_today" : 10,
           "awaiting_approval" : [ ]
         },
         "filling_runs" : {
           "completed_today" : [ ],
           "in_progress" : [ {
-            "id" : 475,
+            "id" : 449,
             "status" : "in_progress",
-            "quantity" : 800,
-            "finished_product_id" : 4,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
-            "volume_litre" : 1.0,
+            "quantity" : 1500,
+            "finished_product_id" : 2,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 500ml",
+            "volume_litre" : 0.5,
             "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-06T11:07:00Z",
+            "started_at" : "2026-11-06T10:07:00Z",
             "completed_at" : null
           } ],
           "planned" : [ {
-            "id" : 474,
+            "id" : 448,
             "status" : "planned",
-            "quantity" : 564,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
+            "quantity" : 1974,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Ayvalık Dolum Tankı",
             "started_at" : null,
             "completed_at" : null
           } ]
         },
         "orders" : {
-          "completed_today" : [ ],
-          "open" : [ {
-            "id" : 351,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
+          "completed_today" : [ {
+            "id" : 342,
+            "status" : "shipped",
+            "customer" : "Ayşe Karaca",
             "order_date" : "2026-11-04",
-            "item_count" : 3
-          }, {
-            "id" : 352,
+            "item_count" : 2
+          } ],
+          "open" : [ {
+            "id" : 344,
             "status" : "ready",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Emre Yıldız",
             "order_date" : "2026-11-05",
             "item_count" : 3
           }, {
-            "id" : 353,
+            "id" : 345,
+            "status" : "draft",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 347,
+            "status" : "stock_check",
+            "customer" : "Can Polat",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 348,
+            "status" : "in_production",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 349,
             "status" : "ready",
             "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-05",
-            "item_count" : 2
-          }, {
-            "id" : 354,
-            "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
             "order_date" : "2026-11-06",
             "item_count" : 2
-          }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
-            "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
-            "order_date" : "2026-11-06",
-            "item_count" : 1
-          }, {
-            "id" : 357,
-            "status" : "in_production",
-            "customer" : "Ayşe Karaca",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 358,
-            "status" : "ready",
-            "customer" : "Mehmet Demir",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
           } ],
           "planned_today" : [ {
-            "id" : 354,
+            "id" : 345,
             "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
             "order_date" : "2026-11-06",
             "item_count" : 2
           }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
+            "id" : 347,
             "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
+            "customer" : "Can Polat",
             "order_date" : "2026-11-06",
-            "item_count" : 1
+            "item_count" : 3
           }, {
-            "id" : 357,
+            "id" : 348,
             "status" : "in_production",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Elif Doğan",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           }, {
-            "id" : 358,
+            "id" : 349,
             "status" : "ready",
-            "customer" : "Mehmet Demir",
+            "customer" : "Hakan Güneş",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           } ]
         },
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0
@@ -1580,51 +1380,40 @@
         "date" : "2026-11-06",
         "production" : {
           "entered_today" : [ {
-            "id" : 589,
+            "id" : 559,
             "batch_code" : "P-261106-03",
             "status" : "pending",
             "quantity_kg" : null,
             "supplier" : "Öztürk Bahçeleri",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T15:08:00Z",
+            "received_at" : "2026-11-06T15:02:00Z",
             "started_at" : null,
             "completed_at" : null,
             "current_stage" : null
           }, {
-            "id" : 587,
-            "batch_code" : "P-261106-02",
-            "status" : "in_progress",
-            "quantity_kg" : 7840.0,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T12:39:00Z",
-            "completed_at" : null,
-            "current_stage" : null
-          }, {
-            "id" : 585,
+            "id" : 557,
             "batch_code" : "P-261106-01",
             "status" : "in_progress",
-            "quantity_kg" : 6375.0,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T07:02:00Z",
+            "quantity_kg" : 7525.0,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T07:08:00Z",
             "completed_at" : null,
             "current_stage" : null
           } ],
           "in_production" : [ {
-            "id" : 580,
-            "batch_code" : "P-261104-02-1",
+            "id" : 554,
+            "batch_code" : "P-261104-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 2432.0,
+            "quantity_kg" : 8078.3,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T13:27:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T08:46:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3767,
+              "batch_process_id" : 3598,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -1632,17 +1421,17 @@
               "total_count" : 9
             }
           }, {
-            "id" : 582,
+            "id" : 556,
             "batch_code" : "P-261105-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6808.1,
-            "supplier" : "Ali Aslan",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T07:03:00Z",
-            "started_at" : "2026-11-05T08:25:00Z",
+            "quantity_kg" : 7099.8,
+            "supplier" : "Osman Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-05T07:02:00Z",
+            "started_at" : "2026-11-05T08:15:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3780,
+              "batch_process_id" : 3611,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -1650,191 +1439,138 @@
               "total_count" : 9
             }
           }, {
-            "id" : 586,
+            "id" : 558,
             "batch_code" : "P-261106-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6335.6,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T08:37:00Z",
+            "quantity_kg" : 7455.3,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T08:21:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3806,
+              "batch_process_id" : 3624,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
               "done_count" : 6,
-              "total_count" : 9
-            }
-          }, {
-            "id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "status" : "in_progress",
-            "quantity_kg" : 7765.7,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T13:54:00Z",
-            "completed_at" : null,
-            "current_stage" : {
-              "batch_process_id" : 3818,
-              "name" : "Sıkım",
-              "order" : 5,
-              "status" : "completed",
-              "done_count" : 5,
               "total_count" : 9
             }
           } ],
-          "completed_today" : [ {
-            "id" : 584,
-            "batch_code" : "P-261105-02-1",
-            "status" : "completed",
-            "quantity_kg" : 7383.2,
-            "supplier" : "Ali Güneş",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T11:41:00Z",
-            "started_at" : "2026-11-05T13:02:00Z",
-            "completed_at" : "2026-11-06T09:36:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 578,
-            "batch_code" : "P-261104-01-1",
-            "status" : "completed",
-            "quantity_kg" : 6571.4,
-            "supplier" : "Kemal Şahin",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T07:08:00Z",
-            "started_at" : "2026-11-04T08:36:00Z",
-            "completed_at" : "2026-11-06T08:42:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 576,
-            "batch_code" : "P-261103-02-1",
-            "status" : "completed",
-            "quantity_kg" : 6217.2,
-            "supplier" : "Güneş Tarım",
-            "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-03T11:52:00Z",
-            "started_at" : "2026-11-03T13:16:00Z",
-            "completed_at" : "2026-11-06T07:51:00Z",
-            "current_stage" : null
-          } ]
+          "completed_today" : [ ]
         },
         "stages" : {
-          "completed_today" : 28,
+          "completed_today" : 10,
           "awaiting_approval" : [ ]
         },
         "filling_runs" : {
           "completed_today" : [ ],
           "in_progress" : [ {
-            "id" : 475,
+            "id" : 449,
             "status" : "in_progress",
-            "quantity" : 800,
-            "finished_product_id" : 4,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
-            "volume_litre" : 1.0,
+            "quantity" : 1500,
+            "finished_product_id" : 2,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 500ml",
+            "volume_litre" : 0.5,
             "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-06T11:07:00Z",
+            "started_at" : "2026-11-06T10:07:00Z",
             "completed_at" : null
           } ],
           "planned" : [ {
-            "id" : 474,
+            "id" : 448,
             "status" : "planned",
-            "quantity" : 564,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
+            "quantity" : 1974,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Ayvalık Dolum Tankı",
             "started_at" : null,
             "completed_at" : null
           } ]
         },
         "orders" : {
-          "completed_today" : [ ],
-          "open" : [ {
-            "id" : 351,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
+          "completed_today" : [ {
+            "id" : 342,
+            "status" : "shipped",
+            "customer" : "Ayşe Karaca",
             "order_date" : "2026-11-04",
-            "item_count" : 3
-          }, {
-            "id" : 352,
+            "item_count" : 2
+          } ],
+          "open" : [ {
+            "id" : 344,
             "status" : "ready",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Emre Yıldız",
             "order_date" : "2026-11-05",
             "item_count" : 3
           }, {
-            "id" : 353,
+            "id" : 345,
+            "status" : "draft",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 347,
+            "status" : "stock_check",
+            "customer" : "Can Polat",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 348,
+            "status" : "in_production",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 349,
             "status" : "ready",
             "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-05",
-            "item_count" : 2
-          }, {
-            "id" : 354,
-            "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
             "order_date" : "2026-11-06",
             "item_count" : 2
-          }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
-            "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
-            "order_date" : "2026-11-06",
-            "item_count" : 1
-          }, {
-            "id" : 357,
-            "status" : "in_production",
-            "customer" : "Ayşe Karaca",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 358,
-            "status" : "ready",
-            "customer" : "Mehmet Demir",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
           } ],
           "planned_today" : [ {
-            "id" : 354,
+            "id" : 345,
             "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
             "order_date" : "2026-11-06",
             "item_count" : 2
           }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
+            "id" : 347,
             "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
+            "customer" : "Can Polat",
             "order_date" : "2026-11-06",
-            "item_count" : 1
+            "item_count" : 3
           }, {
-            "id" : 357,
+            "id" : 348,
             "status" : "in_production",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Elif Doğan",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           }, {
-            "id" : 358,
+            "id" : 349,
             "status" : "ready",
-            "customer" : "Mehmet Demir",
+            "customer" : "Hakan Güneş",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           } ]
         },
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0
@@ -1880,51 +1616,40 @@
         "date" : "2026-11-06",
         "production" : {
           "entered_today" : [ {
-            "id" : 589,
+            "id" : 559,
             "batch_code" : "P-261106-03",
             "status" : "pending",
             "quantity_kg" : null,
             "supplier" : "Öztürk Bahçeleri",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T15:08:00Z",
+            "received_at" : "2026-11-06T15:02:00Z",
             "started_at" : null,
             "completed_at" : null,
             "current_stage" : null
           }, {
-            "id" : 587,
-            "batch_code" : "P-261106-02",
-            "status" : "in_progress",
-            "quantity_kg" : 7840.0,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T12:39:00Z",
-            "completed_at" : null,
-            "current_stage" : null
-          }, {
-            "id" : 585,
+            "id" : 557,
             "batch_code" : "P-261106-01",
             "status" : "in_progress",
-            "quantity_kg" : 6375.0,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T07:02:00Z",
+            "quantity_kg" : 7525.0,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T07:08:00Z",
             "completed_at" : null,
             "current_stage" : null
           } ],
           "in_production" : [ {
-            "id" : 580,
-            "batch_code" : "P-261104-02-1",
+            "id" : 554,
+            "batch_code" : "P-261104-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 2432.0,
+            "quantity_kg" : 8078.3,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T13:27:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T08:46:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3767,
+              "batch_process_id" : 3598,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -1932,17 +1657,17 @@
               "total_count" : 9
             }
           }, {
-            "id" : 582,
+            "id" : 556,
             "batch_code" : "P-261105-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6808.1,
-            "supplier" : "Ali Aslan",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T07:03:00Z",
-            "started_at" : "2026-11-05T08:25:00Z",
+            "quantity_kg" : 7099.8,
+            "supplier" : "Osman Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-05T07:02:00Z",
+            "started_at" : "2026-11-05T08:15:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3780,
+              "batch_process_id" : 3611,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -1950,191 +1675,138 @@
               "total_count" : 9
             }
           }, {
-            "id" : 586,
+            "id" : 558,
             "batch_code" : "P-261106-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6335.6,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T08:37:00Z",
+            "quantity_kg" : 7455.3,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T08:21:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3806,
+              "batch_process_id" : 3624,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
               "done_count" : 6,
-              "total_count" : 9
-            }
-          }, {
-            "id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "status" : "in_progress",
-            "quantity_kg" : 7765.7,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T13:54:00Z",
-            "completed_at" : null,
-            "current_stage" : {
-              "batch_process_id" : 3818,
-              "name" : "Sıkım",
-              "order" : 5,
-              "status" : "completed",
-              "done_count" : 5,
               "total_count" : 9
             }
           } ],
-          "completed_today" : [ {
-            "id" : 584,
-            "batch_code" : "P-261105-02-1",
-            "status" : "completed",
-            "quantity_kg" : 7383.2,
-            "supplier" : "Ali Güneş",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T11:41:00Z",
-            "started_at" : "2026-11-05T13:02:00Z",
-            "completed_at" : "2026-11-06T09:36:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 578,
-            "batch_code" : "P-261104-01-1",
-            "status" : "completed",
-            "quantity_kg" : 6571.4,
-            "supplier" : "Kemal Şahin",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T07:08:00Z",
-            "started_at" : "2026-11-04T08:36:00Z",
-            "completed_at" : "2026-11-06T08:42:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 576,
-            "batch_code" : "P-261103-02-1",
-            "status" : "completed",
-            "quantity_kg" : 6217.2,
-            "supplier" : "Güneş Tarım",
-            "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-03T11:52:00Z",
-            "started_at" : "2026-11-03T13:16:00Z",
-            "completed_at" : "2026-11-06T07:51:00Z",
-            "current_stage" : null
-          } ]
+          "completed_today" : [ ]
         },
         "stages" : {
-          "completed_today" : 28,
+          "completed_today" : 10,
           "awaiting_approval" : [ ]
         },
         "filling_runs" : {
           "completed_today" : [ ],
           "in_progress" : [ {
-            "id" : 475,
+            "id" : 449,
             "status" : "in_progress",
-            "quantity" : 800,
-            "finished_product_id" : 4,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
-            "volume_litre" : 1.0,
+            "quantity" : 1500,
+            "finished_product_id" : 2,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 500ml",
+            "volume_litre" : 0.5,
             "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-06T11:07:00Z",
+            "started_at" : "2026-11-06T10:07:00Z",
             "completed_at" : null
           } ],
           "planned" : [ {
-            "id" : 474,
+            "id" : 448,
             "status" : "planned",
-            "quantity" : 564,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
+            "quantity" : 1974,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Ayvalık Dolum Tankı",
             "started_at" : null,
             "completed_at" : null
           } ]
         },
         "orders" : {
-          "completed_today" : [ ],
-          "open" : [ {
-            "id" : 351,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
+          "completed_today" : [ {
+            "id" : 342,
+            "status" : "shipped",
+            "customer" : "Ayşe Karaca",
             "order_date" : "2026-11-04",
-            "item_count" : 3
-          }, {
-            "id" : 352,
+            "item_count" : 2
+          } ],
+          "open" : [ {
+            "id" : 344,
             "status" : "ready",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Emre Yıldız",
             "order_date" : "2026-11-05",
             "item_count" : 3
           }, {
-            "id" : 353,
+            "id" : 345,
+            "status" : "draft",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 347,
+            "status" : "stock_check",
+            "customer" : "Can Polat",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 348,
+            "status" : "in_production",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 349,
             "status" : "ready",
             "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-05",
-            "item_count" : 2
-          }, {
-            "id" : 354,
-            "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
             "order_date" : "2026-11-06",
             "item_count" : 2
-          }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
-            "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
-            "order_date" : "2026-11-06",
-            "item_count" : 1
-          }, {
-            "id" : 357,
-            "status" : "in_production",
-            "customer" : "Ayşe Karaca",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 358,
-            "status" : "ready",
-            "customer" : "Mehmet Demir",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
           } ],
           "planned_today" : [ {
-            "id" : 354,
+            "id" : 345,
             "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
             "order_date" : "2026-11-06",
             "item_count" : 2
           }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
+            "id" : 347,
             "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
+            "customer" : "Can Polat",
             "order_date" : "2026-11-06",
-            "item_count" : 1
+            "item_count" : 3
           }, {
-            "id" : 357,
+            "id" : 348,
             "status" : "in_production",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Elif Doğan",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           }, {
-            "id" : 358,
+            "id" : 349,
             "status" : "ready",
-            "customer" : "Mehmet Demir",
+            "customer" : "Hakan Güneş",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           } ]
         },
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0
@@ -2180,51 +1852,40 @@
         "date" : "2026-11-06",
         "production" : {
           "entered_today" : [ {
-            "id" : 589,
+            "id" : 559,
             "batch_code" : "P-261106-03",
             "status" : "pending",
             "quantity_kg" : null,
             "supplier" : "Öztürk Bahçeleri",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T15:08:00Z",
+            "received_at" : "2026-11-06T15:02:00Z",
             "started_at" : null,
             "completed_at" : null,
             "current_stage" : null
           }, {
-            "id" : 587,
-            "batch_code" : "P-261106-02",
-            "status" : "in_progress",
-            "quantity_kg" : 7840.0,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T12:39:00Z",
-            "completed_at" : null,
-            "current_stage" : null
-          }, {
-            "id" : 585,
+            "id" : 557,
             "batch_code" : "P-261106-01",
             "status" : "in_progress",
-            "quantity_kg" : 6375.0,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T07:02:00Z",
+            "quantity_kg" : 7525.0,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T07:08:00Z",
             "completed_at" : null,
             "current_stage" : null
           } ],
           "in_production" : [ {
-            "id" : 580,
-            "batch_code" : "P-261104-02-1",
+            "id" : 554,
+            "batch_code" : "P-261104-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 2432.0,
+            "quantity_kg" : 8078.3,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T13:27:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T08:46:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3767,
+              "batch_process_id" : 3598,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -2232,17 +1893,17 @@
               "total_count" : 9
             }
           }, {
-            "id" : 582,
+            "id" : 556,
             "batch_code" : "P-261105-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6808.1,
-            "supplier" : "Ali Aslan",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T07:03:00Z",
-            "started_at" : "2026-11-05T08:25:00Z",
+            "quantity_kg" : 7099.8,
+            "supplier" : "Osman Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-05T07:02:00Z",
+            "started_at" : "2026-11-05T08:15:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3780,
+              "batch_process_id" : 3611,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -2250,79 +1911,28 @@
               "total_count" : 9
             }
           }, {
-            "id" : 586,
+            "id" : 558,
             "batch_code" : "P-261106-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6335.6,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T08:37:00Z",
+            "quantity_kg" : 7455.3,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T08:21:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3806,
+              "batch_process_id" : 3624,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
               "done_count" : 6,
-              "total_count" : 9
-            }
-          }, {
-            "id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "status" : "in_progress",
-            "quantity_kg" : 7765.7,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T13:54:00Z",
-            "completed_at" : null,
-            "current_stage" : {
-              "batch_process_id" : 3818,
-              "name" : "Sıkım",
-              "order" : 5,
-              "status" : "completed",
-              "done_count" : 5,
               "total_count" : 9
             }
           } ],
-          "completed_today" : [ {
-            "id" : 584,
-            "batch_code" : "P-261105-02-1",
-            "status" : "completed",
-            "quantity_kg" : 7383.2,
-            "supplier" : "Ali Güneş",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T11:41:00Z",
-            "started_at" : "2026-11-05T13:02:00Z",
-            "completed_at" : "2026-11-06T09:36:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 578,
-            "batch_code" : "P-261104-01-1",
-            "status" : "completed",
-            "quantity_kg" : 6571.4,
-            "supplier" : "Kemal Şahin",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T07:08:00Z",
-            "started_at" : "2026-11-04T08:36:00Z",
-            "completed_at" : "2026-11-06T08:42:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 576,
-            "batch_code" : "P-261103-02-1",
-            "status" : "completed",
-            "quantity_kg" : 6217.2,
-            "supplier" : "Güneş Tarım",
-            "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-03T11:52:00Z",
-            "started_at" : "2026-11-03T13:16:00Z",
-            "completed_at" : "2026-11-06T07:51:00Z",
-            "current_stage" : null
-          } ]
+          "completed_today" : [ ]
         },
         "stages" : {
-          "completed_today" : 28,
+          "completed_today" : 10,
           "awaiting_approval" : [ ]
         }
       }
@@ -2341,113 +1951,111 @@
         "filling_runs" : {
           "completed_today" : [ ],
           "in_progress" : [ {
-            "id" : 475,
+            "id" : 449,
             "status" : "in_progress",
-            "quantity" : 800,
-            "finished_product_id" : 4,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
-            "volume_litre" : 1.0,
+            "quantity" : 1500,
+            "finished_product_id" : 2,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 500ml",
+            "volume_litre" : 0.5,
             "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-06T11:07:00Z",
+            "started_at" : "2026-11-06T10:07:00Z",
             "completed_at" : null
           } ],
           "planned" : [ {
-            "id" : 474,
+            "id" : 448,
             "status" : "planned",
-            "quantity" : 564,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
+            "quantity" : 1974,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Ayvalık Dolum Tankı",
             "started_at" : null,
             "completed_at" : null
           } ]
         },
         "orders" : {
-          "completed_today" : [ ],
-          "open" : [ {
-            "id" : 351,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
+          "completed_today" : [ {
+            "id" : 342,
+            "status" : "shipped",
+            "customer" : "Ayşe Karaca",
             "order_date" : "2026-11-04",
-            "item_count" : 3
-          }, {
-            "id" : 352,
+            "item_count" : 2
+          } ],
+          "open" : [ {
+            "id" : 344,
             "status" : "ready",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Emre Yıldız",
             "order_date" : "2026-11-05",
             "item_count" : 3
           }, {
-            "id" : 353,
+            "id" : 345,
+            "status" : "draft",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 347,
+            "status" : "stock_check",
+            "customer" : "Can Polat",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 348,
+            "status" : "in_production",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 349,
             "status" : "ready",
             "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-05",
-            "item_count" : 2
-          }, {
-            "id" : 354,
-            "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
             "order_date" : "2026-11-06",
             "item_count" : 2
-          }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
-            "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
-            "order_date" : "2026-11-06",
-            "item_count" : 1
-          }, {
-            "id" : 357,
-            "status" : "in_production",
-            "customer" : "Ayşe Karaca",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 358,
-            "status" : "ready",
-            "customer" : "Mehmet Demir",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
           } ],
           "planned_today" : [ {
-            "id" : 354,
+            "id" : 345,
             "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
             "order_date" : "2026-11-06",
             "item_count" : 2
           }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
+            "id" : 347,
             "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
+            "customer" : "Can Polat",
             "order_date" : "2026-11-06",
-            "item_count" : 1
+            "item_count" : 3
           }, {
-            "id" : 357,
+            "id" : 348,
             "status" : "in_production",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Elif Doğan",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           }, {
-            "id" : 358,
+            "id" : 349,
             "status" : "ready",
-            "customer" : "Mehmet Demir",
+            "customer" : "Hakan Güneş",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           } ]
         },
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0
@@ -2493,6 +2101,10 @@
         "date" : "2026-11-06",
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0
@@ -2538,51 +2150,40 @@
         "date" : "2026-11-06",
         "production" : {
           "entered_today" : [ {
-            "id" : 589,
+            "id" : 559,
             "batch_code" : "P-261106-03",
             "status" : "pending",
             "quantity_kg" : null,
             "supplier" : "Öztürk Bahçeleri",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T15:08:00Z",
+            "received_at" : "2026-11-06T15:02:00Z",
             "started_at" : null,
             "completed_at" : null,
             "current_stage" : null
           }, {
-            "id" : 587,
-            "batch_code" : "P-261106-02",
-            "status" : "in_progress",
-            "quantity_kg" : 7840.0,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T12:39:00Z",
-            "completed_at" : null,
-            "current_stage" : null
-          }, {
-            "id" : 585,
+            "id" : 557,
             "batch_code" : "P-261106-01",
             "status" : "in_progress",
-            "quantity_kg" : 6375.0,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T07:02:00Z",
+            "quantity_kg" : 7525.0,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T07:08:00Z",
             "completed_at" : null,
             "current_stage" : null
           } ],
           "in_production" : [ {
-            "id" : 580,
-            "batch_code" : "P-261104-02-1",
+            "id" : 554,
+            "batch_code" : "P-261104-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 2432.0,
+            "quantity_kg" : 8078.3,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T13:27:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T08:46:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3767,
+              "batch_process_id" : 3598,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -2590,17 +2191,17 @@
               "total_count" : 9
             }
           }, {
-            "id" : 582,
+            "id" : 556,
             "batch_code" : "P-261105-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6808.1,
-            "supplier" : "Ali Aslan",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T07:03:00Z",
-            "started_at" : "2026-11-05T08:25:00Z",
+            "quantity_kg" : 7099.8,
+            "supplier" : "Osman Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-05T07:02:00Z",
+            "started_at" : "2026-11-05T08:15:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3780,
+              "batch_process_id" : 3611,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -2608,191 +2209,138 @@
               "total_count" : 9
             }
           }, {
-            "id" : 586,
+            "id" : 558,
             "batch_code" : "P-261106-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6335.6,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T08:37:00Z",
+            "quantity_kg" : 7455.3,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T08:21:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3806,
+              "batch_process_id" : 3624,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
               "done_count" : 6,
-              "total_count" : 9
-            }
-          }, {
-            "id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "status" : "in_progress",
-            "quantity_kg" : 7765.7,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T13:54:00Z",
-            "completed_at" : null,
-            "current_stage" : {
-              "batch_process_id" : 3818,
-              "name" : "Sıkım",
-              "order" : 5,
-              "status" : "completed",
-              "done_count" : 5,
               "total_count" : 9
             }
           } ],
-          "completed_today" : [ {
-            "id" : 584,
-            "batch_code" : "P-261105-02-1",
-            "status" : "completed",
-            "quantity_kg" : 7383.2,
-            "supplier" : "Ali Güneş",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T11:41:00Z",
-            "started_at" : "2026-11-05T13:02:00Z",
-            "completed_at" : "2026-11-06T09:36:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 578,
-            "batch_code" : "P-261104-01-1",
-            "status" : "completed",
-            "quantity_kg" : 6571.4,
-            "supplier" : "Kemal Şahin",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T07:08:00Z",
-            "started_at" : "2026-11-04T08:36:00Z",
-            "completed_at" : "2026-11-06T08:42:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 576,
-            "batch_code" : "P-261103-02-1",
-            "status" : "completed",
-            "quantity_kg" : 6217.2,
-            "supplier" : "Güneş Tarım",
-            "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-03T11:52:00Z",
-            "started_at" : "2026-11-03T13:16:00Z",
-            "completed_at" : "2026-11-06T07:51:00Z",
-            "current_stage" : null
-          } ]
+          "completed_today" : [ ]
         },
         "stages" : {
-          "completed_today" : 28,
+          "completed_today" : 10,
           "awaiting_approval" : [ ]
         },
         "filling_runs" : {
           "completed_today" : [ ],
           "in_progress" : [ {
-            "id" : 475,
+            "id" : 449,
             "status" : "in_progress",
-            "quantity" : 800,
-            "finished_product_id" : 4,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
-            "volume_litre" : 1.0,
+            "quantity" : 1500,
+            "finished_product_id" : 2,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 500ml",
+            "volume_litre" : 0.5,
             "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-06T11:07:00Z",
+            "started_at" : "2026-11-06T10:07:00Z",
             "completed_at" : null
           } ],
           "planned" : [ {
-            "id" : 474,
+            "id" : 448,
             "status" : "planned",
-            "quantity" : 564,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
+            "quantity" : 1974,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Ayvalık Dolum Tankı",
             "started_at" : null,
             "completed_at" : null
           } ]
         },
         "orders" : {
-          "completed_today" : [ ],
-          "open" : [ {
-            "id" : 351,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
+          "completed_today" : [ {
+            "id" : 342,
+            "status" : "shipped",
+            "customer" : "Ayşe Karaca",
             "order_date" : "2026-11-04",
-            "item_count" : 3
-          }, {
-            "id" : 352,
+            "item_count" : 2
+          } ],
+          "open" : [ {
+            "id" : 344,
             "status" : "ready",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Emre Yıldız",
             "order_date" : "2026-11-05",
             "item_count" : 3
           }, {
-            "id" : 353,
+            "id" : 345,
+            "status" : "draft",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 347,
+            "status" : "stock_check",
+            "customer" : "Can Polat",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 348,
+            "status" : "in_production",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 349,
             "status" : "ready",
             "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-05",
-            "item_count" : 2
-          }, {
-            "id" : 354,
-            "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
             "order_date" : "2026-11-06",
             "item_count" : 2
-          }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
-            "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
-            "order_date" : "2026-11-06",
-            "item_count" : 1
-          }, {
-            "id" : 357,
-            "status" : "in_production",
-            "customer" : "Ayşe Karaca",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 358,
-            "status" : "ready",
-            "customer" : "Mehmet Demir",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
           } ],
           "planned_today" : [ {
-            "id" : 354,
+            "id" : 345,
             "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
             "order_date" : "2026-11-06",
             "item_count" : 2
           }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
+            "id" : 347,
             "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
+            "customer" : "Can Polat",
             "order_date" : "2026-11-06",
-            "item_count" : 1
+            "item_count" : 3
           }, {
-            "id" : 357,
+            "id" : 348,
             "status" : "in_production",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Elif Doğan",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           }, {
-            "id" : 358,
+            "id" : 349,
             "status" : "ready",
-            "customer" : "Mehmet Demir",
+            "customer" : "Hakan Güneş",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           } ]
         },
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0
@@ -2837,40 +2385,29 @@
         "date" : "2026-11-04",
         "production" : {
           "entered_today" : [ {
-            "id" : 579,
-            "batch_code" : "P-261104-02",
+            "id" : 553,
+            "batch_code" : "P-261104-01",
             "status" : "in_progress",
-            "quantity_kg" : 2465.0,
+            "quantity_kg" : 8185.0,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T12:08:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T07:07:00Z",
             "completed_at" : null,
-            "current_stage" : null
-          }, {
-            "id" : 577,
-            "batch_code" : "P-261104-01",
-            "status" : "completed",
-            "quantity_kg" : 6655.0,
-            "supplier" : "Kemal Şahin",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T07:08:00Z",
-            "started_at" : "2026-11-04T07:08:00Z",
-            "completed_at" : "2026-11-06T08:42:00Z",
             "current_stage" : null
           } ],
           "in_production" : [ {
-            "id" : 580,
-            "batch_code" : "P-261104-02-1",
+            "id" : 554,
+            "batch_code" : "P-261104-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 2432.0,
+            "quantity_kg" : 8078.3,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T13:27:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T08:46:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3767,
+              "batch_process_id" : 3598,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -2878,17 +2415,17 @@
               "total_count" : 9
             }
           }, {
-            "id" : 582,
+            "id" : 556,
             "batch_code" : "P-261105-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6808.1,
-            "supplier" : "Ali Aslan",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T07:03:00Z",
-            "started_at" : "2026-11-05T08:25:00Z",
+            "quantity_kg" : 7099.8,
+            "supplier" : "Osman Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-05T07:02:00Z",
+            "started_at" : "2026-11-05T08:15:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3780,
+              "batch_process_id" : 3611,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -2896,121 +2433,114 @@
               "total_count" : 9
             }
           }, {
-            "id" : 586,
+            "id" : 558,
             "batch_code" : "P-261106-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6335.6,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T08:37:00Z",
+            "quantity_kg" : 7455.3,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T08:21:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3806,
+              "batch_process_id" : 3624,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
               "done_count" : 6,
-              "total_count" : 9
-            }
-          }, {
-            "id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "status" : "in_progress",
-            "quantity_kg" : 7765.7,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T13:54:00Z",
-            "completed_at" : null,
-            "current_stage" : {
-              "batch_process_id" : 3818,
-              "name" : "Sıkım",
-              "order" : 5,
-              "status" : "completed",
-              "done_count" : 5,
               "total_count" : 9
             }
           } ],
           "completed_today" : [ {
-            "id" : 574,
+            "id" : 552,
+            "batch_code" : "P-261103-02-1",
+            "status" : "completed",
+            "quantity_kg" : 2233.7,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-03T12:12:00Z",
+            "started_at" : "2026-11-03T13:30:00Z",
+            "completed_at" : "2026-11-04T11:19:00Z",
+            "current_stage" : null
+          }, {
+            "id" : 550,
             "batch_code" : "P-261103-01-1",
             "status" : "completed",
-            "quantity_kg" : 5423.6,
-            "supplier" : "Doğan Tarım",
+            "quantity_kg" : 6263.9,
+            "supplier" : "Kemal Şahin",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-03T07:00:00Z",
-            "started_at" : "2026-11-03T08:26:00Z",
-            "completed_at" : "2026-11-04T09:15:00Z",
+            "received_at" : "2026-11-03T07:03:00Z",
+            "started_at" : "2026-11-03T08:23:00Z",
+            "completed_at" : "2026-11-04T10:33:00Z",
             "current_stage" : null
           }, {
-            "id" : 572,
-            "batch_code" : "P-261102-01-1",
+            "id" : 548,
+            "batch_code" : "P-261102-02-1",
             "status" : "completed",
-            "quantity_kg" : 7179.3,
-            "supplier" : "Doğan Tarım",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-02T07:02:00Z",
-            "started_at" : "2026-11-02T08:30:00Z",
-            "completed_at" : "2026-11-04T08:14:00Z",
+            "quantity_kg" : 8344.4,
+            "supplier" : "Arslan Zeytincilik",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-02T07:22:00Z",
+            "started_at" : "2026-11-02T08:42:00Z",
+            "completed_at" : "2026-11-04T09:18:00Z",
             "current_stage" : null
           }, {
-            "id" : 570,
+            "id" : 546,
             "batch_code" : "P-261101-01-1",
             "status" : "completed",
-            "quantity_kg" : 2369.7,
-            "supplier" : "Erdoğan Çiftliği",
-            "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-01T07:09:00Z",
-            "started_at" : "2026-11-01T08:31:00Z",
-            "completed_at" : "2026-11-04T07:40:00Z",
+            "quantity_kg" : 2294.2,
+            "supplier" : "Ali Güneş",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-01T07:10:00Z",
+            "started_at" : "2026-11-01T08:22:00Z",
+            "completed_at" : "2026-11-04T08:08:00Z",
             "current_stage" : null
           } ]
         },
         "stages" : {
-          "completed_today" : 29,
+          "completed_today" : 22,
           "awaiting_approval" : [ ]
         },
         "filling_runs" : {
           "completed_today" : [ {
-            "id" : 471,
+            "id" : 445,
             "status" : "completed",
+            "quantity" : 186,
+            "finished_product_id" : 4,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
+            "volume_litre" : 1.0,
+            "source_storage_unit" : "Gemlik Dolum Tankı",
+            "started_at" : "2026-11-04T13:07:00Z",
+            "completed_at" : "2026-11-04T14:39:00Z"
+          }, {
+            "id" : 444,
+            "status" : "completed",
+            "quantity" : 1950,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
+            "source_storage_unit" : "Ayvalık Dolum Tankı",
+            "started_at" : "2026-11-04T10:07:00Z",
+            "completed_at" : "2026-11-04T11:33:00Z"
+          } ],
+          "in_progress" : [ {
+            "id" : 449,
+            "status" : "in_progress",
             "quantity" : 1500,
             "finished_product_id" : 2,
             "finished_product" : "Naturel Sızma Gemlik 0.3 500ml",
             "volume_litre" : 0.5,
             "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-04T12:50:00Z",
-            "completed_at" : "2026-11-04T15:19:00Z"
-          }, {
-            "id" : 470,
-            "status" : "completed",
-            "quantity" : 690,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
-            "source_storage_unit" : "Ayvalık Dolum Tankı",
-            "started_at" : "2026-11-04T09:47:00Z",
-            "completed_at" : "2026-11-04T11:32:00Z"
-          } ],
-          "in_progress" : [ {
-            "id" : 475,
-            "status" : "in_progress",
-            "quantity" : 800,
-            "finished_product_id" : 4,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
-            "volume_litre" : 1.0,
-            "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-06T11:07:00Z",
+            "started_at" : "2026-11-06T10:07:00Z",
             "completed_at" : null
           } ],
           "planned" : [ {
-            "id" : 474,
+            "id" : 448,
             "status" : "planned",
-            "quantity" : 564,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
+            "quantity" : 1974,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Ayvalık Dolum Tankı",
             "started_at" : null,
             "completed_at" : null
@@ -3018,71 +2548,69 @@
         },
         "orders" : {
           "completed_today" : [ {
-            "id" : 349,
+            "id" : 341,
             "status" : "shipped",
-            "customer" : "Zeynep Arslan",
-            "order_date" : "2026-11-03",
+            "customer" : "Ali Koç",
+            "order_date" : "2026-11-02",
             "item_count" : 3
           } ],
           "open" : [ {
-            "id" : 351,
+            "id" : 344,
             "status" : "ready",
-            "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-04",
-            "item_count" : 3
-          }, {
-            "id" : 352,
-            "status" : "ready",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Emre Yıldız",
             "order_date" : "2026-11-05",
             "item_count" : 3
           }, {
-            "id" : 353,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-05",
-            "item_count" : 2
-          }, {
-            "id" : 354,
+            "id" : 345,
             "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
             "order_date" : "2026-11-06",
             "item_count" : 2
           }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
+            "id" : 347,
             "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
+            "customer" : "Can Polat",
             "order_date" : "2026-11-06",
-            "item_count" : 1
+            "item_count" : 3
           }, {
-            "id" : 357,
+            "id" : 348,
             "status" : "in_production",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Elif Doğan",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           }, {
-            "id" : 358,
+            "id" : 349,
             "status" : "ready",
-            "customer" : "Mehmet Demir",
+            "customer" : "Hakan Güneş",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           } ],
           "planned_today" : [ {
-            "id" : 351,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
+            "id" : 342,
+            "status" : "shipped",
+            "customer" : "Ayşe Karaca",
             "order_date" : "2026-11-04",
-            "item_count" : 3
+            "item_count" : 2
+          }, {
+            "id" : 343,
+            "status" : "shipped",
+            "customer" : "Mehmet Demir",
+            "order_date" : "2026-11-04",
+            "item_count" : 2
           } ]
         },
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0
@@ -3144,17 +2672,17 @@
         "production" : {
           "entered_today" : [ ],
           "in_production" : [ {
-            "id" : 580,
-            "batch_code" : "P-261104-02-1",
+            "id" : 554,
+            "batch_code" : "P-261104-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 2432.0,
+            "quantity_kg" : 8078.3,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T13:27:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T08:46:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3767,
+              "batch_process_id" : 3598,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -3162,17 +2690,17 @@
               "total_count" : 9
             }
           }, {
-            "id" : 582,
+            "id" : 556,
             "batch_code" : "P-261105-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6808.1,
-            "supplier" : "Ali Aslan",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T07:03:00Z",
-            "started_at" : "2026-11-05T08:25:00Z",
+            "quantity_kg" : 7099.8,
+            "supplier" : "Osman Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-05T07:02:00Z",
+            "started_at" : "2026-11-05T08:15:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3780,
+              "batch_process_id" : 3611,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -3180,39 +2708,21 @@
               "total_count" : 9
             }
           }, {
-            "id" : 586,
+            "id" : 558,
             "batch_code" : "P-261106-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6335.6,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T08:37:00Z",
+            "quantity_kg" : 7455.3,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T08:21:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3806,
+              "batch_process_id" : 3624,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
               "done_count" : 6,
-              "total_count" : 9
-            }
-          }, {
-            "id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "status" : "in_progress",
-            "quantity_kg" : 7765.7,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T13:54:00Z",
-            "completed_at" : null,
-            "current_stage" : {
-              "batch_process_id" : 3818,
-              "name" : "Sıkım",
-              "order" : 5,
-              "status" : "completed",
-              "done_count" : 5,
               "total_count" : 9
             }
           } ],
@@ -3225,23 +2735,23 @@
         "filling_runs" : {
           "completed_today" : [ ],
           "in_progress" : [ {
-            "id" : 475,
+            "id" : 449,
             "status" : "in_progress",
-            "quantity" : 800,
-            "finished_product_id" : 4,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
-            "volume_litre" : 1.0,
+            "quantity" : 1500,
+            "finished_product_id" : 2,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 500ml",
+            "volume_litre" : 0.5,
             "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-06T11:07:00Z",
+            "started_at" : "2026-11-06T10:07:00Z",
             "completed_at" : null
           } ],
           "planned" : [ {
-            "id" : 474,
+            "id" : 448,
             "status" : "planned",
-            "quantity" : 564,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
+            "quantity" : 1974,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Ayvalık Dolum Tankı",
             "started_at" : null,
             "completed_at" : null
@@ -3250,58 +2760,50 @@
         "orders" : {
           "completed_today" : [ ],
           "open" : [ {
-            "id" : 351,
+            "id" : 344,
             "status" : "ready",
-            "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-04",
-            "item_count" : 3
-          }, {
-            "id" : 352,
-            "status" : "ready",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Emre Yıldız",
             "order_date" : "2026-11-05",
             "item_count" : 3
           }, {
-            "id" : 353,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-05",
-            "item_count" : 2
-          }, {
-            "id" : 354,
+            "id" : 345,
             "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
             "order_date" : "2026-11-06",
             "item_count" : 2
           }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
+            "id" : 347,
             "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
+            "customer" : "Can Polat",
             "order_date" : "2026-11-06",
-            "item_count" : 1
+            "item_count" : 3
           }, {
-            "id" : 357,
+            "id" : 348,
             "status" : "in_production",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Elif Doğan",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           }, {
-            "id" : 358,
+            "id" : 349,
             "status" : "ready",
-            "customer" : "Mehmet Demir",
+            "customer" : "Hakan Güneş",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           } ],
           "planned_today" : [ ]
         },
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0
@@ -3350,51 +2852,40 @@
         "date" : "2026-11-06",
         "production" : {
           "entered_today" : [ {
-            "id" : 589,
+            "id" : 559,
             "batch_code" : "P-261106-03",
             "status" : "pending",
             "quantity_kg" : null,
             "supplier" : "Öztürk Bahçeleri",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T15:08:00Z",
+            "received_at" : "2026-11-06T15:02:00Z",
             "started_at" : null,
             "completed_at" : null,
             "current_stage" : null
           }, {
-            "id" : 587,
-            "batch_code" : "P-261106-02",
-            "status" : "in_progress",
-            "quantity_kg" : 7840.0,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T12:39:00Z",
-            "completed_at" : null,
-            "current_stage" : null
-          }, {
-            "id" : 585,
+            "id" : 557,
             "batch_code" : "P-261106-01",
             "status" : "in_progress",
-            "quantity_kg" : 6375.0,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T07:02:00Z",
+            "quantity_kg" : 7525.0,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T07:08:00Z",
             "completed_at" : null,
             "current_stage" : null
           } ],
           "in_production" : [ {
-            "id" : 580,
-            "batch_code" : "P-261104-02-1",
+            "id" : 554,
+            "batch_code" : "P-261104-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 2432.0,
+            "quantity_kg" : 8078.3,
             "supplier" : "Güneş Çiftliği",
             "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T12:08:00Z",
-            "started_at" : "2026-11-04T13:27:00Z",
+            "received_at" : "2026-11-04T07:07:00Z",
+            "started_at" : "2026-11-04T08:46:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3767,
+              "batch_process_id" : 3598,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -3402,17 +2893,17 @@
               "total_count" : 9
             }
           }, {
-            "id" : 582,
+            "id" : 556,
             "batch_code" : "P-261105-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6808.1,
-            "supplier" : "Ali Aslan",
-            "production_line" : "Gemlik Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T07:03:00Z",
-            "started_at" : "2026-11-05T08:25:00Z",
+            "quantity_kg" : 7099.8,
+            "supplier" : "Osman Şahin",
+            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-05T07:02:00Z",
+            "started_at" : "2026-11-05T08:15:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3780,
+              "batch_process_id" : 3611,
               "name" : "Laboratuvar Analizi",
               "order" : 6,
               "status" : "completed",
@@ -3420,203 +2911,150 @@
               "total_count" : 9
             }
           }, {
-            "id" : 586,
+            "id" : 558,
             "batch_code" : "P-261106-01-1",
             "status" : "in_progress",
-            "quantity_kg" : 6335.6,
-            "supplier" : "Öztürk Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T07:02:00Z",
-            "started_at" : "2026-11-06T08:37:00Z",
+            "quantity_kg" : 7455.3,
+            "supplier" : "Yılmaz Çiftliği",
+            "production_line" : "Zeytinyağı Üretim Hattı",
+            "received_at" : "2026-11-06T07:08:00Z",
+            "started_at" : "2026-11-06T08:21:00Z",
             "completed_at" : null,
             "current_stage" : {
-              "batch_process_id" : 3806,
-              "name" : "Laboratuvar Analizi",
-              "order" : 6,
-              "status" : "completed",
-              "done_count" : 6,
-              "total_count" : 9
-            }
-          }, {
-            "id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "status" : "in_progress",
-            "quantity_kg" : 7765.7,
-            "supplier" : "Polat Zeytincilik",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-06T12:39:00Z",
-            "started_at" : "2026-11-06T13:54:00Z",
-            "completed_at" : null,
-            "current_stage" : {
-              "batch_process_id" : 3817,
-              "name" : "Sıkım Ünitesine Transfer",
-              "order" : 4,
+              "batch_process_id" : 3623,
+              "name" : "Sıkım",
+              "order" : 5,
               "status" : "awaiting_approval",
-              "done_count" : 3,
+              "done_count" : 4,
               "total_count" : 9
             }
           } ],
-          "completed_today" : [ {
-            "id" : 584,
-            "batch_code" : "P-261105-02-1",
-            "status" : "completed",
-            "quantity_kg" : 7383.2,
-            "supplier" : "Ali Güneş",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-05T11:41:00Z",
-            "started_at" : "2026-11-05T13:02:00Z",
-            "completed_at" : "2026-11-06T09:36:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 578,
-            "batch_code" : "P-261104-01-1",
-            "status" : "completed",
-            "quantity_kg" : 6571.4,
-            "supplier" : "Kemal Şahin",
-            "production_line" : "Ayvalık Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-04T07:08:00Z",
-            "started_at" : "2026-11-04T08:36:00Z",
-            "completed_at" : "2026-11-06T08:42:00Z",
-            "current_stage" : null
-          }, {
-            "id" : 576,
-            "batch_code" : "P-261103-02-1",
-            "status" : "completed",
-            "quantity_kg" : 6217.2,
-            "supplier" : "Güneş Tarım",
-            "production_line" : "Zeytinyağı Üretim Hattı",
-            "received_at" : "2026-11-03T11:52:00Z",
-            "started_at" : "2026-11-03T13:16:00Z",
-            "completed_at" : "2026-11-06T07:51:00Z",
-            "current_stage" : null
-          } ]
+          "completed_today" : [ ]
         },
         "stages" : {
-          "completed_today" : 26,
+          "completed_today" : 8,
           "awaiting_approval" : [ {
-            "id" : 3817,
-            "production_batch_id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "stage_name" : "Sıkım Ünitesine Transfer",
+            "id" : 3623,
+            "production_batch_id" : 558,
+            "batch_code" : "P-261106-01-1",
+            "stage_name" : "Sıkım",
             "submitted_at" : "2026-11-06T10:00:00Z"
           }, {
-            "id" : 3818,
-            "production_batch_id" : 588,
-            "batch_code" : "P-261106-02-1",
-            "stage_name" : "Sıkım",
+            "id" : 3624,
+            "production_batch_id" : 558,
+            "batch_code" : "P-261106-01-1",
+            "stage_name" : "Laboratuvar Analizi",
             "submitted_at" : "2026-11-06T10:00:00Z"
           } ]
         },
         "filling_runs" : {
           "completed_today" : [ ],
           "in_progress" : [ {
-            "id" : 475,
+            "id" : 449,
             "status" : "in_progress",
-            "quantity" : 800,
-            "finished_product_id" : 4,
-            "finished_product" : "Naturel Sızma Gemlik 0.3 1L",
-            "volume_litre" : 1.0,
+            "quantity" : 1500,
+            "finished_product_id" : 2,
+            "finished_product" : "Naturel Sızma Gemlik 0.3 500ml",
+            "volume_litre" : 0.5,
             "source_storage_unit" : "Gemlik Dolum Tankı",
-            "started_at" : "2026-11-06T11:07:00Z",
+            "started_at" : "2026-11-06T10:07:00Z",
             "completed_at" : null
           } ],
           "planned" : [ {
-            "id" : 474,
+            "id" : 448,
             "status" : "planned",
-            "quantity" : 564,
-            "finished_product_id" : 11,
-            "finished_product" : "Naturel Sızma Ayvalık 0.4 750ml",
-            "volume_litre" : 0.75,
+            "quantity" : 1974,
+            "finished_product_id" : 9,
+            "finished_product" : "Naturel Sızma Ayvalık 0.4 250ml",
+            "volume_litre" : 0.25,
             "source_storage_unit" : "Ayvalık Dolum Tankı",
             "started_at" : null,
             "completed_at" : null
           } ]
         },
         "orders" : {
-          "completed_today" : [ ],
-          "open" : [ {
-            "id" : 351,
-            "status" : "ready",
-            "customer" : "Hakan Güneş",
+          "completed_today" : [ {
+            "id" : 342,
+            "status" : "shipped",
+            "customer" : "Ayşe Karaca",
             "order_date" : "2026-11-04",
-            "item_count" : 3
-          }, {
-            "id" : 352,
+            "item_count" : 2
+          } ],
+          "open" : [ {
+            "id" : 344,
             "status" : "ready",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Emre Yıldız",
             "order_date" : "2026-11-05",
             "item_count" : 3
           }, {
-            "id" : 353,
+            "id" : 345,
+            "status" : "draft",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 347,
+            "status" : "stock_check",
+            "customer" : "Can Polat",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 348,
+            "status" : "in_production",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 2
+          }, {
+            "id" : 349,
             "status" : "ready",
             "customer" : "Hakan Güneş",
-            "order_date" : "2026-11-05",
-            "item_count" : 2
-          }, {
-            "id" : 354,
-            "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
             "order_date" : "2026-11-06",
             "item_count" : 2
-          }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
-            "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
-            "order_date" : "2026-11-06",
-            "item_count" : 1
-          }, {
-            "id" : 357,
-            "status" : "in_production",
-            "customer" : "Ayşe Karaca",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 358,
-            "status" : "ready",
-            "customer" : "Mehmet Demir",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
           } ],
           "planned_today" : [ {
-            "id" : 354,
+            "id" : 345,
             "status" : "draft",
-            "customer" : "Ahmet Yılmaz",
+            "customer" : "Elif Doğan",
+            "order_date" : "2026-11-06",
+            "item_count" : 3
+          }, {
+            "id" : 346,
+            "status" : "confirmed",
+            "customer" : "Deniz Çelik",
             "order_date" : "2026-11-06",
             "item_count" : 2
           }, {
-            "id" : 355,
-            "status" : "confirmed",
-            "customer" : "Ahmet Yılmaz",
-            "order_date" : "2026-11-06",
-            "item_count" : 3
-          }, {
-            "id" : 356,
+            "id" : 347,
             "status" : "stock_check",
-            "customer" : "Oğuz Erdoğan",
+            "customer" : "Can Polat",
             "order_date" : "2026-11-06",
-            "item_count" : 1
+            "item_count" : 3
           }, {
-            "id" : 357,
+            "id" : 348,
             "status" : "in_production",
-            "customer" : "Ayşe Karaca",
+            "customer" : "Elif Doğan",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           }, {
-            "id" : 358,
+            "id" : 349,
             "status" : "ready",
-            "customer" : "Mehmet Demir",
+            "customer" : "Hakan Güneş",
             "order_date" : "2026-11-06",
-            "item_count" : 3
+            "item_count" : 2
           } ]
         },
         "stock" : {
           "out_of_stock" : [ {
+            "id" : 17,
+            "name" : "Klasik Blend 0.5 1L",
+            "total_stock" : 0
+          }, {
             "id" : 13,
             "name" : "Naturel Sızma Ayvalık 0.9 250ml",
             "total_stock" : 0

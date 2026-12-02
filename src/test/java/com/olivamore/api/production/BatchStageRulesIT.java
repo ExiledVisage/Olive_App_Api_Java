@@ -65,6 +65,8 @@ class BatchStageRulesIT {
 			+ " is_required, sort_order, is_active) values (2, 'test_zorunlu', 'Test Zorunlu', 'text', true, 9, true)"
 			+ " returning id", Long.class);
 		try {
+			api.post(process(batch, 2) + "/machine/start", Map.of());
+			api.post(process(batch, 2) + "/machine/finish", Map.of());
 			Response r = complete(batch, 2, Map.of("x", 1));
 
 			assertRule(r, "Zorunlu alanlar doldurulmadan aşama tamamlanamaz: Test Zorunlu.");

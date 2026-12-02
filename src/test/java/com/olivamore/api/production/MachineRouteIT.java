@@ -19,8 +19,9 @@ import static com.olivamore.api.support.Api.data;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Sikim'da makine adimlari (machine_route: Kirici, Malaksor, Dekantor, Separator): asama kronometresi icinde,
- * sirayla, parca ayni anda tek partide; olcumler tipin alanlarina gore, aralik disi kaydedilip isaretlenir. Testin
+ * Sikim'da makine adimlari (machine_route: Kirici, Malaksor, Dekantor, Separator): 1. adim kronometreyi baslatir,
+ * adim oncekisi bitince baslar, parca ayni anda tek partide; olcumler tipin alanlarina gore, aralik disi kaydedilip
+ * isaretlenir, sonradan da girilebilir (zorunlusu eksikse asama tamamlanmaz). Testin
  * kendi Kirici ve Malaksor makineleri var (demo ya da baska testlerin acik adimlari karismasin).
  */
 @ApiIntegrationTest
@@ -54,46 +55,53 @@ class MachineRouteIT {
 	}
 
 	@Test
-	void stepsRunInOrderInsideTheStageTimer() {
+	void stepsRunOneAfterAnotherAndTheFirstStartsTheStageTimer() {
 		long batch = atPressing();
-		String steps = flow.process(batch, PRESSING) + "/machine-runs/";
+		String process = flow.process(batch, PRESSING);
+		String steps = process + "/machine-runs/";
 
-		JsonNode route = data(api.get(flow.process(batch, PRESSING) + "/machine-runs"));
+		JsonNode route = data(api.get(process + "/machine-runs"));
 		assertThat(route.get("total").asInt()).isEqualTo(4);
 		assertThat(route.get("steps").valueStream().map(s -> s.get("machine_type_key").asString()))
 			.containsExactly("kirici", "malaksor", "dekantor", "separator");
 		assertThat(route.get("steps").get(1).get("fields").get(0).get("field_key").asString()).isEqualTo("sicaklik");
 
-		assertRule(api.post(steps + "1/start", Map.of("machine_part_id", crusher)), "'Sıkım' aşamasında önce "
-			+ "kronometreyi başlatın; makine adımları kronometre çalışırken başlar.");
-		timer(batch, "start");
 		assertRule(api.post(steps + "2/start", Map.of("machine_part_id", malaxer)),
-			"'Malaksör' adımı, 'Kırıcı' adımı başlamadan başlatılamaz.");
+			"'Sıkım' aşamasında kronometre çalışmıyor; makine adımı başlatılamaz.");
 		assertThat(api.post(steps + "1/start", Map.of()).status()).as("birden cok parca: secim zorunlu")
 			.isEqualTo(422);
-		ok(api.post(steps + "1/start", Map.of("machine_part_id", crusher)));
-		ok(api.post(steps + "2/start", Map.of("machine_part_id", malaxer)));
-		assertRule(api.post(flow.process(batch, PRESSING) + "/machine/finish", Map.of()),
+		JsonNode started = data(ok(api.post(steps + "1/start", Map.of("machine_part_id", crusher))));
+		assertThat(started.get("timer_started").asBoolean()).as("1. adim kronometreyi baslatir").isTrue();
+		assertRule(api.post(steps + "2/start", Map.of("machine_part_id", malaxer)),
+			"'Malaksör' adımı, 'Kırıcı' adımı bitmeden başlatılamaz.");
+		assertRule(api.post(process + "/machine/finish", Map.of()),
 			"'Sıkım' aşamasında 'Kırıcı' adımı açık; önce makine adımını bitirin.");
 
 		JsonNode afterCrusher = data(ok(api.post(steps + "1/finish",
 			Map.of("values", Map.of("devir", 2900, "hamur_sicakligi", 45)))));
-		Response missing = api.post(steps + "2/finish", Map.of("values", Map.of("devir", 20, "basinc", 3)));
-		JsonNode afterMalaxer = data(ok(api.post(steps + "2/finish",
+		ok(api.post(steps + "2/start", Map.of("machine_part_id", malaxer)));
+		Response unknown = api.post(steps + "2/finish", Map.of("values", Map.of("sicaklik", 27, "basinc", 3)));
+		JsonNode withoutValues = data(ok(api.post(steps + "2/finish", Map.of())));
+		timer(batch, "finish");
+		Response blocked = flow.complete(batch, PRESSING, BatchFlow.pressing());
+		Response missing = api.patch(steps + "2", Map.of("values", Map.of("devir", 20)));
+		JsonNode filled = data(ok(api.patch(steps + "2",
 			Map.of("values", Map.of("sicaklik", 27.5, "inert_gaz", true), "note", "ılık"))));
 
 		JsonNode crusherRun = afterCrusher.get("steps").get(0).get("run");
 		assertThat(afterCrusher.get("steps").get(0).get("status").asString()).isEqualTo("done");
 		assertThat(crusherRun.get("values").valueStream().filter(v -> v.get("field_key").asString()
 			.equals("hamur_sicakligi")).findFirst().orElseThrow().get("out_of_range").asBoolean()).isTrue();
-		assertThat(missing.status()).isEqualTo(422);
-		assertThat(missing.json().get("errors").has("values.sicaklik")).isTrue();
-		assertThat(missing.json().get("errors").get("values.basinc").get(0).asString())
+		assertThat(unknown.json().get("errors").get("values.basinc").get(0).asString())
 			.isEqualTo("Bu makine tipinde böyle bir ölçüm alanı yok.");
-		assertThat(afterMalaxer.get("completed").asInt()).isEqualTo(2);
-		assertThat(afterMalaxer.get("steps").get(1).get("run").get("note").asString()).isEqualTo("ılık");
+		assertThat(withoutValues.get("steps").get(1).get("status").asString()).as("veri bekleniyor")
+			.isEqualTo("needs_data");
+		assertThat(withoutValues.get("completed").asInt()).isEqualTo(2);
+		assertRule(blocked, "Makine verileri girilmeden aşama tamamlanamaz: Malaksör.");
+		assertThat(missing.json().get("errors").has("values.sicaklik")).isTrue();
+		assertThat(filled.get("steps").get(1).get("status").asString()).isEqualTo("done");
+		assertThat(filled.get("steps").get(1).get("run").get("note").asString()).isEqualTo("ılık");
 
-		timer(batch, "finish");
 		assertRule(api.post(steps + "3/start", Map.of()),
 			"'Sıkım' aşamasında kronometre bitti; makine adımı başlatılamaz.");
 		ok(flow.complete(batch, PRESSING, BatchFlow.pressing()));

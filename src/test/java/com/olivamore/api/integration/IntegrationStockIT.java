@@ -71,7 +71,7 @@ class IntegrationStockIT {
 		Map<Long, JsonNode> preview = byProduct(data(api.get(stock(connection))));
 		assertThat(preview).containsOnlyKeys(2L, 4L, 6L);
 		JsonNode four = preview.get(4L);
-		assertThat(four.get("sellable").asInt()).isEqualTo(500 - four.get("committed").asInt());
+		assertThat(four.get("sellable").asInt()).isEqualTo(Math.max(0, 500 - four.get("committed").asInt()));
 		assertThat(four.get("external_stock").asInt()).isEqualTo(7);
 		assertThat(four.get("needs_push").asBoolean()).isTrue();
 		int sellable4 = four.get("sellable").asInt();

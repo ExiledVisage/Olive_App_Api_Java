@@ -70,7 +70,7 @@ public final class BatchFlow {
 		return api.patch(process(batch, stage), Map.of("status", "completed", "operation_data", operationData));
 	}
 
-	/** Kronometreli asamada (5 sikim, 10 filtreleme) makineyi baslatip bitirir. */
+	/** Kronometreli asamada (2 ayiklama, 5 sikim, 10 filtreleme) makineyi baslatip bitirir. */
 	public void runMachine(long batch, int stage) {
 		for (String action : List.of("start", "finish")) {
 			Response r = api.post(process(batch, stage) + "/machine/" + action, Map.of());
@@ -78,16 +78,28 @@ public final class BatchFlow {
 		}
 	}
 
-	/** Bu asama id'sine kadar (dahil) hattaki butun asamalari gecerli verilerle tamamlar. */
+	private boolean completed(long batch, int stage) {
+		return "completed".equals(jdbc.queryForObject("select status from batch_processes"
+			+ " where production_batch_id = ? and production_stage_id = ?", String.class, batch, stage));
+	}
+
+	/** Bu asama id'sine kadar (dahil) hattaki butun asamalari gecerli verilerle tamamlar; tamamlanmis olan gecilir. */
 	public void completeUpTo(long batch, int lastStage) {
 		for (int stage : STAGES.stream().filter(s -> s <= lastStage).toList()) {
 			Response r = switch (stage) {
 				case 1 -> complete(batch, 1, Map.of("quantity", 5000, "unit", "KG"));
-				case 2 -> complete(batch, 2, Map.of("x", 1));
+				case 2 -> {
+					if (!completed(batch, 2)) {
+						runMachine(batch, 2);
+					}
+					yield complete(batch, 2, Map.of("x", 1));
+				}
 				case 3 -> complete(batch, 3, Map.of("quantity", 4800));
 				case 4 -> api.patch(process(batch, 4), Map.of("status", "completed"));
 				case 5 -> {
-					runMachine(batch, 5);
+					if (!completed(batch, 5)) {
+						runMachine(batch, 5);
+					}
 					yield complete(batch, 5, pressing());
 				}
 				case 8 -> complete(batch, 8, Map.of("attributes", List.of(Map.of("attribute_key", "acidity",

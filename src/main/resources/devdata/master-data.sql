@@ -370,7 +370,10 @@ insert into production_stage_extensions (id, production_stage_id, stage_extensio
 	(36, 36, 7, true, true, 1),
 	(37, 5, 8, true, true, 3),
 	(38, 17, 8, true, true, 3),
-	(39, 29, 8, true, true, 3);
+	(39, 29, 8, true, true, 3),
+	(40, 2, 6, true, true, 1),
+	(41, 14, 6, true, true, 1),
+	(42, 26, 6, true, true, 1);
 
 -- Sikimda pirina kalan ciktidir: girdi zeytin - zeytinyagi
 insert into production_stage_extension_values (id, production_stage_extension_id, stage_extension_type_field_id, value_text) values

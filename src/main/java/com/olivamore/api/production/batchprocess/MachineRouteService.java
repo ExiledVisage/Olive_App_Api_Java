@@ -28,8 +28,11 @@ import java.util.stream.Collectors;
  * Makine hatti ({@code machine_route}) uzantili asamada (Sikim) partinin makine adimlari. Asamanin kronometresi
  * kalir; makine adimlari onun icinde ayri kronometrelerdir (docs/MACHINES.md):
  * <ul>
- * <li>adim, asama kronometresi calisirken baslar (baslamadan da bittikten sonra da baslamaz);</li>
- * <li>adim N, adim N-1 baslamadan baslamaz; saatler ortusebilir (surekli akis);</li>
+ * <li>1. adim baslayinca asama kronometresi (bekliyorsa) kendiliginden baslar; kronometre bittikten sonra adim
+ * baslamaz;</li>
+ * <li>adim N, adim N-1 bitmeden baslamaz (makineler sirayla calisir);</li>
+ * <li>adim olcumsuz bitirilebilir, olcumler sonra girilir ("veri bekleniyor"); zorunlu olcumu eksik adim varken
+ * asama tamamlanmaz ({@link BatchProcessService});</li>
  * <li>parca ayni anda tek partide calisir; tipte tek secenek varsa kendiliginden secilir;</li>
  * <li>acik adim varken asama kronometresi bitmez ({@link BatchProcessService}).</li>
  * </ul>
@@ -44,7 +47,8 @@ class MachineRouteService {
 	}
 
 	/**
-	 * Adim: {@code waiting} (baslamadi), {@code running}, {@code done}. Tip tanimsizsa {@code machine_type} bos;
+	 * Adim: {@code waiting} (baslamadi), {@code running}, {@code needs_data} (bitti, zorunlu olcum eksik),
+	 * {@code done}. Tip tanimsizsa {@code machine_type} bos;
 	 * {@code parts} secilebilir parcalar, mesgulse {@code busy_batch_code}.
 	 */
 	record Step(int stepOrder, String machineTypeKey, MachineType machineType, String status,
@@ -62,13 +66,15 @@ class MachineRouteService {
 	private final ProductionBatchRepository batches;
 	private final StageQueries queries;
 	private final MachineRuns machineRuns;
+	private final BatchProcessService stages;
 
 	MachineRouteService(BatchProcessRepository processes, ProductionBatchRepository batches, StageQueries queries,
-		MachineRuns machineRuns) {
+		MachineRuns machineRuns, BatchProcessService stages) {
 		this.processes = processes;
 		this.batches = batches;
 		this.queries = queries;
 		this.machineRuns = machineRuns;
+		this.stages = stages;
 	}
 
 	@Transactional(readOnly = true)
@@ -84,7 +90,8 @@ class MachineRouteService {
 		for (int i = 0; i < keys.size(); i++) {
 			MachineRuns.TypeInfo type = types.get(keys.get(i));
 			MachineRuns.Run run = runs.get(i + 1);
-			String status = run == null ? "waiting" : run.finishedAt() == null ? "running" : "done";
+			String status = run == null ? "waiting" : run.finishedAt() == null ? "running"
+				: run.missingValues() ? "needs_data" : "done";
 			steps.add(new Step(i + 1, keys.get(i),
 				type == null ? null : new MachineType(type.id(), type.key(), type.name(), type.active()), status,
 				type == null ? List.of() : type.fields(),
@@ -94,7 +101,7 @@ class MachineRouteService {
 						: busyCodes.get(p.busyBatchProcessId()))).toList(),
 				run));
 		}
-		int completed = (int) steps.stream().filter(s -> "done".equals(s.status())).count();
+		int completed = (int) steps.stream().filter(s -> s.run() != null && s.run().finishedAt() != null).count();
 		return new Route(id, completed, steps.size(), process.getMachineStartedAt() != null,
 			process.getMachineFinishedAt() != null, steps);
 	}
@@ -109,9 +116,10 @@ class MachineRouteService {
 		if (process.getStatus() != ProcessStatus.WAITING && process.getStatus() != ProcessStatus.IN_PROGRESS) {
 			throw new BusinessRuleException("'" + stage + "' aşaması açık değil; makine adımı başlatılamaz.");
 		}
-		if (process.getMachineStartedAt() == null) {
-			throw new BusinessRuleException("'" + stage + "' aşamasında önce kronometreyi başlatın; makine adımları "
-				+ "kronometre çalışırken başlar.");
+		boolean timed = StageExtensions.timed(queries.extensions(process.getProductionStageId()));
+		if (process.getMachineStartedAt() == null && (step > 1 || !timed)) {
+			throw new BusinessRuleException("'" + stage + "' aşamasında kronometre çalışmıyor; makine adımı "
+				+ "başlatılamaz.");
 		}
 		if (process.getMachineFinishedAt() != null) {
 			throw new BusinessRuleException("'" + stage + "' aşamasında kronometre bitti; makine adımı başlatılamaz.");
@@ -127,10 +135,10 @@ class MachineRouteService {
 		if (runs.containsKey(step)) {
 			throw new BusinessRuleException("'" + type.name() + "' adımı zaten başlatıldı.");
 		}
-		if (step > 1 && !runs.containsKey(step - 1)) {
+		if (step > 1 && (!runs.containsKey(step - 1) || runs.get(step - 1).finishedAt() == null)) {
 			MachineRuns.TypeInfo previous = types.get(keys.get(step - 2));
 			throw new BusinessRuleException("'" + type.name() + "' adımı, '"
-				+ (previous == null ? keys.get(step - 2) : previous.name()) + "' adımı başlamadan başlatılamaz.");
+				+ (previous == null ? keys.get(step - 2) : previous.name()) + "' adımı bitmeden başlatılamaz.");
 		}
 		MachineRuns.PartInfo part = choosePart(type, partId);
 		if (part.busyBatchProcessId() != null) {
@@ -138,7 +146,11 @@ class MachineRouteService {
 			throw new BusinessRuleException("'" + partLabel(part) + "' şu an " + code + " partisinde çalışıyor; "
 				+ "o adım bitince seçilebilir.");
 		}
-		machineRuns.start(id, step, type.id(), part.id(), Timestamps.now());
+		LocalDateTime now = Timestamps.now();
+		if (process.getMachineStartedAt() == null) {
+			stages.startMachine(id, now);
+		}
+		machineRuns.start(id, step, type.id(), part.id(), now);
 	}
 
 	@Transactional

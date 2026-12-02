@@ -152,6 +152,12 @@ class BatchProcessService {
 	/** Makine baslar: asama sirasi gelmis ve acik olmali; asama da baslamis olur. */
 	@Transactional
 	void startMachine(long id) {
+		startMachine(id, Timestamps.now());
+	}
+
+	/** Makine hattinin 1. adimi da kronometreyi baslatir ({@link MachineRouteService}); saat adiminkiyle ayni. */
+	@Transactional
+	void startMachine(long id, LocalDateTime now) {
 		BatchProcess process = find(id);
 		assertTimer(process);
 		assertNotTankStage(process);
@@ -162,7 +168,7 @@ class BatchProcessService {
 			throw new BusinessRuleException("'" + stageLabel(process) + "' aşamasında kronometre zaten başlatıldı.");
 		}
 		assertPreviousStagesDone(process);
-		process.startMachine(Timestamps.now());
+		process.startMachine(now);
 		syncBatchStatus(process.getProductionBatchId());
 	}
 
@@ -844,6 +850,11 @@ class BatchProcessService {
 		if (!missing.isEmpty()) {
 			throw new BusinessRuleException(
 				"Zorunlu alanlar doldurulmadan aşama tamamlanamaz: " + String.join(", ", missing) + ".");
+		}
+		List<String> machines = machineRuns.missingValues(process.getId());
+		if (!machines.isEmpty()) {
+			throw new BusinessRuleException("Makine verileri girilmeden aşama tamamlanamaz: "
+				+ String.join(", ", machines) + ".");
 		}
 	}
 

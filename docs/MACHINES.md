@@ -55,7 +55,8 @@ calismada secilemez ama gecmiste gorunur.
 - Eklentisi olan asamada partinin her makine tipi icin bir adim acilir; ekran "tamamlanan / toplam" gosterir.
 - Kronometre ile iliski (kullanici karari 2026-11-23): Sikim'in kendi kronometresi (`timer`) kalir, makine
   adimlari onun icinde ayri kronometrelerdir. Seed'de Sikim'de `timer` + `machine_route` birlikte.
-  - Makine adimi, asama kronometresi baslamadan baslamaz.
+  - 1. makine adimi baslayinca asama kronometresi (bekliyorsa) ayni saatle kendiliginden baslar (kullanici karari
+    2026-11-27); kronometre elle de baslatilabilir. Kronometre bittikten sonra adim baslamaz.
   - Asama kronometresi, acik makine adimi varken bitirilemez.
   - Asama verisi (sondaki olcumler, yag elle, pirina kalan cikti) asama kronometresi bitince acilir (bugunku kural).
 - Duzeyler: makinenin sabit bilgileri; asamaya ozel degerler (Sikim alanlari, yag/pirina); asama kronometresi;
@@ -63,14 +64,16 @@ calismada secilemez ama gecmiste gorunur.
 
 ## Kurallar
 
-1. Adim sirasi: adim N, adim N-1 baslamadan baslamaz. Surekli akis oldugu icin saatler ortusebilir (N-1 bitmeden
-   N baslayabilir). Adim yalnizca asama kronometresi calisirken baslar. Baslatilmamis adim asamanin tamamlanmasini
-   engellemez ("2/4" gorunur).
+1. Adim sirasi (kullanici karari 2026-11-27): makineler sirayla calisir; adim N, adim N-1 bitmeden baslamaz.
+   Baslatilmamis adim asamanin tamamlanmasini engellemez ("2/4" gorunur).
 2. Bir parca ayni anda tek partide calisir: acik calismasi olan parca baska partide secilemez ("Hazne 2 su an
    P-... partisinde"). Farkli parcalar ayni anda calisabilir.
 3. Parca secimi: tipte tek aktif makine ve onda tek aktif parca varsa kendiliginden atanir; yoksa zorunlu secim.
-4. Bitirirken tipin zorunlu alanlari dolu olmali. Min/max disi olcum kaydedilir, `out_of_range` ile isaretlenir.
-   Makine bilgisinde (scope machine) min/max disi hatadir.
+4. Bitir makineyi hemen durdurur; olcumler istege bagli (kullanici karari 2026-11-27). Verilmezse adim
+   `needs_data` ("veri bekleniyor") olur, olcumler `PATCH .../machine-runs/{adim}` ile sonra girilir; sonraki adim
+   beklemez. Zorunlu olcumu eksik adim varken asama tamamlanmaz ("Makine verileri girilmeden asama tamamlanamaz:
+   Malaksor."). Min/max disi olcum kaydedilir, `out_of_range` ile isaretlenir. Makine bilgisinde (scope machine)
+   min/max disi hatadir.
 5. Saatler, parca, not ve olcumler sonradan duzeltilebilir (asama tamamlanmis olsa da); bitis baslangictan once
    olamaz.
 6. Asama geri alinirsa (waiting) adimlar ve degerleri silinir (kronometre saatleri gibi).
