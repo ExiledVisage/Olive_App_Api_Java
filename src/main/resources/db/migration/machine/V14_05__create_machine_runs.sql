@@ -2,6 +2,7 @@
 
 CREATE TABLE machine_runs (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     batch_process_id bigint NOT NULL,
     step_order integer NOT NULL,
     machine_type_id bigint NOT NULL,
@@ -43,3 +44,13 @@ ALTER TABLE ONLY machine_runs
         REFERENCES machine_parts(id) ON DELETE RESTRICT;
 
 CREATE INDEX machine_runs_part_started_index ON machine_runs (machine_part_id, started_at);
+
+ALTER TABLE ONLY machine_runs
+    ADD CONSTRAINT machine_runs_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX machine_runs_factory_index ON machine_runs USING btree (factory_id);
+
+ALTER TABLE machine_runs ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY machine_runs_factory ON machine_runs
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

@@ -3,6 +3,7 @@
 
 CREATE TABLE machines (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     machine_type_id bigint NOT NULL,
     code character varying(50) NOT NULL,
     name character varying(255) NOT NULL,
@@ -31,8 +32,18 @@ ALTER TABLE ONLY machines
     ADD CONSTRAINT machines_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY machines
-    ADD CONSTRAINT machines_code_unique UNIQUE (code);
+    ADD CONSTRAINT machines_code_unique UNIQUE (factory_id, code);
 
 ALTER TABLE ONLY machines
     ADD CONSTRAINT machines_type_fk FOREIGN KEY (machine_type_id)
         REFERENCES machine_types(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY machines
+    ADD CONSTRAINT machines_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX machines_factory_index ON machines USING btree (factory_id);
+
+ALTER TABLE machines ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY machines_factory ON machines
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

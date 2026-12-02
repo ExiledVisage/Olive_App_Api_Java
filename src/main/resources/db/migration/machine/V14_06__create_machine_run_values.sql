@@ -2,6 +2,7 @@
 
 CREATE TABLE machine_run_values (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     machine_run_id bigint NOT NULL,
     machine_type_field_id bigint NOT NULL,
     value_decimal numeric(14,4),
@@ -36,3 +37,13 @@ ALTER TABLE ONLY machine_run_values
 ALTER TABLE ONLY machine_run_values
     ADD CONSTRAINT machine_run_values_field_fk FOREIGN KEY (machine_type_field_id)
         REFERENCES machine_type_fields(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY machine_run_values
+    ADD CONSTRAINT machine_run_values_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX machine_run_values_factory_index ON machine_run_values USING btree (factory_id);
+
+ALTER TABLE machine_run_values ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY machine_run_values_factory ON machine_run_values
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

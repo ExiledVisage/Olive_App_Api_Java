@@ -1,7 +1,8 @@
 package com.olivamore.api.process;
 
-import com.olivamore.api.support.ApiIntegrationTest;
 import com.olivamore.api.shared.web.throttle.RateLimitBuckets;
+import com.olivamore.api.support.ApiClient;
+import com.olivamore.api.support.ApiIntegrationTest;
 import com.olivamore.api.support.TestAuth;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,7 @@ class ProcessTypeApiIT {
 
 	@BeforeEach
 	void setUp() {
-		http = RestClient.create("http://localhost:" + port);
+		http = ApiClient.http(port);
 		rateLimiter.clear();
 		admin = send(HttpMethod.POST, "/api/auth/login", null,
 			"{\"email\":\"admin@olivamore.com\",\"password\":\"123\"}").json().get(TestAuth.ACCESS_TOKEN).asString();

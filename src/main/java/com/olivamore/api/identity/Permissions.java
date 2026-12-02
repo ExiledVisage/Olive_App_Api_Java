@@ -2,6 +2,8 @@ package com.olivamore.api.identity;
 
 import com.olivamore.api.identity.security.Assignments;
 import com.olivamore.api.identity.role.Role;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -17,6 +19,13 @@ public class Permissions {
 
 	Permissions(Assignments assignments) {
 		this.assignments = assignments;
+	}
+
+	/** Istegin dogrulanmis yetkilerinden (veritabanina gitmeden): admin rolu ya da izin. */
+	public static boolean granted(Authentication authentication, String permission) {
+		String admin = "ROLE_" + Role.ADMIN;
+		return authentication != null && authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority)
+			.anyMatch(a -> permission.equals(a) || admin.equals(a));
 	}
 
 	public boolean can(CurrentUser user, String permission) {

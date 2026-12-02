@@ -2,6 +2,7 @@
 
 CREATE TABLE packaging_lots (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     packaging_item_id bigint NOT NULL,
     product_supplier_id bigint,
     lot_code character varying(100) NOT NULL,
@@ -29,7 +30,7 @@ ALTER TABLE ONLY packaging_lots
     ADD CONSTRAINT packaging_lots_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY packaging_lots
-    ADD CONSTRAINT pkg_lots_item_lot_unique UNIQUE (packaging_item_id, lot_code);
+    ADD CONSTRAINT pkg_lots_item_lot_unique UNIQUE (factory_id, packaging_item_id, lot_code);
 
 CREATE INDEX pkg_lots_item_status_idx ON packaging_lots USING btree (packaging_item_id, status);
 
@@ -44,3 +45,13 @@ ALTER TABLE ONLY packaging_lots
 ALTER TABLE ONLY packaging_lots
     ADD CONSTRAINT packaging_lots_product_supplier_id_foreign FOREIGN KEY (product_supplier_id)
         REFERENCES product_suppliers(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY packaging_lots
+    ADD CONSTRAINT packaging_lots_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX packaging_lots_factory_index ON packaging_lots USING btree (factory_id);
+
+ALTER TABLE packaging_lots ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY packaging_lots_factory ON packaging_lots
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

@@ -38,20 +38,28 @@ public class Connections {
 		List<Provider.Field> fields, boolean accounting) {
 	}
 
-	/** @param credentials maskeli ("ck_••••1a2b") */
+	/**
+	 * @param credentials    maskeli ("ck_••••1a2b")
+	 * @param orderFactoryId cekilen siparislerin acildigi fabrika (bos: ilk aktif fabrika)
+	 */
 	record View(long id, String provider, String providerLabel, String name, String baseUrl, String status,
 		boolean orderPullEnabled, boolean stockPushEnabled, boolean invoicePushEnabled, boolean eDocumentEnabled,
-		Map<String, String> credentials, LocalDateTime lastOrderSyncAt, LocalDateTime lastStockSyncAt,
-		String lastError, LocalDateTime lastErrorAt, LocalDateTime createdAt) {
+		Long orderFactoryId, Map<String, String> credentials, LocalDateTime lastOrderSyncAt,
+		LocalDateTime lastStockSyncAt, String lastError, LocalDateTime lastErrorAt, LocalDateTime createdAt) {
 	}
 
 	record CreateRequest(String provider, String name, String baseUrl, Map<String, String> credentials,
-		Boolean orderPullEnabled, Boolean stockPushEnabled, Boolean invoicePushEnabled, Boolean eDocumentEnabled) {
+		Boolean orderPullEnabled, Boolean stockPushEnabled, Boolean invoicePushEnabled, Boolean eDocumentEnabled,
+		Long orderFactoryId) {
 	}
 
-	/** Verilmeyen alan degismez; {@code credentials} icindeki bos olmayan bilgiler eskisinin yerine gecer. */
+	/**
+	 * Verilmeyen alan degismez; {@code credentials} icindeki bos olmayan bilgiler eskisinin yerine gecer.
+	 * {@code order_factory_id} 0 verilirse bosaltilir (ilk aktif fabrika).
+	 */
 	record UpdateRequest(String name, String baseUrl, Map<String, String> credentials, String status,
-		Boolean orderPullEnabled, Boolean stockPushEnabled, Boolean invoicePushEnabled, Boolean eDocumentEnabled) {
+		Boolean orderPullEnabled, Boolean stockPushEnabled, Boolean invoicePushEnabled, Boolean eDocumentEnabled,
+		Long orderFactoryId) {
 	}
 
 	/** Diger alt paketlerin (eslestirme, siparis, stok, fatura) kullandigi cozulmus baglanti. */
@@ -62,14 +70,14 @@ public class Connections {
 
 	private record ConnectionRow(long id, String provider, String name, String baseUrl, String credentialsEncrypted,
 		String status, boolean orderPullEnabled, boolean stockPushEnabled, boolean invoicePushEnabled,
-		boolean eDocumentEnabled, LocalDateTime lastOrderSyncAt, LocalDateTime lastStockSyncAt, String lastError,
-		LocalDateTime lastErrorAt, LocalDateTime createdAt) {
+		boolean eDocumentEnabled, Long orderFactoryId, LocalDateTime lastOrderSyncAt, LocalDateTime lastStockSyncAt,
+		String lastError, LocalDateTime lastErrorAt, LocalDateTime createdAt) {
 	}
 
 	private static final String SELECT = """
 		select id, provider, name, base_url, credentials_encrypted, status, order_pull_enabled, stock_push_enabled,
-			invoice_push_enabled, e_document_enabled, last_order_sync_at, last_stock_sync_at, last_error,
-			last_error_at, created_at
+			invoice_push_enabled, e_document_enabled, order_factory_id, last_order_sync_at, last_stock_sync_at,
+			last_error, last_error_at, created_at
 		from integration_connections
 		""";
 
@@ -127,15 +135,16 @@ public class Connections {
 		}
 		String baseUrl = baseUrl(provider, request.baseUrl(), errors);
 		Map<String, String> credentials = credentials(provider, request.credentials(), Map.of(), errors);
+		Long orderFactory = orderFactory(request.orderFactoryId(), null, errors);
 		errors.throwIfAny();
 		LocalDateTime now = Timestamps.now();
 		// Muhasebe baglantisinda siparis ve stok yok; satis kanalinda fatura yok.
 		boolean accounting = provider.accounting();
 		long id = jdbc.sql("""
 			insert into integration_connections (provider, name, base_url, credentials_encrypted, order_pull_enabled,
-				stock_push_enabled, invoice_push_enabled, e_document_enabled, created_by_user_id, created_at,
-				updated_at)
-			values (:provider, :name, :base, :creds, :pull, :push, :invoices, :edoc, :user, :now, :now)
+				stock_push_enabled, invoice_push_enabled, e_document_enabled, order_factory_id, created_by_user_id,
+				created_at, updated_at)
+			values (:provider, :name, :base, :creds, :pull, :push, :invoices, :edoc, :factory, :user, :now, :now)
 			returning id
 			""").param("provider", provider.key()).param("name", name).param("base", baseUrl)
 			.param("creds", cipher.encrypt(json.writeValueAsString(credentials)))
@@ -143,7 +152,7 @@ public class Connections {
 			.param("push", !accounting && Boolean.TRUE.equals(request.stockPushEnabled()))
 			.param("invoices", accounting && Boolean.TRUE.equals(request.invoicePushEnabled()))
 			.param("edoc", accounting && Boolean.TRUE.equals(request.eDocumentEnabled()))
-			.param("user", userId).param("now", now).query(Long.class).single();
+			.param("factory", orderFactory).param("user", userId).param("now", now).query(Long.class).single();
 		return get(id);
 	}
 
@@ -164,12 +173,14 @@ public class Connections {
 		if (!List.of("active", "paused").contains(status)) {
 			errors.add("status", MessageKeys.IN);
 		}
+		Long orderFactory = orderFactory(request.orderFactoryId(), row.orderFactoryId(), errors);
 		errors.throwIfAny();
 		boolean accounting = provider.accounting();
 		jdbc.sql("""
 			update integration_connections set name = :name, base_url = :base, credentials_encrypted = :creds,
 				status = :status, order_pull_enabled = :pull, stock_push_enabled = :push,
-				invoice_push_enabled = :invoices, e_document_enabled = :edoc, updated_at = :now
+				invoice_push_enabled = :invoices, e_document_enabled = :edoc, order_factory_id = :factory,
+				updated_at = :now
 			where id = :id
 			""").param("name", name).param("base", baseUrl)
 			.param("creds", cipher.encrypt(json.writeValueAsString(credentials))).param("status", status)
@@ -177,7 +188,7 @@ public class Connections {
 			.param("push", !accounting && or(request.stockPushEnabled(), row.stockPushEnabled()))
 			.param("invoices", accounting && or(request.invoicePushEnabled(), row.invoicePushEnabled()))
 			.param("edoc", accounting && or(request.eDocumentEnabled(), row.eDocumentEnabled()))
-			.param("now", Timestamps.now()).param("id", id).update();
+			.param("factory", orderFactory).param("now", Timestamps.now()).param("id", id).update();
 		return get(id);
 	}
 
@@ -203,6 +214,36 @@ public class Connections {
 			row.eDocumentEnabled(), decrypt(row), row.lastOrderSyncAt());
 	}
 
+	/**
+	 * Baglantidan cekilen siparislerin acildigi fabrika: secilmisse o (aktifse), yoksa ilk aktif fabrika
+	 * (docs/MULTI_TENANCY.md).
+	 */
+	@Transactional(readOnly = true)
+	public long orderFactoryId(long connectionId) {
+		Long chosen = row(connectionId).orderFactoryId();
+		return jdbc.sql("""
+			select id from factories where is_active
+			order by id = cast(:chosen as bigint) desc nulls last, id limit 1
+			""").param("chosen", chosen).query(Long.class).optional()
+			.orElseThrow(() -> new BusinessRuleException("Siparişlerin açılacağı aktif fabrika yok."));
+	}
+
+	/** Verilmezse {@code current}; 0 bosaltir; olmayan fabrika hatadir. */
+	private Long orderFactory(Long requested, Long current, ValidationErrors errors) {
+		if (requested == null) {
+			return current;
+		}
+		if (requested == 0) {
+			return null;
+		}
+		boolean exists = jdbc.sql("select exists (select 1 from factories where id = :id)").param("id", requested)
+			.query(Boolean.class).single();
+		if (!exists) {
+			errors.add("order_factory_id", MessageKeys.EXISTS);
+		}
+		return requested;
+	}
+
 	/** Bu baglantinin istemcisi. */
 	public ProviderClient client(Connection connection) {
 		return clients.create(connection.provider(), connection.baseUrl(), connection.credentials());
@@ -225,7 +266,8 @@ public class Connections {
 			masked.put(field.key(), value == null ? null : field.secret() ? mask(value) : value);
 		}
 		return new View(row.id(), provider.key(), provider.label(), row.name(), row.baseUrl(), row.status(),
-			row.orderPullEnabled(), row.stockPushEnabled(), row.invoicePushEnabled(), row.eDocumentEnabled(), masked,
+			row.orderPullEnabled(), row.stockPushEnabled(), row.invoicePushEnabled(), row.eDocumentEnabled(),
+			row.orderFactoryId(), masked,
 			row.lastOrderSyncAt(), row.lastStockSyncAt(), row.lastError(), row.lastErrorAt(), row.createdAt());
 	}
 

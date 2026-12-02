@@ -180,7 +180,7 @@
     "body" : null,
     "status" : 422,
     "response" : {
-      "detail" : "'Zeytin' ürün kategorisi silinemez; kullanıldığı yerler: 2 ürün tipi, 3 hat girdisi, 9 aşama extension girdisi, 1212 materyal attribute değeri.",
+      "detail" : "'Zeytin' ürün kategorisi silinemez; kullanıldığı yerler: 2 ürün tipi, 3 hat girdisi, 9 aşama extension girdisi, 1164 materyal attribute değeri.",
       "instance" : "/api/production-products/1",
       "status" : 422,
       "title" : "Unprocessable Content"
@@ -406,7 +406,7 @@
     "body" : null,
     "status" : 422,
     "response" : {
-      "detail" : "'Gemlik Zeytini' ürün tipi silinemez; kullanıldığı yerler: 384 materyal, 385 parti girdisi.",
+      "detail" : "'Gemlik Zeytini' ürün tipi silinemez; kullanıldığı yerler: 362 materyal, 363 parti girdisi.",
       "instance" : "/api/production-product-types/1",
       "status" : 422,
       "title" : "Unprocessable Content"
@@ -1273,7 +1273,7 @@
     "body" : null,
     "status" : 422,
     "response" : {
-      "detail" : "'Zeytinyağı Üretim Hattı' hattı silinemez; kullanıldığı yerler: 257 üretim partisi.",
+      "detail" : "'Zeytinyağı Üretim Hattı' hattı silinemez; kullanıldığı yerler: 279 üretim partisi.",
       "instance" : "/api/production-lines/1",
       "status" : 422,
       "title" : "Unprocessable Content"

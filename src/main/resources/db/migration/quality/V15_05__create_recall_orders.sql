@@ -2,6 +2,7 @@
 
 CREATE TABLE recall_orders (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     recall_id bigint NOT NULL,
     order_id bigint NOT NULL,
     finished_product_id bigint NOT NULL,
@@ -41,3 +42,13 @@ ALTER TABLE ONLY recall_orders
 ALTER TABLE ONLY recall_orders
     ADD CONSTRAINT recall_orders_product_fk FOREIGN KEY (finished_product_id)
         REFERENCES finished_products(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY recall_orders
+    ADD CONSTRAINT recall_orders_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX recall_orders_factory_index ON recall_orders USING btree (factory_id);
+
+ALTER TABLE recall_orders ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY recall_orders_factory ON recall_orders
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

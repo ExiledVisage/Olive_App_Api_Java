@@ -2,6 +2,7 @@
 
 CREATE TABLE filling_setups (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     finished_product_run_id bigint NOT NULL,
     conveyor_clean boolean NOT NULL,
     air_checked boolean NOT NULL,
@@ -36,3 +37,13 @@ ALTER TABLE ONLY filling_setups
 
 ALTER TABLE ONLY filling_setups
     ADD CONSTRAINT filling_setups_user_fk FOREIGN KEY (approved_by_user_id) REFERENCES users(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY filling_setups
+    ADD CONSTRAINT filling_setups_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX filling_setups_factory_index ON filling_setups USING btree (factory_id);
+
+ALTER TABLE filling_setups ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY filling_setups_factory ON filling_setups
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

@@ -2,6 +2,7 @@
 
 CREATE TABLE batch_processes (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     production_batch_id bigint NOT NULL,
     production_stage_id bigint NOT NULL,
     status character varying(255) DEFAULT 'waiting'::character varying NOT NULL,
@@ -82,3 +83,13 @@ ALTER TABLE ONLY materials
 ALTER TABLE ONLY storage_movements
     ADD CONSTRAINT storage_movements_batch_process_id_foreign FOREIGN KEY (batch_process_id)
         REFERENCES batch_processes(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY batch_processes
+    ADD CONSTRAINT batch_processes_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX batch_processes_factory_index ON batch_processes USING btree (factory_id);
+
+ALTER TABLE batch_processes ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY batch_processes_factory ON batch_processes
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

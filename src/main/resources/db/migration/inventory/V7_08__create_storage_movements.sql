@@ -2,6 +2,7 @@
 
 CREATE TABLE storage_movements (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     storage_unit_id bigint NOT NULL,
     material_id bigint NOT NULL,
     batch_process_id bigint,
@@ -69,3 +70,13 @@ ALTER TABLE ONLY storage_movements
 ALTER TABLE ONLY storage_movements
     ADD CONSTRAINT storage_movements_storage_unit_id_foreign FOREIGN KEY (storage_unit_id)
         REFERENCES storage_units(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY storage_movements
+    ADD CONSTRAINT storage_movements_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX storage_movements_factory_index ON storage_movements USING btree (factory_id);
+
+ALTER TABLE storage_movements ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY storage_movements_factory ON storage_movements
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

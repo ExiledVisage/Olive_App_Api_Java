@@ -1,6 +1,7 @@
 package com.olivamore.api;
 
 import com.olivamore.api.shared.web.throttle.RateLimitBuckets;
+import com.olivamore.api.support.ApiClient;
 import com.olivamore.api.support.ApiIntegrationTest;
 import com.olivamore.api.support.TestAuth;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,7 +44,7 @@ class RequestInputRulesIT {
 
 	@BeforeEach
 	void setUp() {
-		http = RestClient.create("http://localhost:" + port);
+		http = ApiClient.http(port);
 		rateLimiter.clear();
 	}
 

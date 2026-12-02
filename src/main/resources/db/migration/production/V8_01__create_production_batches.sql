@@ -2,6 +2,7 @@
 
 CREATE TABLE production_batches (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     batch_code character varying(255) NOT NULL,
     parent_batch_id bigint,
     production_line_id bigint NOT NULL,
@@ -38,7 +39,7 @@ ALTER SEQUENCE production_batches_id_seq OWNED BY production_batches.id;
 ALTER TABLE ONLY production_batches ALTER COLUMN id SET DEFAULT nextval('production_batches_id_seq'::regclass);
 
 ALTER TABLE ONLY production_batches
-    ADD CONSTRAINT production_batches_batch_code_unique UNIQUE (batch_code);
+    ADD CONSTRAINT production_batches_batch_code_unique UNIQUE (factory_id, batch_code);
 
 ALTER TABLE ONLY production_batches
     ADD CONSTRAINT production_batches_pkey PRIMARY KEY (id);
@@ -76,3 +77,13 @@ ALTER TABLE ONLY production_batches
 ALTER TABLE ONLY materials
     ADD CONSTRAINT materials_production_batch_id_foreign FOREIGN KEY (production_batch_id)
         REFERENCES production_batches(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY production_batches
+    ADD CONSTRAINT production_batches_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX production_batches_factory_index ON production_batches USING btree (factory_id);
+
+ALTER TABLE production_batches ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY production_batches_factory ON production_batches
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

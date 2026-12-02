@@ -100,8 +100,9 @@ class InvoiceService {
 			: now.atOffset(ZoneOffset.UTC).atZoneSameInstant(zone).toLocalDate();
 		int year = issueDate.getYear();
 		jdbc.sql("select pg_advisory_xact_lock(hashtext('invoice_number'))").query().listOfRows();
-		int sequence = jdbc.sql("select coalesce(max(sequence), 0) + 1 from invoices where year = :year")
-			.param("year", year).query(Integer.class).single();
+		// Sira sirketin butun fabrikalarinda tek: fonksiyon RLS'e takilmaz (V11_07)
+		int sequence = jdbc.sql("select next_invoice_sequence(:year)").param("year", year).query(Integer.class)
+			.single();
 		String number = prefix + year + String.format("%09d", sequence);
 
 		long invoiceId = jdbc.sql("""

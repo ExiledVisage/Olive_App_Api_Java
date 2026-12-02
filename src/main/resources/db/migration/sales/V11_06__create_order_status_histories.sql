@@ -2,6 +2,7 @@
 
 CREATE TABLE order_status_histories (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     order_id bigint NOT NULL,
     from_status character varying(30),
     to_status character varying(30) NOT NULL,
@@ -38,3 +39,13 @@ ALTER TABLE ONLY order_status_histories
 ALTER TABLE ONLY order_status_histories
     ADD CONSTRAINT order_status_histories_order_id_foreign FOREIGN KEY (order_id)
         REFERENCES orders(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY order_status_histories
+    ADD CONSTRAINT order_status_histories_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX order_status_histories_factory_index ON order_status_histories USING btree (factory_id);
+
+ALTER TABLE order_status_histories ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY order_status_histories_factory ON order_status_histories
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

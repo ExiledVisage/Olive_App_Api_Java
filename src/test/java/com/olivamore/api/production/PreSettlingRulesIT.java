@@ -266,10 +266,12 @@ class PreSettlingRulesIT {
 	void materialThatEnteredWithoutAStageClosesWithoutResidue() {
 		long tank = tank("pre_settling");
 		long last = tank("final");
-		long legacy = jdbc.queryForObject("insert into materials (production_batch_id, production_product_type_id,"
-			+ " origin_type, quantity, unit, status, current_location_type, current_location_id, created_at, updated_at)"
-			+ " select id, ?, 'BATCH_PROCESS', 100, 'LITRE', 'active', 'storage_unit', ?, now(), now()"
-			+ " from production_batches order by id limit 1 returning id", Long.class, GEMLIK_OIL, tank);
+		long legacy = jdbc.queryForObject("""
+			insert into materials (factory_id, production_batch_id, production_product_type_id, origin_type, quantity,
+				unit, status, current_location_type, current_location_id, created_at, updated_at)
+			select factory_id, id, ?, 'BATCH_PROCESS', 100, 'LITRE', 'active', 'storage_unit', ?, now(), now()
+			from production_batches order by id limit 1 returning id
+			""", Long.class, GEMLIK_OIL, tank);
 		long batch = batchUpToAnalysis();
 		flow.rest(batch, tank, BatchFlow.OIL);
 		flow.startFiltering(tank);

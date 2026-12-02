@@ -2,6 +2,7 @@
 
 CREATE TABLE storage_unit_balances (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     storage_unit_id bigint NOT NULL,
     production_product_id bigint NOT NULL,
     current_quantity numeric(14,2) DEFAULT '0'::numeric NOT NULL,
@@ -35,3 +36,13 @@ ALTER TABLE ONLY storage_unit_balances
 ALTER TABLE ONLY storage_unit_balances
     ADD CONSTRAINT storage_unit_balances_storage_unit_id_foreign FOREIGN KEY (storage_unit_id)
         REFERENCES storage_units(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY storage_unit_balances
+    ADD CONSTRAINT storage_unit_balances_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX storage_unit_balances_factory_index ON storage_unit_balances USING btree (factory_id);
+
+ALTER TABLE storage_unit_balances ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY storage_unit_balances_factory ON storage_unit_balances
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

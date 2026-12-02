@@ -5,6 +5,7 @@
 
 CREATE TABLE invoices (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     order_id bigint NOT NULL,
     customer_id bigint NOT NULL,
     number character varying(16) NOT NULL,
@@ -74,3 +75,19 @@ ALTER TABLE ONLY invoices
 ALTER TABLE ONLY invoices
     ADD CONSTRAINT invoices_cancelled_by_user_id_foreign FOREIGN KEY (cancelled_by_user_id)
         REFERENCES users(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY invoices
+    ADD CONSTRAINT invoices_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX invoices_factory_index ON invoices USING btree (factory_id);
+
+ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY invoices_factory ON invoices
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+
+-- Fatura sirasi sirketin butun fabrikalarinda tek (numara tekil); fonksiyon tablonun sahibi olarak calisir, RLS
+-- fabrikanin faturalarini suzmez.
+CREATE FUNCTION next_invoice_sequence(p_year integer) RETURNS integer
+    LANGUAGE sql SECURITY DEFINER SET search_path = public
+    AS $$ SELECT coalesce(max(sequence), 0) + 1 FROM invoices WHERE year = p_year $$;

@@ -24,7 +24,9 @@ final class DemoApi {
 	private final Map<String, String> tokens = new HashMap<>();
 
 	DemoApi(int port) {
-		this.http = RestClient.builder().baseUrl("http://localhost:" + port).build();
+		// Demo akisinin hepsi Merkez fabrikasinda (docs/MULTI_TENANCY.md)
+		this.http = RestClient.builder().baseUrl("http://localhost:" + port).defaultHeader("X-Factory-Id", "1")
+			.build();
 	}
 
 	JsonNode post(String user, String path, Object body) {

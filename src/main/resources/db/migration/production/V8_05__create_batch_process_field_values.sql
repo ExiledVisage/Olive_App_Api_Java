@@ -2,6 +2,7 @@
 
 CREATE TABLE batch_process_field_values (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     batch_process_id bigint NOT NULL,
     process_type_field_id bigint NOT NULL,
     value_text text,
@@ -38,3 +39,13 @@ ALTER TABLE ONLY batch_process_field_values
 ALTER TABLE ONLY batch_process_field_values
     ADD CONSTRAINT batch_process_field_values_process_type_field_id_foreign FOREIGN KEY (process_type_field_id)
         REFERENCES process_type_fields(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY batch_process_field_values
+    ADD CONSTRAINT batch_process_field_values_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX batch_process_field_values_factory_index ON batch_process_field_values USING btree (factory_id);
+
+ALTER TABLE batch_process_field_values ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY batch_process_field_values_factory ON batch_process_field_values
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

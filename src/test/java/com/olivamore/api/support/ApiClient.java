@@ -26,16 +26,30 @@ public final class ApiClient {
 
 	}
 
+	/** Demo verinin fabrikasi (Merkez); istekte {@code X-Factory-Id} verilirse o gecerli. */
+	public static final String FACTORY_HEADER = "X-Factory-Id";
+	public static final long MAIN_FACTORY = 1;
+
 	public static RestClient http(int port) {
 		DefaultUriBuilderFactory uris = new DefaultUriBuilderFactory("http://localhost:" + port);
 		uris.setEncodingMode(DefaultUriBuilderFactory.EncodingMode.NONE);
-		return RestClient.builder().uriBuilderFactory(uris).build();
+		return RestClient.builder().uriBuilderFactory(uris)
+			.defaultHeader(FACTORY_HEADER, Long.toString(MAIN_FACTORY)).build();
 	}
 
 	/** @param body null ise govdesiz istek */
 	public static Response call(RestClient http, String method, String path, String token, JsonNode body) {
+		return call(http, method, path, token, body, null);
+	}
+
+	/** @param factory {@code X-Factory-Id}; null ise varsayilan (Merkez), bos metin ise basliksiz */
+	public static Response call(RestClient http, String method, String path, String token, JsonNode body,
+		String factory) {
 		RestClient.RequestBodySpec spec = http.method(HttpMethod.valueOf(method)).uri(path)
 			.accept(MediaType.APPLICATION_JSON);
+		if (factory != null) {
+			spec.header(FACTORY_HEADER, factory);
+		}
 		if (token != null) {
 			spec.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
 		}

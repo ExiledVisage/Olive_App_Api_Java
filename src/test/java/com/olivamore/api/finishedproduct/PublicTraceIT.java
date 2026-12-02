@@ -115,12 +115,16 @@ class PublicTraceIT {
 
 	/** Partide duran Gemlik yagi (uretimin yazdigi gibi), asitlik 0.3. */
 	private long batchMaterial(long batch, String litres) {
-		long id = jdbc.queryForObject("insert into materials (production_batch_id, production_product_type_id, "
-			+ "origin_type, quantity, unit, status, current_location_type, current_location_id, created_at, updated_at) "
-			+ "values (?, ?, 'BATCH_PROCESS', ?, 'LITRE', 'active', 'production_batch', ?, now(), now()) returning id",
-			Long.class, batch, GEMLIK, new BigDecimal(litres), batch);
-		jdbc.update("insert into material_attribute_values (material_id, production_product_attribute_definition_id, "
-			+ "value_decimal, created_at, updated_at) values (?, ?, 0.3, now(), now())", id, ACIDITY);
+		long id = jdbc.queryForObject("""
+			insert into materials (factory_id, production_batch_id, production_product_type_id, origin_type, quantity,
+				unit, status, current_location_type, current_location_id, created_at, updated_at)
+			values (1, ?, ?, 'BATCH_PROCESS', ?, 'LITRE', 'active', 'production_batch', ?, now(), now()) returning id
+			""", Long.class, batch, GEMLIK, new BigDecimal(litres), batch);
+		jdbc.update("""
+			insert into material_attribute_values (factory_id, material_id, production_product_attribute_definition_id,
+				value_decimal, created_at, updated_at)
+			values (1, ?, ?, 0.3, now(), now())
+			""", id, ACIDITY);
 		return id;
 	}
 

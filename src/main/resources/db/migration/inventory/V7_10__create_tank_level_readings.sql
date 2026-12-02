@@ -2,6 +2,7 @@
 
 CREATE TABLE tank_level_readings (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     storage_unit_id bigint NOT NULL,
     measured_mm numeric(10,2) NOT NULL,
     calculated_litre numeric(14,2) NOT NULL,
@@ -41,3 +42,13 @@ ALTER TABLE ONLY tank_level_readings
 ALTER TABLE ONLY tank_level_readings
     ADD CONSTRAINT tank_level_readings_storage_unit_id_foreign FOREIGN KEY (storage_unit_id)
         REFERENCES storage_units(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY tank_level_readings
+    ADD CONSTRAINT tank_level_readings_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX tank_level_readings_factory_index ON tank_level_readings USING btree (factory_id);
+
+ALTER TABLE tank_level_readings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY tank_level_readings_factory ON tank_level_readings
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

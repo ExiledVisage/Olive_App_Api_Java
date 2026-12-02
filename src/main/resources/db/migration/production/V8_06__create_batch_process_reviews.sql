@@ -2,6 +2,7 @@
 
 CREATE TABLE batch_process_reviews (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     batch_process_id bigint NOT NULL,
     decision character varying(20) NOT NULL,
     reviewed_by_user_id bigint,
@@ -41,3 +42,13 @@ ALTER TABLE ONLY batch_process_reviews
 ALTER TABLE ONLY batch_process_reviews
     ADD CONSTRAINT batch_process_reviews_submitted_by_user_id_foreign FOREIGN KEY (submitted_by_user_id)
         REFERENCES users(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY batch_process_reviews
+    ADD CONSTRAINT batch_process_reviews_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX batch_process_reviews_factory_index ON batch_process_reviews USING btree (factory_id);
+
+ALTER TABLE batch_process_reviews ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY batch_process_reviews_factory ON batch_process_reviews
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

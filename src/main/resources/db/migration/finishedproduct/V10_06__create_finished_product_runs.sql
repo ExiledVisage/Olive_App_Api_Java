@@ -2,6 +2,7 @@
 
 CREATE TABLE finished_product_runs (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     finished_product_id bigint NOT NULL,
     finished_product_recipe_id bigint NOT NULL,
     quantity integer NOT NULL,
@@ -60,3 +61,13 @@ ALTER TABLE ONLY storage_movements
         REFERENCES finished_product_runs(id) ON DELETE SET NULL;
 
 CREATE UNIQUE INDEX finished_product_runs_public_token_unique ON finished_product_runs USING btree (public_token);
+
+ALTER TABLE ONLY finished_product_runs
+    ADD CONSTRAINT finished_product_runs_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX finished_product_runs_factory_index ON finished_product_runs USING btree (factory_id);
+
+ALTER TABLE finished_product_runs ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY finished_product_runs_factory ON finished_product_runs
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

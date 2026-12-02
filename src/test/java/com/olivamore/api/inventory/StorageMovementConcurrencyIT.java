@@ -36,8 +36,10 @@ class StorageMovementConcurrencyIT {
 
 	@Test
 	void concurrentInboundsCannotOverfillTank() throws Exception {
-		Long unit = jdbc.queryForObject("insert into storage_units (name, code, capacity, capacity_unit, created_at, updated_at)"
-			+ " values ('Kilit', 'TEST-LOCK', 100, 'LITRE', now(), now()) returning id", Long.class);
+		Long unit = jdbc.queryForObject("""
+			insert into storage_units (factory_id, name, code, capacity, capacity_unit, created_at, updated_at)
+			values (1, 'Kilit', 'TEST-LOCK', 100, 'LITRE', now(), now()) returning id
+			""", Long.class);
 		RestClient http = ApiClient.http(port);
 		String token = JSON.readTree(ApiClient.call(http, "POST", "/api/auth/login", null,
 			JSON.readTree("{\"email\":\"admin@olivamore.com\",\"password\":\"123\"}")).body()).get(TestAuth.ACCESS_TOKEN).asString();

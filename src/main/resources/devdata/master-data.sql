@@ -1,6 +1,10 @@
 -- Demo fabrikanin tanim verisi: kullanicilar ve roller, urunler, hatlar ve asamalar, tanklar, tedarikciler,
 -- musteriler, ambalaj, tarifler ve depolar. Stoklar sifirdan baslar; akisi DemoFactory API uzerinden yurutur.
 -- created_at/updated_at yuklemeden sonra simulasyonun ilk gunune ayarlanir. Butun kullanicilarin sifresi 123.
+-- Fabrikalar (docs/MULTI_TENANCY.md): verinin hepsi Merkez fabrikasinin (1); Ayvalik (2) yalniz bir tankla baslar.
+-- Fabrikanin tablolarina yazilan satirlar app.factory_id'deki fabrikaya gider.
+
+select set_config('app.factory_id', '1', false);
 
 insert into roles (id, name) values
 	(2, 'operator'),
@@ -79,6 +83,8 @@ insert into role_permissions (role_id, permission_id) values
 	(1, 66),
 	(1, 67),
 	(1, 68),
+	(1, 69),
+	(1, 70),
 	(2, 1),
 	(2, 4),
 	(2, 6),
@@ -189,6 +195,7 @@ insert into role_permissions (role_id, permission_id) values
 	(6, 59),
 	(6, 60),
 	(6, 61),
+	(6, 69),
 	(7, 62);
 
 insert into users (id, name, email, password) values
@@ -210,6 +217,19 @@ insert into user_roles (user_id, role_id) values
 	(6, 5),
 	(7, 6),
 	(8, 7);
+
+-- Admin (rolu) ve gida muhendisi (factory.all) butun fabrikalara girer; planlayici iki fabrikada.
+insert into factories (id, company_id, name, code) values
+	(2, 1, 'Ayvalık', 'AYV');
+
+insert into user_factories (user_id, factory_id) values
+	(2, 1),
+	(3, 1),
+	(4, 1),
+	(4, 2),
+	(5, 1),
+	(6, 1),
+	(8, 1);
 
 insert into attribute_definitions (id, attribute_key, label, data_type, unit, description) values
 	(1, 'acidity', 'Asitlik', 'decimal', '%', 'Asitlik oranı'),
@@ -888,3 +908,13 @@ insert into quality_documents (id, code, title, kind, clause, version, owner_use
 	(15, 'GG-PO-01', 'Gıda güvenliği ve kalite politikası', 'policy', 'BRCGS 1.1',
 		'Rev 02', 7, 'active', 12, current_date - 250),
 	(16, 'IK-P-01', 'Eğitim prosedürü', 'procedure', 'BRCGS 7.1', 'Rev 01', 7, 'active', 12, null);
+
+-- Ayvalik fabrikasi
+select set_config('app.factory_id', '2', false);
+
+insert into storage_units (id, name, code, capacity, capacity_unit, is_blend_tank,
+	allow_multiple_production_product_types, allow_multiple_production_products, description, is_active, kind) values
+	(100, 'Dolum Tankı — Ayvalık', 'FILL-AYV-01', 3000.00, 'LITRE', false, false, false,
+		'Ayvalık fabrikasının dolum tankı', true, 'final');
+
+select set_config('app.factory_id', '', false);

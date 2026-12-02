@@ -2,6 +2,7 @@
 
 CREATE TABLE quality_documents (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     code character varying(50) NOT NULL,
     title character varying(255) NOT NULL,
     kind character varying(30) NOT NULL,
@@ -36,7 +37,17 @@ ALTER TABLE ONLY quality_documents
     ADD CONSTRAINT quality_documents_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY quality_documents
-    ADD CONSTRAINT quality_documents_code_unique UNIQUE (code);
+    ADD CONSTRAINT quality_documents_code_unique UNIQUE (factory_id, code);
 
 ALTER TABLE ONLY quality_documents
     ADD CONSTRAINT quality_documents_owner_fk FOREIGN KEY (owner_user_id) REFERENCES users(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY quality_documents
+    ADD CONSTRAINT quality_documents_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX quality_documents_factory_index ON quality_documents USING btree (factory_id);
+
+ALTER TABLE quality_documents ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY quality_documents_factory ON quality_documents
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

@@ -3,6 +3,7 @@
 
 CREATE TABLE work_schedules (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     user_id bigint,
     weekday smallint NOT NULL,
     starts_at time(0) without time zone NOT NULL,
@@ -32,17 +33,28 @@ ALTER TABLE ONLY work_schedules
 ALTER TABLE ONLY work_schedules
     ADD CONSTRAINT work_schedules_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 
-CREATE UNIQUE INDEX work_schedules_user_day_unique ON work_schedules USING btree (user_id, weekday)
+CREATE UNIQUE INDEX work_schedules_user_day_unique ON work_schedules USING btree (factory_id, user_id, weekday)
     WHERE user_id IS NOT NULL;
 
-CREATE UNIQUE INDEX work_schedules_default_day_unique ON work_schedules USING btree (weekday)
+CREATE UNIQUE INDEX work_schedules_default_day_unique ON work_schedules USING btree (factory_id, weekday)
     WHERE user_id IS NULL;
 
 -- Fabrika geneli varsayilan: Pazartesi-Cuma 10:00-18:00, gunde 8 saat
 
-insert into work_schedules (weekday, starts_at, ends_at, break_minutes) values
-	(1, '10:00', '18:00', 0),
-	(2, '10:00', '18:00', 0),
-	(3, '10:00', '18:00', 0),
-	(4, '10:00', '18:00', 0),
-	(5, '10:00', '18:00', 0);
+-- Ilk fabrikanin (V1_04) varsayilan plani; yeni fabrikanin plani mesai ayarlarindan girilir.
+insert into work_schedules (factory_id, weekday, starts_at, ends_at, break_minutes) values
+	(1, 1, '10:00', '18:00', 0),
+	(1, 2, '10:00', '18:00', 0),
+	(1, 3, '10:00', '18:00', 0),
+	(1, 4, '10:00', '18:00', 0),
+	(1, 5, '10:00', '18:00', 0);
+
+ALTER TABLE ONLY work_schedules
+    ADD CONSTRAINT work_schedules_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX work_schedules_factory_index ON work_schedules USING btree (factory_id);
+
+ALTER TABLE work_schedules ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY work_schedules_factory ON work_schedules
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

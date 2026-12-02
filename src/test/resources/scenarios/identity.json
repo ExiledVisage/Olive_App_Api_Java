@@ -702,8 +702,8 @@
         "name" : "Test Kullanici 2",
         "email" : "test@olivamore.com",
         "roles" : [ "food_engineer" ],
-        "permissions" : [ "analytics.view", "production_product_type.view", "attribute_definition.view", "notification.send", "storage_unit.view", "storage_movement.view", "finished_product_recipe.view", "finished_product_recipe.manage", "finished_product.view", "finished_product.manage", "finished_product_storage.view", "customer.view", "machine.view", "production_batch.price", "quality.view", "quality.manage", "filling_check.record" ],
-        "created_at" : "2026-11-25T14:43:01Z"
+        "permissions" : [ "analytics.view", "production_product_type.view", "attribute_definition.view", "notification.send", "storage_unit.view", "storage_movement.view", "finished_product_recipe.view", "finished_product_recipe.manage", "finished_product.view", "finished_product.manage", "finished_product_storage.view", "customer.view", "machine.view", "production_batch.price", "quality.view", "quality.manage", "filling_check.record", "factory.all" ],
+        "created_at" : "2026-12-02T02:49:45Z"
       }
     }
   }, {

@@ -3,6 +3,7 @@
 
 CREATE TABLE attendance_events (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     user_id bigint NOT NULL,
     kind character varying(3) NOT NULL,
     occurred_at timestamp(0) without time zone NOT NULL,
@@ -45,3 +46,13 @@ ALTER TABLE ONLY attendance_events
         REFERENCES users(id) ON DELETE SET NULL;
 
 CREATE INDEX attendance_events_user_time_index ON attendance_events USING btree (user_id, occurred_at);
+
+ALTER TABLE ONLY attendance_events
+    ADD CONSTRAINT attendance_events_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX attendance_events_factory_index ON attendance_events USING btree (factory_id);
+
+ALTER TABLE attendance_events ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY attendance_events_factory ON attendance_events
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

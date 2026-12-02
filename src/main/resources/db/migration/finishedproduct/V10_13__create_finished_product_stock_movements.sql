@@ -2,6 +2,7 @@
 
 CREATE TABLE finished_product_stock_movements (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     finished_product_storage_id bigint NOT NULL,
     finished_product_storage_slot_id bigint NOT NULL,
     finished_product_id bigint NOT NULL,
@@ -68,3 +69,14 @@ ALTER TABLE ONLY finished_product_stock_movements
 ALTER TABLE ONLY finished_product_stock_movements
     ADD CONSTRAINT finished_product_stock_movements_finished_product_storage_slot_ FOREIGN KEY (finished_product_storage_slot_id)
         REFERENCES finished_product_storage_slots(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY finished_product_stock_movements
+    ADD CONSTRAINT finished_product_stock_movements_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX finished_product_stock_movements_factory_index
+    ON finished_product_stock_movements USING btree (factory_id);
+
+ALTER TABLE finished_product_stock_movements ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY finished_product_stock_movements_factory ON finished_product_stock_movements
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

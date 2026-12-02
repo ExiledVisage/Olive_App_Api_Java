@@ -1,5 +1,6 @@
 package com.olivamore.api.apprelease;
 
+import com.olivamore.api.support.ApiClient;
 import com.olivamore.api.support.ApiIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
@@ -50,7 +51,7 @@ class AppReleaseScenarioIT {
 		try (InputStream in = getClass().getResourceAsStream("/scenarios/app-release.json")) {
 			scenario = JSON.readTree(in);
 		}
-		RestClient http = RestClient.create("http://localhost:" + port);
+		RestClient http = ApiClient.http(port);
 		List<String> failures = new ArrayList<>();
 		int requests = 0;
 

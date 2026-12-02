@@ -3,6 +3,7 @@
 
 CREATE TABLE filling_checks (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     finished_product_run_id bigint NOT NULL,
     checked_at timestamp(0) without time zone NOT NULL,
     weight_1 numeric(8,2) NOT NULL,
@@ -47,3 +48,13 @@ ALTER TABLE ONLY filling_checks
     ADD CONSTRAINT filling_checks_user_fk FOREIGN KEY (checked_by_user_id) REFERENCES users(id) ON DELETE SET NULL;
 
 CREATE INDEX filling_checks_run_index ON filling_checks USING btree (finished_product_run_id, checked_at);
+
+ALTER TABLE ONLY filling_checks
+    ADD CONSTRAINT filling_checks_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX filling_checks_factory_index ON filling_checks USING btree (factory_id);
+
+ALTER TABLE filling_checks ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY filling_checks_factory ON filling_checks
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

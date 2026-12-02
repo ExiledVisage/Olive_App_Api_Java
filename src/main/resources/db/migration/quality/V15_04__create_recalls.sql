@@ -3,6 +3,7 @@
 
 CREATE TABLE recalls (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     code character varying(30) NOT NULL,
     kind character varying(10) NOT NULL,
     source_type character varying(20) NOT NULL,
@@ -38,7 +39,17 @@ ALTER TABLE ONLY recalls
     ADD CONSTRAINT recalls_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY recalls
-    ADD CONSTRAINT recalls_code_unique UNIQUE (code);
+    ADD CONSTRAINT recalls_code_unique UNIQUE (factory_id, code);
 
 ALTER TABLE ONLY recalls
     ADD CONSTRAINT recalls_user_fk FOREIGN KEY (created_by_user_id) REFERENCES users(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY recalls
+    ADD CONSTRAINT recalls_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX recalls_factory_index ON recalls USING btree (factory_id);
+
+ALTER TABLE recalls ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY recalls_factory ON recalls
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

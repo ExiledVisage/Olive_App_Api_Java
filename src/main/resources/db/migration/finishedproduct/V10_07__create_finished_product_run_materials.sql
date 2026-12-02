@@ -2,6 +2,7 @@
 
 CREATE TABLE finished_product_run_materials (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     finished_product_run_id bigint NOT NULL,
     source_material_id bigint NOT NULL,
     quantity_used numeric(14,4) NOT NULL,
@@ -36,3 +37,13 @@ ALTER TABLE ONLY finished_product_run_materials
 ALTER TABLE ONLY finished_product_run_materials
     ADD CONSTRAINT finished_product_run_materials_source_material_id_foreign FOREIGN KEY (source_material_id)
         REFERENCES materials(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY finished_product_run_materials
+    ADD CONSTRAINT finished_product_run_materials_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX finished_product_run_materials_factory_index ON finished_product_run_materials USING btree (factory_id);
+
+ALTER TABLE finished_product_run_materials ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY finished_product_run_materials_factory ON finished_product_run_materials
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

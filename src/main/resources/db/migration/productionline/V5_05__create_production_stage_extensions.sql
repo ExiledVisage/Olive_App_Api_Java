@@ -2,6 +2,7 @@
 
 CREATE TABLE production_stage_extensions (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     production_stage_id bigint NOT NULL,
     stage_extension_type_id bigint NOT NULL,
     is_required boolean DEFAULT false NOT NULL,
@@ -35,3 +36,13 @@ ALTER TABLE ONLY production_stage_extensions
 ALTER TABLE ONLY production_stage_extensions
     ADD CONSTRAINT production_stage_extensions_stage_extension_type_id_foreign FOREIGN KEY (stage_extension_type_id)
         REFERENCES stage_extension_types(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY production_stage_extensions
+    ADD CONSTRAINT production_stage_extensions_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX production_stage_extensions_factory_index ON production_stage_extensions USING btree (factory_id);
+
+ALTER TABLE production_stage_extensions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY production_stage_extensions_factory ON production_stage_extensions
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

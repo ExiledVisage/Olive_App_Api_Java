@@ -2,6 +2,7 @@
 
 CREATE TABLE production_batch_output_production_product_types (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     production_batch_id bigint NOT NULL,
     production_product_type_id bigint NOT NULL,
     sort_order integer DEFAULT 0 NOT NULL,
@@ -36,3 +37,16 @@ ALTER TABLE ONLY production_batch_output_production_product_types
 ALTER TABLE ONLY production_batch_output_production_product_types
     ADD CONSTRAINT prod_batch_output_type_fk FOREIGN KEY (production_product_type_id)
         REFERENCES production_product_types(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY production_batch_output_production_product_types
+    ADD CONSTRAINT production_batch_output_production_product_type_factory_fk FOREIGN KEY (factory_id)
+        REFERENCES factories(id);
+
+CREATE INDEX production_batch_output_production_product_type_factory_index
+    ON production_batch_output_production_product_types USING btree (factory_id);
+
+ALTER TABLE production_batch_output_production_product_types ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY production_batch_output_production_product_type_factory
+    ON production_batch_output_production_product_types
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

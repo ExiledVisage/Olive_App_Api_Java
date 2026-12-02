@@ -216,8 +216,8 @@ class AttendanceIT {
 
 	private void event(long userId, String kind, String utc) {
 		jdbc.update("""
-			insert into attendance_events (user_id, kind, occurred_at, source, created_at, updated_at)
-			values (?, ?, ?, 'manual', now(), now())
+			insert into attendance_events (factory_id, user_id, kind, occurred_at, source, created_at, updated_at)
+			values (1, ?, ?, ?, 'manual', now(), now())
 			""", userId, kind, LocalDateTime.parse(utc));
 	}
 

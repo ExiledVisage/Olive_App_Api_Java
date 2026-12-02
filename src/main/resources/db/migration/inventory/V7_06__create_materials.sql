@@ -2,6 +2,7 @@
 
 CREATE TABLE materials (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     production_batch_id bigint,
     production_product_type_id bigint NOT NULL,
     parent_material_id bigint,
@@ -62,3 +63,13 @@ ALTER TABLE ONLY materials
 ALTER TABLE ONLY materials
     ADD CONSTRAINT materials_source_production_stage_id_foreign FOREIGN KEY (source_production_stage_id)
         REFERENCES production_stages(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY materials
+    ADD CONSTRAINT materials_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX materials_factory_index ON materials USING btree (factory_id);
+
+ALTER TABLE materials ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY materials_factory ON materials
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

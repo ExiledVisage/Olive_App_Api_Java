@@ -1,8 +1,10 @@
 package com.olivamore.api.inventory;
 
 import com.olivamore.api.shared.error.BusinessRuleException;
+import com.olivamore.api.shared.factory.FactoryContext;
 import com.olivamore.api.support.Api;
 import com.olivamore.api.support.ApiClient.Response;
+import com.olivamore.api.support.ApiClient;
 import com.olivamore.api.support.ApiIntegrationTest;
 import com.olivamore.api.support.OilInLitres;
 import org.junit.jupiter.api.BeforeAll;
@@ -278,7 +280,9 @@ class FinalTankRulesIT {
 		long mix = materialOf(open(tank, GEMLIK, "100", null));
 		long run = jdbc.queryForObject("select id from finished_product_runs order by id limit 1", Long.class);
 
-		stock.outboundForRun(tank, mix, new BigDecimal("40"), "Dolum", run);
+		// servis dogrudan cagriliyor: istegin fabrikasi yerine Merkez
+		FactoryContext.run(ApiClient.MAIN_FACTORY,
+			() -> stock.outboundForRun(tank, mix, new BigDecimal("40"), "Dolum", run));
 
 		assertThat(quantity(mix)).isEqualByComparingTo("60");
 		assertThat(status(mix)).isEqualTo("active");
@@ -386,12 +390,16 @@ class FinalTankRulesIT {
 	/** Partide duran materyal (uretimin yazdigi gibi), asitlik degeriyle. */
 	private long batchMaterial(int type, String quantity, String unit, String acidity) {
 		long batch = jdbc.queryForObject("select id from production_batches order by id limit 1", Long.class);
-		long id = jdbc.queryForObject("insert into materials (production_batch_id, production_product_type_id, "
-			+ "origin_type, quantity, unit, status, current_location_type, current_location_id, created_at, updated_at) "
-			+ "values (?, ?, 'BATCH_PROCESS', ?, ?, 'active', 'production_batch', ?, now(), now()) returning id",
-			Long.class, batch, type, new BigDecimal(quantity), unit, batch);
-		jdbc.update("insert into material_attribute_values (material_id, production_product_attribute_definition_id, "
-			+ "value_decimal, created_at, updated_at) values (?, ?, ?, now(), now())", id, ACIDITY, new BigDecimal(acidity));
+		long id = jdbc.queryForObject("""
+			insert into materials (factory_id, production_batch_id, production_product_type_id, origin_type, quantity,
+				unit, status, current_location_type, current_location_id, created_at, updated_at)
+			values (1, ?, ?, 'BATCH_PROCESS', ?, ?, 'active', 'production_batch', ?, now(), now()) returning id
+			""", Long.class, batch, type, new BigDecimal(quantity), unit, batch);
+		jdbc.update("""
+			insert into material_attribute_values (factory_id, material_id, production_product_attribute_definition_id,
+				value_decimal, created_at, updated_at)
+			values (1, ?, ?, ?, now(), now())
+			""", id, ACIDITY, new BigDecimal(acidity));
 		return id;
 	}
 

@@ -2,6 +2,7 @@
 
 CREATE TABLE packaging_lot_movements (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     packaging_lot_id bigint NOT NULL,
     packaging_item_id bigint NOT NULL,
     finished_product_run_id bigint,
@@ -50,3 +51,13 @@ ALTER TABLE ONLY packaging_lot_movements
 ALTER TABLE ONLY packaging_lot_movements
     ADD CONSTRAINT packaging_lot_movements_user_id_foreign FOREIGN KEY (user_id)
         REFERENCES users(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY packaging_lot_movements
+    ADD CONSTRAINT packaging_lot_movements_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX packaging_lot_movements_factory_index ON packaging_lot_movements USING btree (factory_id);
+
+ALTER TABLE packaging_lot_movements ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY packaging_lot_movements_factory ON packaging_lot_movements
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

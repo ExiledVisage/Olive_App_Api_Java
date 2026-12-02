@@ -2,6 +2,7 @@
 
 CREATE TABLE material_attribute_values (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     material_id bigint NOT NULL,
     production_product_attribute_definition_id bigint NOT NULL,
     value_boolean boolean,
@@ -37,3 +38,13 @@ ALTER TABLE ONLY material_attribute_values
 ALTER TABLE ONLY material_attribute_values
     ADD CONSTRAINT material_attribute_values_production_product_attribute_definiti FOREIGN KEY (production_product_attribute_definition_id)
         REFERENCES production_product_attribute_definitions(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY material_attribute_values
+    ADD CONSTRAINT material_attribute_values_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX material_attribute_values_factory_index ON material_attribute_values USING btree (factory_id);
+
+ALTER TABLE material_attribute_values ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY material_attribute_values_factory ON material_attribute_values
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

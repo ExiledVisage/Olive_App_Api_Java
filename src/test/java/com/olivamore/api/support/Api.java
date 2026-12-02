@@ -21,20 +21,27 @@ public final class Api {
 	private final RestClient http;
 	private final Map<String, String> tokens;
 	private final String user;
+	private final String factory;
 
-	private Api(RestClient http, Map<String, String> tokens, String user) {
+	private Api(RestClient http, Map<String, String> tokens, String user, String factory) {
 		this.http = http;
 		this.tokens = tokens;
 		this.user = user;
+		this.factory = factory;
 	}
 
 	public static Api on(int port) {
-		return new Api(ApiClient.http(port), new HashMap<>(), ADMIN);
+		return new Api(ApiClient.http(port), new HashMap<>(), ADMIN, null);
 	}
 
 	/** Ayni istemci ve token onbellegi, baska kullanici; null ise tokensiz. */
 	public Api as(String email) {
-		return new Api(http, tokens, email);
+		return new Api(http, tokens, email, factory);
+	}
+
+	/** Istekler bu fabrikada ({@code X-Factory-Id}); null ise basliksiz. */
+	public Api inFactory(Long factoryId) {
+		return new Api(http, tokens, user, factoryId == null ? "" : Long.toString(factoryId));
 	}
 
 	public Response get(String path) {
@@ -72,7 +79,7 @@ public final class Api {
 
 	private Response send(String method, String path, Object body) {
 		String token = user == null ? null : tokens.computeIfAbsent(user, email -> TestAuth.accessToken(http, email));
-		return ApiClient.call(http, method, path, token, body == null ? null : toJson(body));
+		return ApiClient.call(http, method, path, token, body == null ? null : toJson(body), factory);
 	}
 
 	private static JsonNode toJson(Object body) {

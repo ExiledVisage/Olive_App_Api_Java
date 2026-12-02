@@ -2,6 +2,7 @@
 
 CREATE TABLE storage_unit_attribute_rules (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     storage_unit_id bigint NOT NULL,
     production_product_attribute_definition_id bigint NOT NULL,
     min_value_decimal numeric(15,4),
@@ -38,3 +39,13 @@ ALTER TABLE ONLY storage_unit_attribute_rules
 ALTER TABLE ONLY storage_unit_attribute_rules
     ADD CONSTRAINT storage_unit_attribute_rules_storage_unit_id_foreign FOREIGN KEY (storage_unit_id)
         REFERENCES storage_units(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY storage_unit_attribute_rules
+    ADD CONSTRAINT storage_unit_attribute_rules_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX storage_unit_attribute_rules_factory_index ON storage_unit_attribute_rules USING btree (factory_id);
+
+ALTER TABLE storage_unit_attribute_rules ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY storage_unit_attribute_rules_factory ON storage_unit_attribute_rules
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

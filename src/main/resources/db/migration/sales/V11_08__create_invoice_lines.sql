@@ -4,6 +4,7 @@
 
 CREATE TABLE invoice_lines (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     invoice_id bigint NOT NULL,
     finished_product_id bigint NOT NULL,
     description character varying(255) NOT NULL,
@@ -41,3 +42,13 @@ ALTER TABLE ONLY invoice_lines
 ALTER TABLE ONLY invoice_lines
     ADD CONSTRAINT invoice_lines_finished_product_id_foreign FOREIGN KEY (finished_product_id)
         REFERENCES finished_products(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY invoice_lines
+    ADD CONSTRAINT invoice_lines_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX invoice_lines_factory_index ON invoice_lines USING btree (factory_id);
+
+ALTER TABLE invoice_lines ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY invoice_lines_factory ON invoice_lines
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

@@ -1,8 +1,28 @@
 # Sirketler ve fabrikalar
 
-Durum (2026-12-01): plan, kod yok. Siradaki is 1. adim (giristen sonra fabrika secimi).
+Durum (2026-12-02): 1. adim (giristen sonra fabrika secimi) yazildi, API ve Flutter; testler geciyor (API 328,
+Flutter 214), commit ve sunucu kurulumu yok. Siradaki is 2. adim (sirket basina sema); ikisi birlikte commit edilip
+sunucuya kurulacak (APK 1.0.48). Surumden once sart olanlar en altta.
 
-## Kararlar (kullanici, 2026-12-01)
+## Kararlar (kullanici, 2026-12-02): birden fazla sirket
+
+- Uygulamayi birden fazla sirket kullanacak. Islevsellik herkese ayni (kod ortak); veri tamamen sirketin.
+- Sirketin icindeki verinin hicbiri ortak degil, preset olarak da paylasilmaz: roller, urunler ve ozellik
+  tanimlari, receteler ve formuller, surec tipleri, uretim hatlari, dolum, ambalaj, fiyatlar, musteriler,
+  tedarikciler, entegrasyonlar, faturalar. Hazir sablonlar (preset) sonraki asamanin konusu; gelirse sirkete kopya
+  olarak verilir ve kopya sirketin olur.
+- Ayni gercek musteri ya da tedarikci birden fazla sirketle calisabilir; her sirket onu kendi kaydi olarak tutar
+  (ortak musteri havuzu yok). Musteri ya elle girilir ya da sirketin entegrasyonundan gelen siparisle o sirkete
+  acilir (bugunku siparis cekme akisi, aramayi sirket icinde yapacak).
+- Bugunku demo veri Olivamore sirketinin. Yeni sirket bos baslar: bir admin kullanici ve bir fabrika.
+- Bir kullanici tek bir sirkete ait olur (birden fazla sirkette calismaz). Giriste sirket kullanicidan bulunur,
+  secilmez; birden fazla fabrikasi varsa yalniz fabrika secer.
+- Kullanici (proje sahibi) super admin: butun sirketleri gorur ve yonetir. Sirket rollerinin ustunde ayri bir yetki;
+  ayrintisi (sirket acma, sirkete girme, panel) ayri konu.
+- Ortak kalan yalniz koda ait listeler: izin adlari (rollere hangi iznin verilecegi sirketin) ve asama eklenti
+  turleri (kronometre, makine hatti; acip kapatmak ve ayarlari sirketin). Uygulamanin hesaplari (randiman vb.) kod.
+
+## Kararlar (kullanici, 2026-12-01): fabrikalar
 
 - Bir sirketin birden fazla fabrikasi olabilir. Entegrasyonlar fabrikanin degil sirketin.
 - Calisanin fabrikalari veritabaninda bir kume: birden fazla fabrikada olabilir.
@@ -14,7 +34,7 @@ Durum (2026-12-01): plan, kod yok. Siradaki is 1. adim (giristen sonra fabrika s
 
 ## Model
 
-- `companies`: sirket. Simdilik tek sirket (Olivamore); tablo gelecege hazirlik.
+- `companies`: sirket. Simdilik tek sirket (Olivamore); 2. adimda sirket verisi buna baglanir.
 - `factories`: `company_id`, ad, kisa kod, aktif.
 - `user_factories`: kullanici - fabrika kumesi (`user_id`, `factory_id`).
 - Yetki `factory.all`: sirketin butun fabrikalarina (kumede olmasa da) girer. Fabrikada ne yapabilecegini bugunku
@@ -23,7 +43,7 @@ Durum (2026-12-01): plan, kod yok. Siradaki is 1. adim (giristen sonra fabrika s
 
 ### Hangi veri fabrikanin, hangisi sirketin
 
-| Fabrikanin (`factory_id`) | Sirketin (ortak) |
+| Fabrikanin (`factory_id`) | Sirketin (2. adimda `company_id`) |
 |---|---|
 | uretim hatlari, asamalar ve uzantilari | kullanicilar, roller, yetkiler |
 | partiler, asama kayitlari, incelemeler | tedarikciler |
@@ -44,28 +64,180 @@ Onceki onerim (2026-11-27) fabrika basina ayri semaydi. Entegrasyonlarin, katalo
 duzeyinde olmasi ve fabrikalarin karsilastirilmak istenmesi bunu zorlastiriyor (her karsilastirma sorgusu semalar
 arasi birlesim olur). Yeni oneri:
 - Sirket icinde fabrika ayrimi `factory_id` sutunuyla; karsilastirma basit `GROUP BY factory_id`.
-- Sirketler arasi ayrim (baska bir firma da kullanirsa) ileride sirket basina sema ile; sizinti riski en buyuk olan
-  ayrim (baska firmanin verisi) boylece sorgu filtresine bagli kalmaz.
+- Sirketler arasi ayrim: sirket basina sema (karar 2026-12-02, asagida "2. adim"); fabrika ayrimi her sirketin
+  semasi icinde RLS ile.
 - Fabrika filtresi tek yerden uygulanir (Hibernate filtresi / JDBC sorgularinda ortak yardimci) ve testlerde iki
   fabrikali veriyle "A fabrikasi B'nin verisini goremez" denetlenir.
 
-## 1. adim: giristen sonra fabrika secimi (siradaki is)
+## 1. adim: giristen sonra fabrika secimi (yapildi)
 
-API:
-- Migration'lar: `companies`, `factories`, `user_factories`; fabrikanin tablolarina `factory_id NOT NULL` (dev
-  veritabani sifirlanir, mevcut veri "Merkez" fabrikasina).
-- `GET /api/me/factories`: girebildigi fabrikalar (kumesi; `factory.all` varsa sirketin hepsi).
-- Her istekte `X-Factory-Id` basligi: sunucu kullanicinin o fabrikaya girebildigini denetler, yoksa 403. Fabrikanin
-  verisine dokunan uc basliksiz 400 doner; sirket duzeyindeki uclar baslik istemez.
-- Fabrika yonetimi: `factory.manage` ile fabrika ekleme/duzenleme, kullanicinin fabrikalarini secme.
-- Zamanlanmis isler (hatirlatmalar, gunluk ozet) fabrika fabrika doner; entegrasyon isleri sirket duzeyinde.
-- Demo veri: iki fabrika (biri az veriyle), bir kullanici iki fabrikada, biri `factory.all` ile.
+### Fabrika suzgeci: satir guvenligi (RLS)
 
-Flutter:
-- Giris ayni. Giristen sonra: tek fabrikasi varsa dogrudan girer; birden fazlaysa **fabrika secim ekrani**.
-- Secilen fabrika telefonda hatirlanir; ust cubukta fabrika adi, menude "Fabrika degistir".
-- Butun isteklere `X-Factory-Id` eklenir (api_client tek yerden).
-- Kullanici duzenlemede "Fabrikalari" secimi; yetkiler ekraninda `factory.all`.
+Sorgulara tek tek `factory_id` kosulu eklenmedi; PostgreSQL satir guvenligi kullanildi:
+- Fabrikanin 53 tablosunda `factory_id bigint DEFAULT current_factory_id() NOT NULL`, fabrikaya FK, indeks ve
+  `USING/WITH CHECK (factory_id = current_factory_id())` politikasi (her tablonun kendi migration'inda).
+- `current_factory_id()` baglantinin `app.factory_id` ayarini okur (`factory/V1_02`). Politika `olive_app` rolune
+  uygulanir; tablolarin sahibi olan baglanti kullanicisi (migration, demo veri, zamanlanmis isler) her seyi gorur.
+- `FactoryScopedDataSource` havuzdan alinan her baglantiyi ayarlar: fabrika kapsaminda `set role olive_app` ve
+  `app.factory_id`; sistem kapsaminda `reset role`. Yeni satira fabrika varsayilan degerle yazilir; kod degismedi.
+- Fabrikada tekil olmasi gereken kodlar fabrika icinde tekil: tank kodu, parti kodu, makine tipi anahtari ve makine
+  kodu, ambalaj lot kodu, kalite dokumani ve geri cagirma kodu, mesai plani. Fatura numarasi sirketin butun
+  fabrikalarinda tek (`next_invoice_sequence`, RLS'e takilmaz).
+- Kural: kapsam islem (transaction) baslamadan secilmeli; acik islemde kapsam degistirmek baglantiyi degistirmez.
+
+### Istegin fabrikasi
+
+- `X-Factory-Id` basligi fabrikayi secer (`FactoryFilter`, guvenlik zincirinden sonra). Kullanici o fabrikaya
+  giremiyorsa ya da fabrika pasifse 403 "Bu fabrikaya erişiminiz yok."; sayi degilse 400.
+- Baslik yoksa: kullanicinin tek fabrikasi varsa o; birden fazlaysa fabrikasiz (sirket verisi gorunur, fabrikanin
+  verisi bos, fabrikaya yazma reddedilir).
+- `/api/auth/**` ve `/api/me/factories` basliga bakmaz (secili fabrika pasiflesse de liste alinir).
+- `/api/integrations/**` sistem olarak calisir: stok toplamlari butun fabrikalardan; cekilen siparis baglantinin
+  fabrikasina acilir (`integration_connections.order_factory_id`, bossa ilk aktif fabrika). Zamanlanmis senkron da
+  sistem olarak calisir.
+- Yeni kullanici, olusturuldugu istegin fabrikasina atanir.
+
+### Uclar
+
+| Uc | Yetki | Not |
+|---|---|---|
+| `GET /api/me/factories` | giris | girebildigi aktif fabrikalar (`id`, `name`, `code`), ada gore |
+| `GET/POST /api/factories`, `GET/PUT /api/factories/{id}` | `factory.manage` | `name`, `code` (tekil), `is_active` |
+| `GET/PUT /api/users/{id}/factories` | `factory.manage` | `{"factory_ids": [1, 2]}`; kume olarak degisir |
+
+Izinler: `factory.all` (69, butun fabrikalara girer; admin rolu de), `factory.manage` (70).
+
+### Demo veri
+
+Merkez (1) butun akisi tasir; Ayvalik (2) yalniz bir tankla (`FILL-AYV-01`) baslar. Planlayici iki fabrikada,
+gida muhendisi `factory.all` ile her yerde, digerleri Merkez'de. Demo akisi ve testler `X-Factory-Id: 1` gonderir;
+`FactoryIsolationIT` ayrimi denetler.
+
+### Flutter
+
+- Giristen (ve acilista oturum yenilenince) sonra fabrika secimi: tek fabrikasi olan ya da saklanan fabrikaya hala
+  girebilen ekrani gormeden Bugun'e gecer; birden fazlaysa listeden secer; fabrikasi yoksa uyari.
+- Secilen fabrika oturumla birlikte saklanir, her istege `X-Factory-Id` eklenir (api_client).
+- Bugun'un ust satirinda fabrika adi (birden fazla fabrikasi olana); Ayarlar > Fabrika: su anki fabrika,
+  "Degistir", fabrika yonetimi sayfasi (`factory.manage`).
+- Kullanici duzenlemede fabrikalarin secimi (`factory.manage`).
+
+### Bilinen eksikler
+
+- Yeni fabrikanin varsayilan mesai plani yok (mesai ayarlarindan girilir); ilk fabrikanin plani migration'da.
+- Mesai kisi listesi ve kullanici listesi sirketin butun kullanicilarini gosterir (fabrikaya gore suzulmez).
+- Entegrasyon baglanti formunda siparis fabrikasi secimi Flutter'da yok (API'de `order_factory_id`).
+- Uygulama, istek "Bu fabrikaya erişiminiz yok" ile donerse kendiliginden secim ekranina donmez.
+- Siparisin gonderen fabrikasini sonradan degistirme yok (siparis acildigi fabrikanin).
+- Yerel gelistirmede veritabani kullanicisi `olive_app` rolunu acabilmeli (CREATEROLE ya da superuser); Docker'daki
+  PostgreSQL'de (sunucu, testler) kullanici superuser.
+
+## 2. adim: sirket ayrimi, sirket basina sema (siradaki is)
+
+Karar (kullanici, 2026-12-02, son): ayni veritabaninda **sirket basina sema**. Once "simdilik tek sema +
+`company_id`, surume yakin semaya gecis" konusuldu; kullanici dogrudan semayla devam etmeye karar verdi. Ileride
+sirket basina veritabanina gecis `pg_dump -n company_x` ile.
+
+### Yapi
+
+```
+oliveapp
+├── platform            sirketler, giris kullanicilari, oturumlar, denetim kaydi, super admin
+├── company_olivamore   bugunku butun tablolar (fabrikalar, roller, katalog, musteriler, partiler...)
+├── company_kazdagi     ayni tablolar, baska veri
+└── ...
+```
+
+- `platform`: `companies` (ad, kisa ad, sema adi, durum), `users` (ad, e-posta butun sistemde tekil, sifre,
+  `company_id`, super admin isareti), `auth_sessions`, `refresh_tokens`, `audit_log`.
+- Sirket semasi: bugunku migration'larin hepsi (roller, izin atamalari, fabrikalar ve `user_factories`, katalog,
+  musteriler, tedarikciler ve araziler, entegrasyonlar, faturalar, fabrika tablolari). Fabrika ayrimi (RLS) sema
+  icinde aynen kalir.
+- Koda ait listeler (izin adlari, asama eklenti turleri) her semaya ayni migration'la gelir; sirket verisi degil.
+- Yeni sirket: bos sema + migration'lar + ilk fabrika + ilk admin; hazir veri gelmez.
+- Herkese acik QR baglantisinda sirketin kisa adi: `/p/<kisa-ad>/<token>`.
+
+### Guvenlik katmanlari (tek veritabani, tek API)
+
+1. **Sirketi istemci secemez:** sirket imzali token'da ve oturumda; her istekte oturum veritabanindan denetlenir
+   (silinen kullanici, pasif sirket aninda duser). Fabrika basligi istemciden gelir, sunucu uyeligi denetler (403).
+2. **Baglanti semaya yonlenir:** her baglanti havuzdan alinirken `search_path = company_x, platform` yeniden
+   yazilir; onceki istegin sirketi sonrakine gecmez. `public`'te sirket tablosu yok.
+3. **Sirket basina veritabani rolu (asil kilit):** `company_x_app` yalniz kendi semasina erisir; istek o role
+   gecerek calisir. Kod hatasi ya da `company_b.customers` gibi semali sorgu veritabanindan "yetki yok" alir.
+4. **Fabrika suzgeci (RLS)** sema icinde: sirketin icinde de baska fabrikanin satiri gorunmez.
+5. **Platform korumasi:** sirket rolleri `platform.users`'ta yalniz kendi sirketinin satirlarini gorur (RLS);
+   sifre ozeti ve oturum tablolari yalniz giris rolune acik.
+6. **Kod ve testler:** butun sorgular parametreli (enjeksiyon yok); kodda `company_` gecen SQL testte kirilir;
+   ayrim testleri: A'nin token'i B'nin verisini goremez, `company_a` rolu `company_b` tablosunu okuyamaz, havuzda
+   sirket karismaz, baska sirketin giris karti reddedilir. Zamanlanmis isler sirket sirket, her biri kendi roluyle.
+7. **Super admin:** sirkete "girince" o sirketin rolune gecer (ayni anda tek sirket); her islemi `audit_log`'a.
+   Sirketler arasi ozet yalniz sayi donduren dar bir rolle.
+
+### Super admin
+
+`superadmin@olivetrack.app` (hicbir sirkete ait degil): sirket listesi ve ozeti, yeni sirket acma (sirket + ilk
+fabrika + ilk admin), pasiflestirme (kullanicilari giris yapamaz, oturumlari kapanir, veri silinmez), sirkete
+admin olarak girme (ustte serit, cikis). Pasif sirkete giris: "Sirketinizin hesabi su an kapali."
+
+### Demo veri (sunucu 10 sirket, testler 2)
+
+| Sirket | Kisa ad | Fabrikalar | Calisan |
+|---|---|---|---|
+| Olivamore | olivamore | Merkez | 8 |
+| Kaz Dagi Zeytin Atolyesi | kazdagi | Merkez | 8 |
+| Ege Sizma Yag Uretim | egesizma | Merkez | 8 |
+| Gemlik Yesil Dal | gemlikyesildal | Merkez | 8 |
+| Memecik Bahceleri | memecik | Merkez | 8 |
+| Korfez Tas Degirmen | korfeztas | Merkez | 8 |
+| Mordogan Zeytinevi | mordogan | Merkez | 8 |
+| Akhisar Domat Yaghanesi | akhisardomat | Merkez | 8 |
+| Milas Yayla Zeytin | milasyayla | Milas, Bodrum | 15 |
+| Anadolu Zeytin Grubu | anadoluzeytin | Ayvalik, Akhisar | 15 |
+
+- Butun demo e-postalari `.test` (`admin@olivamore.test`, `gm@anadoluzeytin.test`...), sifre `123`.
+- Akis her sirkette 1 Ekim - kurulum gunu (Aralik'in kalani bos). Ayni iskelet ve asamalar; tank ve makine
+  sayisi, urun ve recete adlari az farkli; musteriler, tedarikciler, araziler ve satislar farkli (ayni ad baska
+  sirkette de olabilir).
+- Iki fabrikali sirket: her fabrikanin kendi ekibi; genel mudur ve muhendis "butun fabrikalar", planlayici ikisinde.
+- Yoklama ve haftalik planlar dolu (asagida).
+- Testler: Olivamore ve kucuk bir ikinci sirket; tarih sabit.
+
+### Yoklama cok fabrikada
+
+- Giris karti yalniz kisinin fabrikalarinda gecer; baska fabrikanin kapisinda "bu fabrikada calismiyor" (ayni
+  sirketse ad gorunur), baska sirketin karti "bu sirkete ait degil" (bilgi yok).
+- Plan kisi ve fabrika basina, uc tur: **sabit saatli** (kisiye ozel saatler, ör. 08-17, 09-18), **esnek**
+  (giris saati yok, haftalik hedef saat; gec kalma yok, hedefi asan fazla mesai), **ziyaret** (danisman; ayda N
+  ziyaret beklenir; gec/eksik/devamsiz hesaplanmaz, ziyaretler ve sureleri raporda).
+- Iki fabrikada calisan (muhendis) farkli gunler ve saatler (Pzt-Car Milas 08-17, Per-Cum Bodrum 09-18); rapor
+  fabrika basina.
+- Demo: Ekim-kurulum gunu kayitlari; gec kalma, fazla mesai, hasat cumartesileri, cikis unutma, devamsizlik.
+
+### Arayuz
+
+Tasarim tuvali: claude.ai/artifact/WXze5YqA2vxqq4WKeXe28n (giris marka adi "OliveTrack" onerisi, super admin
+ekranlari, rol rol akislar, yonetim ekranlari, kenar durumlar, yoklama). Acik: tek fabrikali sirketlerde fabrika adi
+("Merkez" mi yer adi mi), platform adi.
+
+### Asamalar
+
+1. Platform ve sirket semalari: migration'larin ayrilmasi, sirket basina rol, baglantinin semaya ve role
+   yonlenmesi, token'da sirket, ayrim testleri (Olivamore tek sirketle).
+2. Super admin API'si: sirket listesi/ozet, sirket acma, pasiflestirme, sirkete girme, denetim kaydi.
+3. Yoklama: kartin fabrikada gecerliligi, plan turleri (sabit, esnek, ziyaret), fabrika basina plan.
+4. Demo veri: 10 sirket, 12 fabrika, 3 aylik akis, yoklama; testler iki sirketle.
+5. Flutter: giris markasi, super admin ekranlari ve serit, sirket adi, yoklama ekranlari, kenar durumlar.
+6. Dokuman, ardindan onayla commit, sunucu sifirlama ve kurulum, APK.
+
+## Surumden once sart
+
+Gercek bir sirket sisteme girmeden once yapilmadan surum cikmaz:
+- **Alan adi ve HTTPS:** bugun sunucu IP ile, HTTPS'siz; sifre ve token'lar agda sifresiz gidiyor.
+- Sirket ayriminin bu dokumandaki butun guvenlik katmanlari ve ayrim testleri.
+- Yerel ve sunucu veritabaninda uygulamanin superuser olmayan rollerle calistigi dogrulanmis olmali (RLS superuser'a
+  uygulanmaz).
+- Yedekleme (sirket basina) ve geri yukleme denenmis olmali.
 
 ## Fikir: sirket geneli yonetici arayuzu (simdilik yapilmayacak)
 

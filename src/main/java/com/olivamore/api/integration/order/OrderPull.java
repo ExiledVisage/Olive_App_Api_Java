@@ -5,6 +5,7 @@ import com.olivamore.api.integration.provider.ExternalOrder;
 import com.olivamore.api.integration.sync.SyncRuns;
 import com.olivamore.api.sales.ExternalOrderIntake;
 import com.olivamore.api.shared.error.BusinessRuleException;
+import com.olivamore.api.shared.factory.FactoryContext;
 import com.olivamore.api.shared.time.Timestamps;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -92,8 +93,10 @@ public class OrderPull {
 			int imported = retried.imported();
 			int pending = 0;
 			int skipped = 0;
+			long factory = connections.orderFactoryId(connectionId);
 			for (ExternalOrder order : orders) {
-				Optional<Boolean> result = transaction.execute(status -> receive(connectionId, order));
+				Optional<Boolean> result = FactoryContext.call(factory,
+					() -> transaction.execute(status -> receive(connectionId, order)));
 				if (result == null || result.isEmpty()) {
 					skipped++;
 				} else {
@@ -134,9 +137,12 @@ public class OrderPull {
 			where connection_id = :connection and status = 'pending' order by id
 			""").param("connection", connectionId).query(PendingLine.class).list();
 		int imported = 0;
+		long factory = connections.orderFactoryId(connectionId);
 		for (PendingLine line : pending) {
 			ExternalOrder order = PAYLOAD.readValue(line.payload(), ExternalOrder.class);
-			Boolean done = transaction.execute(status -> tryImport(connectionId, line.id(), order));
+			// Siparis baglantinin fabrikasina acilir (docs/MULTI_TENANCY.md); istegin fabrikasi degil.
+			Boolean done = FactoryContext.call(factory,
+				() -> transaction.execute(status -> tryImport(connectionId, line.id(), order)));
 			if (Boolean.TRUE.equals(done)) {
 				imported++;
 			}

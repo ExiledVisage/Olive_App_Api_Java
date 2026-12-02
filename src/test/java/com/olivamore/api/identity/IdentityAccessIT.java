@@ -1,10 +1,11 @@
 package com.olivamore.api.identity;
 
-import org.springframework.test.context.TestExecutionListeners;
-import com.olivamore.api.support.FreshDatabaseListener;
 import com.olivamore.api.TestcontainersConfiguration;
 import com.olivamore.api.shared.web.throttle.RateLimitBuckets;
+import com.olivamore.api.support.ApiClient;
+import com.olivamore.api.support.FreshDatabaseListener;
 import com.olivamore.api.support.TestAuth;
+import org.springframework.test.context.TestExecutionListeners;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -53,7 +54,7 @@ class IdentityAccessIT {
 
 	@BeforeEach
 	void setUp() {
-		http = RestClient.create("http://localhost:" + port);
+		http = ApiClient.http(port);
 		buckets.clear();
 	}
 
@@ -123,7 +124,7 @@ class IdentityAccessIT {
 		long permissions = jdbc.queryForObject("select count(*) from permissions", Long.class);
 		long adminPermissions = jdbc.queryForObject("select count(*) from role_permissions rp join roles r on r.id = rp.role_id"
 			+ " where r.name = 'admin'", Long.class);
-		assertThat(permissions).isEqualTo(68);
+		assertThat(permissions).isEqualTo(70);
 		assertThat(adminPermissions).isEqualTo(permissions);
 	}
 
@@ -142,6 +143,8 @@ class IdentityAccessIT {
 			"password", "gizli-sifre-123", "password_confirmation", "gizli-sifre-123")).json().get(TestAuth.ACCESS_TOKEN).asString();
 		long id = jdbc.queryForObject("select id from users where email = 'yetkisiz@olivamore.com'", Long.class);
 		jdbc.update("insert into user_roles (user_id, role_id) select ?, id from roles where name = 'yetkisiz'", id);
+		// fabrikaya girebilir; reddi yetkiden gelsin
+		jdbc.update("insert into user_factories (user_id, factory_id) values (?, 1)", id);
 
 		for (String path : List.of("/api/users", "/api/roles", "/api/permissions", "/api/users/1")) {
 			Response r = get(path, token);

@@ -2,6 +2,7 @@
 
 CREATE TABLE machine_parts (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     machine_id bigint NOT NULL,
     code character varying(50) NOT NULL,
     name character varying(255) NOT NULL,
@@ -31,3 +32,13 @@ ALTER TABLE ONLY machine_parts
 ALTER TABLE ONLY machine_parts
     ADD CONSTRAINT machine_parts_machine_fk FOREIGN KEY (machine_id)
         REFERENCES machines(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY machine_parts
+    ADD CONSTRAINT machine_parts_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX machine_parts_factory_index ON machine_parts USING btree (factory_id);
+
+ALTER TABLE machine_parts ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY machine_parts_factory ON machine_parts
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

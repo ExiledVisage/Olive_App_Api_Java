@@ -1,7 +1,9 @@
 package com.olivamore.api.inventory;
 
+import com.olivamore.api.shared.factory.FactoryContext;
 import com.olivamore.api.support.Api;
 import com.olivamore.api.support.ApiClient.Response;
+import com.olivamore.api.support.ApiClient;
 import com.olivamore.api.support.ApiIntegrationTest;
 import com.olivamore.api.support.OilInLitres;
 import org.junit.jupiter.api.BeforeAll;
@@ -145,10 +147,11 @@ class MaterialLineageIT {
 	/** Partide duran materyal (uretimin yazdigi gibi). */
 	private long batchMaterial(String quantity) {
 		long batch = jdbc.queryForObject("select id from production_batches order by id limit 1", Long.class);
-		return jdbc.queryForObject("insert into materials (production_batch_id, production_product_type_id, "
-			+ "origin_type, quantity, unit, status, current_location_type, current_location_id, created_at, updated_at) "
-			+ "values (?, ?, 'BATCH_PROCESS', ?, 'LITRE', 'active', 'production_batch', ?, now(), now()) returning id",
-			Long.class, batch, GEMLIK, new BigDecimal(quantity), batch);
+		return jdbc.queryForObject("""
+			insert into materials (factory_id, production_batch_id, production_product_type_id, origin_type, quantity,
+				unit, status, current_location_type, current_location_id, created_at, updated_at)
+			values (1, ?, ?, 'BATCH_PROCESS', ?, 'LITRE', 'active', 'production_batch', ?, now(), now()) returning id
+			""", Long.class, batch, GEMLIK, new BigDecimal(quantity), batch);
 	}
 
 	private Response enter(long tank, long material, String quantity) {
@@ -165,12 +168,17 @@ class MaterialLineageIT {
 
 	private void fill(long tank, long mix, long run, String quantity) {
 		reserve(mix, run, quantity);
-		stock.outboundForRun(tank, mix, new BigDecimal(quantity), "Dolum", run);
+		// servis dogrudan cagriliyor: istegin fabrikasi yerine Merkez
+		FactoryContext.run(ApiClient.MAIN_FACTORY,
+			() -> stock.outboundForRun(tank, mix, new BigDecimal(quantity), "Dolum", run));
 	}
 
 	private void reserve(long mix, long run, String quantity) {
-		jdbc.update("insert into finished_product_run_materials (finished_product_run_id, source_material_id, "
-			+ "quantity_used, created_at, updated_at) values (?, ?, ?, now(), now())", run, mix, new BigDecimal(quantity));
+		jdbc.update("""
+			insert into finished_product_run_materials (factory_id, finished_product_run_id, source_material_id,
+				quantity_used, created_at, updated_at)
+			values (1, ?, ?, ?, now(), now())
+			""", run, mix, new BigDecimal(quantity));
 	}
 
 	private static long materialOf(Response movement) {

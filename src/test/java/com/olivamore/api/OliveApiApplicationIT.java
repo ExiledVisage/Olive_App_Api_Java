@@ -112,14 +112,14 @@ class OliveApiApplicationIT {
 	}
 
 	private Response post(String path, String json, String token) {
-		return RestClient.create("http://localhost:" + port).post().uri(path).headers(h -> h.setBearerAuth(token))
+		return ApiClient.http(port).post().uri(path).headers(h -> h.setBearerAuth(token))
 			.contentType(MediaType.APPLICATION_JSON).body(json)
 			.exchange((request, response) -> new Response(response.getStatusCode(),
 				new String(response.getBody().readAllBytes())));
 	}
 
 	private Response get(String path, String token) {
-		return RestClient.create("http://localhost:" + port).get().uri(path)
+		return ApiClient.http(port).get().uri(path)
 			.headers(headers -> {
 				if (token != null) {
 					headers.setBearerAuth(token);

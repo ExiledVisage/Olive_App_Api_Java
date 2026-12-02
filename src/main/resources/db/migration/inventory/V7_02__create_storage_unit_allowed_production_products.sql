@@ -2,6 +2,7 @@
 
 CREATE TABLE storage_unit_allowed_production_products (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     storage_unit_id bigint NOT NULL,
     production_product_id bigint NOT NULL,
     created_at timestamp(0) without time zone,
@@ -32,3 +33,15 @@ ALTER TABLE ONLY storage_unit_allowed_production_products
 ALTER TABLE ONLY storage_unit_allowed_production_products
     ADD CONSTRAINT storage_unit_allowed_production_products_storage_unit_id_foreig FOREIGN KEY (storage_unit_id)
         REFERENCES storage_units(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY storage_unit_allowed_production_products
+    ADD CONSTRAINT storage_unit_allowed_production_products_factory_fk FOREIGN KEY (factory_id)
+        REFERENCES factories(id);
+
+CREATE INDEX storage_unit_allowed_production_products_factory_index
+    ON storage_unit_allowed_production_products USING btree (factory_id);
+
+ALTER TABLE storage_unit_allowed_production_products ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY storage_unit_allowed_production_products_factory ON storage_unit_allowed_production_products
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

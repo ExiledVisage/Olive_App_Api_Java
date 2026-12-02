@@ -3,6 +3,7 @@
 
 CREATE TABLE order_items (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     order_id bigint NOT NULL,
     finished_product_id bigint NOT NULL,
     quantity integer NOT NULL,
@@ -37,3 +38,13 @@ ALTER TABLE ONLY order_items
 
 ALTER TABLE ONLY order_items
     ADD CONSTRAINT order_items_order_id_foreign FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY order_items
+    ADD CONSTRAINT order_items_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX order_items_factory_index ON order_items USING btree (factory_id);
+
+ALTER TABLE order_items ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY order_items_factory ON order_items
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

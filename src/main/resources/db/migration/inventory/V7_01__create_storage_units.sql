@@ -2,6 +2,7 @@
 
 CREATE TABLE storage_units (
     id bigint NOT NULL,
+    factory_id bigint DEFAULT current_factory_id() NOT NULL,
     name character varying(255) NOT NULL,
     code character varying(255) NOT NULL,
     capacity numeric(14,2) NOT NULL,
@@ -36,7 +37,7 @@ ALTER SEQUENCE storage_units_id_seq OWNED BY storage_units.id;
 ALTER TABLE ONLY storage_units ALTER COLUMN id SET DEFAULT nextval('storage_units_id_seq'::regclass);
 
 ALTER TABLE ONLY storage_units
-    ADD CONSTRAINT storage_units_code_unique UNIQUE (code);
+    ADD CONSTRAINT storage_units_code_unique UNIQUE (factory_id, code);
 
 ALTER TABLE ONLY storage_units
     ADD CONSTRAINT storage_units_pkey PRIMARY KEY (id);
@@ -50,3 +51,13 @@ CREATE INDEX storage_units_allow_multiple_production_products_index ON storage_u
 CREATE INDEX storage_units_is_active_index ON storage_units USING btree (is_active);
 
 CREATE INDEX storage_units_is_blend_tank_index ON storage_units USING btree (is_blend_tank);
+
+ALTER TABLE ONLY storage_units
+    ADD CONSTRAINT storage_units_factory_fk FOREIGN KEY (factory_id) REFERENCES factories(id);
+
+CREATE INDEX storage_units_factory_index ON storage_units USING btree (factory_id);
+
+ALTER TABLE storage_units ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY storage_units_factory ON storage_units
+    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());

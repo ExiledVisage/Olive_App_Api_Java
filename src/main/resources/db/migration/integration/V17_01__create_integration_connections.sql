@@ -2,6 +2,8 @@
 -- anahtariyla sifreli (AES-GCM, credentials_encrypted); cevapta maskeli doner. Stok gonderimi baslangicta kapali.
 -- Muhasebe baglantisi (parasut): invoice_push_enabled faturalar gonderilsin mi, e_document_enabled e-fatura /
 -- e-arsiv olarak resmilestirilsin mi (geri alinamaz; baslangicta kapali, docs/INVOICES.md).
+-- Baglanti sirketin; cekilen siparisler order_factory_id fabrikasina acilir (bos: ilk aktif fabrika,
+-- docs/MULTI_TENANCY.md).
 
 CREATE TABLE integration_connections (
     id bigint NOT NULL,
@@ -14,6 +16,7 @@ CREATE TABLE integration_connections (
     stock_push_enabled boolean DEFAULT false NOT NULL,
     invoice_push_enabled boolean DEFAULT false NOT NULL,
     e_document_enabled boolean DEFAULT false NOT NULL,
+    order_factory_id bigint,
     last_order_sync_at timestamp(0) without time zone,
     last_stock_sync_at timestamp(0) without time zone,
     last_error text,
@@ -47,3 +50,7 @@ ALTER TABLE ONLY integration_connections
 ALTER TABLE ONLY integration_connections
     ADD CONSTRAINT integration_connections_user_fk FOREIGN KEY (created_by_user_id)
         REFERENCES users(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY integration_connections
+    ADD CONSTRAINT integration_connections_order_factory_fk FOREIGN KEY (order_factory_id)
+        REFERENCES factories(id) ON DELETE SET NULL;
