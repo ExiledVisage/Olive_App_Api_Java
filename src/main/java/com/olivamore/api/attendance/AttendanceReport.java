@@ -7,9 +7,11 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,6 +27,10 @@ import java.util.TreeMap;
  * calisilanin tamami</li>
  * <li>cikisi olmayan giris: bugun ise "iceride" (su ana kadar sayilir), gecmis gunse "cikis yok" (sayilmaz)</li>
  * </ul>
+ * Kisinin duzenine gore ({@link WorkSchedules}): sabit saatlide yukaridaki gibi gun gun. Esnekte gun gun plan, gec
+ * kalma, devamsizlik ve eksik yok; hafta hafta (Pazartesi-Pazar, araliga dusen gunler oraninda) hedefi asan fazla
+ * mesai, biten haftada eksik. Ziyarette yalniz ziyaret gunleri ve sureleri, ay ay beklenen ziyaret sayisi.
+ * Rapor istegin fabrikasinin kayitlari ve planlariyla.
  */
 @Service
 class AttendanceReport {
@@ -34,11 +40,22 @@ class AttendanceReport {
 		long lateMinutes, boolean missingCheckout, boolean absent, boolean inside) {
 	}
 
+	/** @param expectedVisits ziyarette araliga dusen beklenen ziyaret; obur duzenlerde bos */
 	record Totals(long workedMinutes, long plannedMinutes, long overtimeMinutes, long missingMinutes,
-		int workedDays, int absentDays, int missingCheckouts) {
+		int workedDays, int absentDays, int missingCheckouts, Integer expectedVisits) {
 	}
 
-	record UserReport(Attendance.User user, Totals totals, List<Day> days) {
+	/** Esnek duzende hafta (araliga dusen kismi); hedef gun orani kadar. */
+	record Week(LocalDate from, LocalDate to, long targetMinutes, long workedMinutes, long overtimeMinutes,
+		long missingMinutes, boolean finished) {
+	}
+
+	/**
+	 * @param kind  sabit, esnek ya da ziyaret ({@link WorkSchedules})
+	 * @param weeks yalniz esnek duzende
+	 */
+	record UserReport(Attendance.User user, String kind, Integer weeklyTargetMinutes, Integer monthlyVisits,
+		Totals totals, List<Day> days, List<Week> weeks) {
 	}
 
 	record Report(LocalDate from, LocalDate to, int roundingMinutes, List<UserReport> users) {
@@ -95,17 +112,29 @@ class AttendanceReport {
 				.optional().ifPresent(u -> users.put(u.id(), u));
 		}
 		Map<Long, Map<Integer, WorkSchedules.Day>> plans = schedules.effective(users.keySet());
+		Map<Long, WorkSchedules.Arrangement> arrangements = schedules.arrangements(users.keySet());
+		LocalDate today = settings.local(Timestamps.now()).toLocalDate();
 
 		List<UserReport> result = new ArrayList<>();
 		for (Attendance.User user : users.values()) {
-			List<Day> days = days(byUser.getOrDefault(user.id(), List.of()), plans.get(user.id()), from, to);
-			result.add(new UserReport(user, totals(days), days));
+			WorkSchedules.Arrangement arrangement = arrangements.get(user.id());
+			boolean fixed = WorkSchedules.FIXED.equals(arrangement.kind());
+			List<Day> days = days(byUser.getOrDefault(user.id(), List.of()), fixed ? plans.get(user.id()) : null,
+				fixed, from, to);
+			List<Week> weeks = WorkSchedules.FLEXIBLE.equals(arrangement.kind())
+				? weeks(days, arrangement.weeklyTargetMinutes(), today) : List.of();
+			Integer expected = WorkSchedules.VISIT.equals(arrangement.kind())
+				? expectedVisits(arrangement.monthlyVisits(), from, to) : null;
+			result.add(new UserReport(user, arrangement.kind(), arrangement.weeklyTargetMinutes(),
+				arrangement.monthlyVisits(), totals(days, weeks, expected), days, weeks));
 		}
 		result.sort((a, b) -> a.user().name().compareToIgnoreCase(b.user().name()));
 		return new Report(from, to, settings.roundingMinutes(), result);
 	}
 
-	private List<Day> days(List<EventLine> rows, Map<Integer, WorkSchedules.Day> plan, LocalDate from, LocalDate to) {
+	/** @param fixed sabit saatli; degilse gunluk plan, fazla mesai, gec kalma ve devamsizlik yok */
+	private List<Day> days(List<EventLine> rows, Map<Integer, WorkSchedules.Day> plan, boolean fixed, LocalDate from,
+		LocalDate to) {
 		LocalDateTime now = Timestamps.now();
 		LocalDate today = settings.local(now).toLocalDate();
 		Map<LocalDate, List<Interval>> byDay = new TreeMap<>();
@@ -133,7 +162,7 @@ class AttendanceReport {
 		List<Day> days = new ArrayList<>();
 		for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
 			WorkSchedules.Day planned = plan == null ? null : schedules.dayOf(plan, date);
-			days.add(day(date, byDay.getOrDefault(date, List.of()), planned, date.isBefore(today)));
+			days.add(day(date, byDay.getOrDefault(date, List.of()), planned, fixed, date.isBefore(today)));
 		}
 		return days;
 	}
@@ -142,7 +171,7 @@ class AttendanceReport {
 		byDay.computeIfAbsent(settings.local(interval.in()).toLocalDate(), d -> new ArrayList<>()).add(interval);
 	}
 
-	private Day day(LocalDate date, List<Interval> intervals, WorkSchedules.Day plan, boolean past) {
+	private Day day(LocalDate date, List<Interval> intervals, WorkSchedules.Day plan, boolean fixed, boolean past) {
 		long planned = plan == null ? 0 : plan.plannedMinutes();
 		if (intervals.isEmpty()) {
 			boolean absent = past && planned > 0;
@@ -174,7 +203,7 @@ class AttendanceReport {
 		long assignedBreak = plan == null ? 0 : plan.breakMinutes();
 		long deducted = Math.min(present, Math.max(0, assignedBreak - gaps));
 		long worked = present - deducted;
-		long overtime = round(Math.max(0, worked - planned));
+		long overtime = fixed ? round(Math.max(0, worked - planned)) : 0;
 		boolean finished = past && !inside;
 		long missing = finished && planned > 0 ? Math.max(0, planned - worked) : 0;
 		LocalDateTime firstIn = intervals.getFirst().in();
@@ -184,12 +213,48 @@ class AttendanceReport {
 			missingCheckout, false, inside);
 	}
 
+	/** Pazartesi-Pazar haftalar, araliga dusen gunlerle; hedef gun orani kadar. */
+	private List<Week> weeks(List<Day> days, int weeklyTarget, LocalDate today) {
+		List<Week> weeks = new ArrayList<>();
+		int i = 0;
+		while (i < days.size()) {
+			LocalDate start = days.get(i).date();
+			long worked = 0;
+			int count = 0;
+			LocalDate end = start;
+			do {
+				worked += days.get(i).workedMinutes();
+				end = days.get(i).date();
+				count++;
+				i++;
+			} while (i < days.size() && days.get(i).date().getDayOfWeek() != DayOfWeek.MONDAY);
+			long target = (long) weeklyTarget * count / 7;
+			boolean finished = end.isBefore(today);
+			weeks.add(new Week(start, end, target, worked, round(Math.max(0, worked - target)),
+				finished ? Math.max(0, target - worked) : 0, finished));
+		}
+		return weeks;
+	}
+
+	/** Ay ay, araliga dusen gun orani kadar; toplam yuvarlanir. */
+	private static int expectedVisits(int monthlyVisits, LocalDate from, LocalDate to) {
+		double expected = 0;
+		for (LocalDate month = from.withDayOfMonth(1); !month.isAfter(to); month = month.plusMonths(1)) {
+			LocalDate first = month.isBefore(from) ? from : month;
+			LocalDate monthEnd = month.plusMonths(1).minusDays(1);
+			LocalDate last = monthEnd.isAfter(to) ? to : monthEnd;
+			expected += (double) monthlyVisits * (ChronoUnit.DAYS.between(first, last) + 1) / month.lengthOfMonth();
+		}
+		return (int) Math.round(expected);
+	}
+
 	private long round(long minutes) {
 		int step = settings.roundingMinutes();
 		return step <= 0 ? minutes : minutes / step * step;
 	}
 
-	private static Totals totals(List<Day> days) {
+	/** Esnekte plan, fazla mesai ve eksik haftalardan. */
+	private static Totals totals(List<Day> days, List<Week> weeks, Integer expectedVisits) {
 		long worked = 0;
 		long planned = 0;
 		long overtime = 0;
@@ -206,7 +271,12 @@ class AttendanceReport {
 			absent += day.absent() ? 1 : 0;
 			missingCheckouts += day.missingCheckout() ? 1 : 0;
 		}
-		return new Totals(worked, planned, overtime, missing, workedDays, absent, missingCheckouts);
+		if (!weeks.isEmpty()) {
+			planned = weeks.stream().mapToLong(Week::targetMinutes).sum();
+			overtime = weeks.stream().mapToLong(Week::overtimeMinutes).sum();
+			missing = weeks.stream().mapToLong(Week::missingMinutes).sum();
+		}
+		return new Totals(worked, planned, overtime, missing, workedDays, absent, missingCheckouts, expectedVisits);
 	}
 
 }

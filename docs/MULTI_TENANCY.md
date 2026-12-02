@@ -226,7 +226,8 @@ ekranlari, rol rol akislar, yonetim ekranlari, kenar durumlar, yoklama). Acik: t
    yonlenmesi, ayrim testleri (asagida "1. asamada yapilanlar").
 2. **Yapildi (2026-12-02):** super admin API'si: sirket listesi/ozet, sirket acma, pasiflestirme, ek admin,
    sirkete girme, denetim kaydi; herkese acik kayit kalkti (asagida "2. asamada yapilanlar").
-3. Yoklama: kartin fabrikada gecerliligi, plan turleri (sabit, esnek, ziyaret), fabrika basina plan.
+3. **Yapildi (2026-12-03):** yoklama: kartin fabrikada gecerliligi, plan turleri (sabit, esnek, ziyaret), fabrika
+   basina plan (docs/ATTENDANCE.md "Cok fabrika ve calisma duzenleri").
 4. Demo veri: 10 sirket, 12 fabrika, 3 aylik akis, yoklama; testler iki sirketle.
 5. Flutter: giris markasi, super admin ekranlari ve serit, sirket adi, yoklama ekranlari, kenar durumlar.
 6. Dokuman, ardindan onayla commit, sunucu sifirlama ve kurulum, APK.

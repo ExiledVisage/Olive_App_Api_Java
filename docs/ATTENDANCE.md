@@ -41,6 +41,30 @@ Kullanicinin kararlari (2026-11-27):
 - **Gece vardiyasi:** cikis, girisin gunune yazilir.
 - **Fotograf:** okuyucuda simdilik bos profil sablonu (bas harfler); profil fotografi sonra.
 
+## Cok fabrika ve calisma duzenleri (2026-12-03)
+
+Kullanici istegi (2026-12-02), docs/MULTI_TENANCY.md:
+- **Kart yalniz kisinin fabrikalarinda gecer:** okuyucu istegin fabrikasinda (`X-Factory-Id`) okutur; kisi o
+  fabrikaya atanmamissa (`user_factories`; `factory.all` ya da admin her yerde gecer) kayit dusmez, 422 "Ad Soyad
+  bu fabrikada calismiyor." Baska sirketin karti 422 "Bu kart bu sirkete ait degil." (sirketin rolu o kisiyi
+  goremez, ad verilmez). Fabrika secilmeden okutma yok. Elle kayit ve kisiye ozel plan da yalniz fabrikanin
+  calisanina; kisi secicisi (`/people`) fabrikanin calisanlari.
+- **Kayitlar ve durum fabrika basina:** iceride/disarida, rapor ve planlar istegin fabrikasinin.
+- **Calisma duzeni** kisi ve fabrika basina (`work_plans`; satiri yoksa sabit):
+
+  - `fixed` sabit saatli: haftalik satirlar (kisiye ozel ya da fabrika geneli; ör. 08-17, 09-18); rapor bugunku
+    gibi gun gun (planli, fazla mesai, gec, eksik, devamsiz).
+  - `flexible` esnek: `weekly_target_minutes`; gunde plan, gec ve devamsiz yok. Raporda `weeks`: Pzt-Paz,
+    araliga dusen gun orani kadar hedef, hedefi asan fazla mesai, biten haftada eksik.
+  - `visit` ziyaret (danisman): `monthly_visits`; raporda ziyaret gunleri ve sureleri, `totals.expected_visits`
+    (ay ay gun orani kadar); gec, eksik, devamsiz ve fazla mesai yok.
+
+- Iki fabrikada calisan (muhendis): her fabrikada ayri plan (Pzt-Car Merkez 08-17, Per-Cum Ayvalik 09-18); her
+  fabrikanin raporu kendi kayitlari ve plani. Fabrikalar arasi toplam rapor yok (acik soru).
+- Uclar: `PUT /api/attendance/schedules` {user_id, kind, weekly_target_minutes, monthly_visits, days};
+  `GET` cevabinda `kind`, `weekly_target_minutes`, `monthly_visits`. Fabrika geneli plan yalniz sabit. Kisiye ozel
+  plani kaldirmak (`DELETE .../users/{id}`) duzeni de sabite dondurur.
+
 ## Ekranlar
 
 - **Iceridekiler:** su an iceride kim var, ne zamandan beri (yonetici, bekci).

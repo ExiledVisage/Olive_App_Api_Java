@@ -1,7 +1,9 @@
 package com.olivamore.api.attendance;
 
+import com.olivamore.api.factory.FactoryMembers;
 import com.olivamore.api.shared.error.BusinessRuleException;
 import com.olivamore.api.shared.error.ModelNotFoundException;
+import com.olivamore.api.shared.tenant.TenantContext;
 import com.olivamore.api.shared.time.Timestamps;
 import com.olivamore.api.shared.validation.MessageKeys;
 import com.olivamore.api.shared.validation.ValidationErrors;
@@ -18,6 +20,10 @@ import java.util.Set;
 /**
  * Giris-cikis kayitlari (docs/ATTENDANCE.md): QR okutma, iceridekiler, yonetici kaydi ve iptal. Okutmada giris mi
  * cikis mi kisinin son gecerli kaydindan cikar: icerideyse cikis, disaridaysa (ya da acik giris unutulmussa) giris.
+ * <p>
+ * Kart yalniz kisinin calistigi fabrikalarda gecer (docs/MULTI_TENANCY.md): ayni sirketin baska fabrikasindaki
+ * kisinin adi gorunur, kayit dusmez; baska sirketin karti hicbir bilgi vermeden reddedilir (sirketin rolu o kisiyi
+ * goremez). Kayitlar ve iceride/disarida durumu fabrika basina.
  */
 @Service
 class Attendance {
@@ -74,14 +80,20 @@ class Attendance {
 		left join users v on v.id = e.voided_by_user_id
 		""";
 
+	static final String NO_FACTORY = "Okutmak için önce fabrika seçin.";
+	static final String OTHER_COMPANY = "Bu kart bu şirkete ait değil.";
+	static final String NOT_HERE = "%s bu fabrikada çalışmıyor.";
+
 	private final JdbcClient jdbc;
 	private final AttendanceCodes codes;
 	private final AttendanceSettings settings;
+	private final FactoryMembers members;
 
-	Attendance(JdbcClient jdbc, AttendanceCodes codes, AttendanceSettings settings) {
+	Attendance(JdbcClient jdbc, AttendanceCodes codes, AttendanceSettings settings, FactoryMembers members) {
 		this.jdbc = jdbc;
 		this.codes = codes;
 		this.settings = settings;
+		this.members = members;
 	}
 
 	@Transactional(readOnly = true)
@@ -95,7 +107,12 @@ class Attendance {
 	@Transactional
 	ScanResult scan(ScanRequest request, long scannedBy) {
 		long userId = codes.verify(request.code());
-		User user = user(userId);
+		long factoryId = TenantContext.factoryId().orElseThrow(() -> new BusinessRuleException(NO_FACTORY));
+		User user = jdbc.sql("select id, name from users where id = :id").param("id", userId).query(User.class)
+			.optional().orElseThrow(() -> new BusinessRuleException(OTHER_COMPANY));
+		if (!members.worksAt(userId, factoryId)) {
+			throw new BusinessRuleException(NOT_HERE.formatted(user.name()));
+		}
 		LocalDateTime now = Timestamps.now();
 		Optional<Last> last = last(userId);
 		if (last.isPresent() && !last.get().occurredAt().plus(settings.duplicateWindow()).isBefore(now)) {
@@ -122,10 +139,16 @@ class Attendance {
 				rs.getTimestamp("occurred_at").toLocalDateTime())).list();
 	}
 
-	/** Kisi secicisi (elle kayit, kisiye ozel plan): butun kullanicilar, ada gore. */
+	/** Kisi secicisi (elle kayit, kisiye ozel plan): bu fabrikada calisanlar, ada gore. */
 	@Transactional(readOnly = true)
 	List<User> people() {
-		return jdbc.sql("select id, name from users order by lower(name), id").query(User.class).list();
+		List<User> users = jdbc.sql("select id, name from users order by lower(name), id").query(User.class).list();
+		Optional<Long> factory = TenantContext.factoryId();
+		if (factory.isEmpty()) {
+			return users;
+		}
+		Set<Long> here = members.membersOf(factory.get());
+		return users.stream().filter(u -> here.contains(u.id())).toList();
 	}
 
 	/** Yerel gun araligindaki kayitlar (iptaller dahil), eskiden yeniye. */
@@ -158,7 +181,10 @@ class Attendance {
 			errors.add("note", "Elle girilen kayıtta gerekçe zorunludur.");
 		}
 		errors.throwIfAny();
-		user(request.userId());
+		User user = user(request.userId());
+		TenantContext.factoryId().filter(factory -> !members.worksAt(user.id(), factory)).ifPresent(factory -> {
+			throw new BusinessRuleException(NOT_HERE.formatted(user.name()));
+		});
 		long id = insert(request.userId(), request.kind(), request.occurredAt(), "manual", recordedBy, null,
 			request.note().trim());
 		return event(id);
