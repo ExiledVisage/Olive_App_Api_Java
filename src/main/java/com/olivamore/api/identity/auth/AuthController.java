@@ -2,13 +2,12 @@ package com.olivamore.api.identity.auth;
 
 import com.olivamore.api.identity.CurrentUser;
 import com.olivamore.api.identity.user.RawUserResponse;
+import com.olivamore.api.identity.user.User;
 import com.olivamore.api.identity.user.UserResponse;
 import com.olivamore.api.identity.user.UserResponses;
 import com.olivamore.api.shared.web.DataResponse;
 import com.olivamore.api.shared.web.throttle.Throttle;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,13 +27,6 @@ class AuthController {
 	AuthController(AuthService auth, UserResponses responses) {
 		this.auth = auth;
 		this.responses = responses;
-	}
-
-	@Throttle("register")
-	@PostMapping("/api/auth/register")
-	ResponseEntity<TokenResponse> register(@Valid @RequestBody RegisterRequest request) {
-		return ResponseEntity.status(HttpStatus.CREATED)
-			.body(tokenResponse("User registered successfully.", auth.register(request)));
 	}
 
 	@Throttle("login")
@@ -59,19 +51,22 @@ class AuthController {
 
 	@GetMapping("/api/auth/me")
 	DataResponse<UserResponse> me(@AuthenticationPrincipal CurrentUser user) {
-		return DataResponse.of(responses.of(auth.current(user.id())));
+		User current = auth.current(user);
+		return DataResponse.of(user.superAdmin() ? responses.superAdmin(current, user.acting())
+			: responses.of(current));
 	}
 
 	/** Roller olmadan, yalnizca hesap alanlari. */
 	@GetMapping("/api/user")
 	RawUserResponse user(@AuthenticationPrincipal CurrentUser user) {
-		return responses.raw(auth.current(user.id()));
+		return responses.raw(auth.current(user));
 	}
 
 	private TokenResponse tokenResponse(String message, AuthService.Result result) {
 		TokenService.Tokens tokens = result.tokens();
 		return new TokenResponse(message, tokens.accessToken(), tokens.refreshToken(), TOKEN_TYPE, tokens.expiresIn(),
-			auth.inCompanyOf(result.user(), () -> responses.of(result.user())));
+			result.user().isSuperAdmin() ? responses.superAdmin(result.user(), false)
+				: auth.inCompanyOf(result.user(), () -> responses.of(result.user())));
 	}
 
 }

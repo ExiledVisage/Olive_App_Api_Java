@@ -54,6 +54,8 @@ public final class MessageKeys {
 	public static final String AFTER_OR_EQUAL = "{validation.after-or-equal}";
 	/** VKN (10 hane) ya da TCKN (11 hane). */
 	public static final String TAX_NUMBER = "{validation.tax-number}";
+	/** Sirket kisa adi: kucuk harfle baslar, kucuk harf ve rakam, 2-40 karakter. */
+	public static final String SLUG = "{validation.slug}";
 
 	private MessageKeys() {
 	}

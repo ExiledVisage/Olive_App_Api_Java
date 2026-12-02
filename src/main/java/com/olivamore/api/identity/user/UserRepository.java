@@ -9,9 +9,20 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
-	boolean existsByEmail(String email);
+	/**
+	 * E-posta butun sistemde tekil; sirket rolu obur sirketlerin kullanicilarini goremez, denetim platform'daki
+	 * fonksiyonla (docs/MULTI_TENANCY.md).
+	 */
+	@Query(value = "select platform.email_taken(:email, cast(:except as bigint))", nativeQuery = true)
+	boolean emailTaken(@Param("email") String email, @Param("except") Long exceptId);
 
-	boolean existsByEmailAndIdNot(String email, long id);
+	default boolean existsByEmail(String email) {
+		return emailTaken(email, null);
+	}
+
+	default boolean existsByEmailAndIdNot(String email, long id) {
+		return emailTaken(email, id);
+	}
 
 	/** E-posta buyuk/kucuk harfe duyarli karsilastirilir (PostgreSQL varsayilani). */
 	Optional<User> findFirstByEmail(String email);

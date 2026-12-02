@@ -7,8 +7,10 @@ import java.util.UUID;
  *
  * @param id         platform.users.id
  * @param sessionId  istegi dogrulayan oturum
- * @param companyId  kullanicinin sirketi; istekler bu sirketin semasinda calisir (bos: super admin)
+ * @param companyId  kullanicinin sirketi; istekler bu sirketin semasinda calisir (bos: sirkete girmemis super admin)
  * @param superAdmin platform yoneticisi (docs/MULTI_TENANCY.md)
+ * @param acting     super admin {@code companyId} sirketine admin olarak girmis
  */
-public record CurrentUser(long id, String name, String email, UUID sessionId, Long companyId, boolean superAdmin) {
+public record CurrentUser(long id, String name, String email, UUID sessionId, Long companyId, boolean superAdmin,
+	boolean acting) {
 }

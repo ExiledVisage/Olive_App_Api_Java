@@ -44,10 +44,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ApiIntegrationTest
 class AuthTokenIT {
 
-	/** Kendi kaydolan hesabi demo sirketine baglar. */
-	private static final String JOIN_DEMO_COMPANY = "update platform.users set company_id = "
-		+ "(select id from platform.companies where slug = 'olivamore') where id = ?";
-
 	private static final JsonMapper JSON = JsonMapper.builder().build();
 	private static final String UNAUTHENTICATED = "Unauthenticated.";
 	private static final String ADMIN = "admin@olivamore.com";
@@ -228,12 +224,8 @@ class AuthTokenIT {
 	@Test
 	void roleChangesApplyToAnAlreadyIssuedToken() {
 		String email = "rol-" + UUID.randomUUID() + "@olivamore.com";
-		String access = JSON.readTree(ApiClient.call(http, "POST", "/api/auth/register", null, JSON.createObjectNode()
-			.put("name", "Rol").put("email", email).put("password", "gizli-sifre-123")
-			.put("password_confirmation", "gizli-sifre-123")).body()).get(TestAuth.ACCESS_TOKEN).asString();
+		String access = TestAuth.newUser(http, "Rol", email, "gizli-sifre-123");
 		long id = jdbc.queryForObject("select id from users where email = ?", Long.class, email);
-		// kendi kaydolan hesap sirketsiz; roller sirketin semasinda (docs/MULTI_TENANCY.md)
-		jdbc.update(JOIN_DEMO_COMPANY, id);
 		assertThat(ApiClient.call(http, "GET", "/api/roles", access, null).status()).isEqualTo(403);
 
 		jdbc.update("insert into user_roles (user_id, role_id) select ?, id from roles where name = 'admin'", id);
@@ -246,9 +238,7 @@ class AuthTokenIT {
 	@Test
 	void deletedUsersTokenStopsWorking() {
 		String email = "silinen-" + UUID.randomUUID() + "@olivamore.com";
-		String access = JSON.readTree(ApiClient.call(http, "POST", "/api/auth/register", null, JSON.createObjectNode()
-			.put("name", "Silinen").put("email", email).put("password", "gizli-sifre-123")
-			.put("password_confirmation", "gizli-sifre-123")).body()).get(TestAuth.ACCESS_TOKEN).asString();
+		String access = TestAuth.newUser(http, "Silinen", email, "gizli-sifre-123");
 		assertThat(me(access).status()).isEqualTo(200);
 
 		jdbc.update("delete from users where email = ?", email);

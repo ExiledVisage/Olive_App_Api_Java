@@ -18,6 +18,7 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -86,10 +87,15 @@ public class TokenService {
 		sessions.findById(sessionId).ifPresent(session -> session.revoke(Instant.now()));
 	}
 
+	/** Acik oturum; {@code actingCompanyId}: super admin bu sirkete girmis. */
+	public record ActiveSession(Long actingCompanyId) {
+	}
+
 	/** Her istekte: cikis yapilmis ya da iptal edilmis oturumun access token'i kabul edilmez. */
 	@Transactional(readOnly = true)
-	public boolean isActive(UUID sessionId, long userId) {
-		return sessions.existsByIdAndUserIdAndRevokedAtIsNull(sessionId, userId);
+	public Optional<ActiveSession> active(UUID sessionId, long userId) {
+		return sessions.findByIdAndUserIdAndRevokedAtIsNull(sessionId, userId)
+			.map(session -> new ActiveSession(session.getActingCompanyId()));
 	}
 
 	private Tokens tokens(AuthSession session, Instant now) {

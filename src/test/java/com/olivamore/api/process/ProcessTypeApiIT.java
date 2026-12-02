@@ -107,9 +107,7 @@ class ProcessTypeApiIT {
 	void missingIdIs404AndMissingPermissionIs403() {
 		assertThat(send(HttpMethod.GET, "/api/process-types/999999", admin, null).status).isEqualTo(404);
 
-		String noRole = send(HttpMethod.POST, "/api/auth/register", null, """
-			{"name":"Rolsuz","email":"rolsuz@olivamore.com","password":"gizli-sifre-123","password_confirmation":"gizli-sifre-123"}
-			""").json().get(TestAuth.ACCESS_TOKEN).asString();
+		String noRole = TestAuth.newUser(http, "Rolsuz", "rolsuz@olivamore.com", "gizli-sifre-123");
 
 		assertThat(send(HttpMethod.GET, "/api/process-types/999999", noRole, null).status).isEqualTo(403);
 	}

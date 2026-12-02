@@ -27,6 +27,9 @@ public class Role {
 
 	public static final String ADMIN = "admin";
 
+	/** Platform yoneticisi (docs/MULTI_TENANCY.md); sirketin roller tablosunda degil, yetki olarak verilir. */
+	public static final String SUPER_ADMIN = "super_admin";
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;

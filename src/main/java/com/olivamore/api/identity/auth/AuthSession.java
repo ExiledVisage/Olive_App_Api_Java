@@ -30,6 +30,10 @@ class AuthSession {
 	@Column(name = "revoked_at")
 	private Instant revokedAt;
 
+	/** Super admin bu oturumda bu sirkete girdi (docs/MULTI_TENANCY.md). */
+	@Column(name = "acting_company_id")
+	private Long actingCompanyId;
+
 	AuthSession(UUID id, long userId, Instant createdAt) {
 		this.id = id;
 		this.userId = userId;

@@ -106,15 +106,14 @@ class IdentityAccessIT {
 		assertThat(attempt("yepyeni@olivamore.com", "yanlis").status).isEqualTo(429);
 	}
 
+	/** Herkese acik kayit yok (docs/MULTI_TENANCY.md): hesabi sirketin admini ya da super admin acar. */
 	@Test
-	void registerIsLimitedToo() {
-		for (int i = 1; i <= 5; i++) {
-			Response r = post("/api/auth/register", null, Map.of("name", "Kullanici " + i, "email", "yeni" + i + "@olivamore.com",
-				"password", "gizli-sifre-123", "password_confirmation", "gizli-sifre-123"));
-			assertThat(r.status).as(r.body).isEqualTo(201);
-		}
-		assertThat(post("/api/auth/register", null, Map.of("name", "Fazladan", "email", "fazladan@olivamore.com",
-			"password", "gizli-sifre-123", "password_confirmation", "gizli-sifre-123")).status).isEqualTo(429);
+	void thereIsNoSelfRegistration() {
+		Response r = post("/api/auth/register", null, Map.of("name", "Kullanici", "email", "yeni@olivamore.com",
+			"password", "gizli-sifre-123", "password_confirmation", "gizli-sifre-123"));
+		assertThat(r.status).isEqualTo(401);
+		assertThat(jdbc.queryForObject("select count(*) from users where email = 'yeni@olivamore.com'", Long.class))
+			.isZero();
 	}
 
 	// ---- rol ve izin kontrolu ----------------------------------------------
@@ -139,15 +138,10 @@ class IdentityAccessIT {
 	@Test
 	void userWithoutPermissionsIsForbiddenEverywhere() {
 		jdbc.update("insert into roles (name, created_at, updated_at) values ('yetkisiz', now(), now())");
-		String token = post("/api/auth/register", null, Map.of("name", "Yetkisiz", "email", "yetkisiz@olivamore.com",
-			"password", "gizli-sifre-123", "password_confirmation", "gizli-sifre-123")).json().get(TestAuth.ACCESS_TOKEN).asString();
+		// admin acar, istegin fabrikasina (1) atanir: reddi yetkiden gelsin
+		String token = TestAuth.newUser(http, "Yetkisiz", "yetkisiz@olivamore.com", "gizli-sifre-123");
 		long id = jdbc.queryForObject("select id from users where email = 'yetkisiz@olivamore.com'", Long.class);
-		// kendi kaydolan hesap sirketsiz; demo sirketine baglanir (docs/MULTI_TENANCY.md)
-		jdbc.update("update platform.users set company_id = (select id from platform.companies "
-			+ "where slug = 'olivamore') where id = ?", id);
 		jdbc.update("insert into user_roles (user_id, role_id) select ?, id from roles where name = 'yetkisiz'", id);
-		// fabrikaya girebilir; reddi yetkiden gelsin
-		jdbc.update("insert into user_factories (user_id, factory_id) values (?, 1)", id);
 
 		for (String path : List.of("/api/users", "/api/roles", "/api/permissions", "/api/users/1")) {
 			Response r = get(path, token);

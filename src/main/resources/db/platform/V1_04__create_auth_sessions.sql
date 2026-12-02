@@ -1,16 +1,21 @@
--- auth_sessions: oturumlar (cihaz basina giris)
+-- auth_sessions: oturumlar (cihaz basina giris). acting_company_id: super admin bu oturumda sirkete admin olarak
+-- girdi (docs/MULTI_TENANCY.md); istekler o sirketin semasinda ve rolunde calisir, cikinca bosalir.
 
 CREATE TABLE auth_sessions (
     id uuid NOT NULL,
     user_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
-    revoked_at timestamp with time zone
+    revoked_at timestamp with time zone,
+    acting_company_id bigint
 );
 
 ALTER TABLE ONLY auth_sessions
     ADD CONSTRAINT auth_sessions_pkey PRIMARY KEY (id);
 
 CREATE INDEX auth_sessions_user_id_index ON auth_sessions USING btree (user_id);
+
+ALTER TABLE ONLY auth_sessions
+    ADD CONSTRAINT auth_sessions_acting_company_fk FOREIGN KEY (acting_company_id) REFERENCES companies(id);
 
 ALTER TABLE ONLY auth_sessions
     ADD CONSTRAINT auth_sessions_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;

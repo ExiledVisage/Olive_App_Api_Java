@@ -59,22 +59,6 @@ public class IdentityWebConfig {
 		};
 	}
 
-	/** Adres basina dakikada 5. */
-	@Bean
-	NamedLimiter registerLimiter() {
-		return new NamedLimiter() {
-			@Override
-			public String name() {
-				return "register";
-			}
-
-			@Override
-			public List<Limit> limits(HttpServletRequest request) {
-				return List.of(Limit.perMinute(5, "register:" + request.getRemoteAddr()));
-			}
-		};
-	}
-
 	/** Adres basina dakikada 20. */
 	@Bean
 	NamedLimiter refreshLimiter() {

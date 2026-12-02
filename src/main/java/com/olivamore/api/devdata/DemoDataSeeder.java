@@ -31,8 +31,16 @@ public class DemoDataSeeder {
 	public static final String COMPANY_SLUG = "olivamore";
 	static final String COMPANY_NAME = "Olivamore";
 
-	/** Bos veritabani olcutu: kullanici yoksa veritabani bos sayilir. */
-	static final String EMPTY_CHECK = "select not exists (select 1 from platform.users)";
+	/** Demo super admin (hicbir sirkete ait degil), sifre {@code 123}. */
+	public static final String SUPER_ADMIN_EMAIL = "superadmin@olivetrack.app";
+	static final String SUPER_ADMIN_NAME = "Süper Admin";
+	/** Demo kullanicilarinin sifresi {@code 123} (master-data.sql ile ayni ozet). */
+	private static final String PASSWORD_123 = "$2y$12$.1wjegORyxIF82qFmEsE7.rjgzakb4Lv3dY4FwMw0kNwQctzJWvFy";
+
+	/**
+	 * Bos veritabani olcutu: sirket yoksa veritabani bos sayilir (komut satirindan acilmis super admin olabilir).
+	 */
+	static final String EMPTY_CHECK = "select not exists (select 1 from platform.companies)";
 
 	private final DataSource dataSource;
 	private final JdbcTemplate jdbc;
@@ -56,6 +64,12 @@ public class DemoDataSeeder {
 				new DemoFactory(new DemoApi(port), jdbc, seed, firstDay, lastDay).run();
 			});
 			TenantContext.system(() -> {
+				// Komut satirindan acilmis olabilir
+				jdbc.update("""
+					insert into platform.users (is_super_admin, name, email, password, created_at, updated_at)
+					values (true, ?, ?, ?, ?, ?) on conflict (email) do nothing
+					""", SUPER_ADMIN_NAME, SUPER_ADMIN_EMAIL, PASSWORD_123, firstDay.atTime(7, 0),
+					firstDay.atTime(7, 0));
 				jdbc.update("delete from platform.refresh_tokens");
 				jdbc.update("delete from platform.auth_sessions");
 				return null;

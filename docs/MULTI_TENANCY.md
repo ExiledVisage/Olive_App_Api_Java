@@ -224,7 +224,8 @@ ekranlari, rol rol akislar, yonetim ekranlari, kenar durumlar, yoklama). Acik: t
 
 1. **Yapildi (2026-12-02):** platform ve sirket semalari, sirket basina rol, baglantinin semaya ve role
    yonlenmesi, ayrim testleri (asagida "1. asamada yapilanlar").
-2. Super admin API'si: sirket listesi/ozet, sirket acma, pasiflestirme, sirkete girme, denetim kaydi.
+2. **Yapildi (2026-12-02):** super admin API'si: sirket listesi/ozet, sirket acma, pasiflestirme, ek admin,
+   sirkete girme, denetim kaydi; herkese acik kayit kalkti (asagida "2. asamada yapilanlar").
 3. Yoklama: kartin fabrikada gecerliligi, plan turleri (sabit, esnek, ziyaret), fabrika basina plan.
 4. Demo veri: 10 sirket, 12 fabrika, 3 aylik akis, yoklama; testler iki sirketle.
 5. Flutter: giris markasi, super admin ekranlari ve serit, sirket adi, yoklama ekranlari, kenar durumlar.
@@ -243,13 +244,56 @@ ekranlari, rol rol akislar, yonetim ekranlari, kenar durumlar, yoklama). Acik: t
 - Fabrika politikalari `factory_visible(factory_id)`: secili fabrika ya da `app.all_factories = 'on'`
   (entegrasyon uclari, zamanlanmis senkron).
 - Kimlik: kullanici platform'da (`company_id`, `is_super_admin`); token dogrulanirken roller kullanicinin sirketinin
-  semasindan okunur; pasif sirketin oturumu duser, girisi 403 "Şirketinizin hesabı şu an kapalı". Kendi kaydolan
-  hesap sirketsizdir ve yalniz giris uclarini kullanir (kayit ucu cok sirketli yapida ayrica ele alinacak).
+  semasindan okunur; pasif sirketin oturumu duser, girisi 403 "Şirketinizin hesabı şu an kapalı".
 - `FactoryFilter` once kullanicinin sirketini, sonra fabrikayi acar; zamanlanmis senkron sirket sirket doner;
   herkese acik QR sayfasi `/api/public/<kisa ad>/runs/<anahtar>`.
 - Demo veri Olivamore sirketini acip kendi semasina yazar; test kopyasi butun semalari kapsar.
 - `CompanyIsolationIT`: ikinci sirket acilir; API'den ve veritabani rolunden obur sirketin verisine ulasilamaz
   (`permission denied for schema`), platform'da yalniz kendi kullanicilari, pasif sirketle giris yok.
+
+### 2. asamada yapilanlar
+
+Karar (kullanici, 2026-12-02): uygulama herkese acik degil. **Kendi kendine kayit yok** (`/api/auth/register`
+kalkti); sirketi ve ilk admini super admin acar, calisanlari sirketin admini (Kullanicilar ekrani).
+
+- **Ilk super admin** bos veritabaninda sunucuda bir kez komutla acilir; sifre ekrandan sorulur (konsol yoksa
+  standart girdinin ilk satiri), koda ve komut gecmisine yazilmaz. Ayni e-posta varsa ikinci hesap acilmaz.
+  ```
+  java -jar olive-api.jar --server.port=0 --create-super-admin --email=... --name="..."
+  java -jar olive-api.jar --server.port=0 --reset-super-admin-password --email=...
+  ```
+  Sifirlama super adminin acik oturumlarini kapatir. Migration'a yazilmaz (sifre ozeti Git'te kalirdi). Demo veri
+  `superadmin@olivetrack.app` / `123` acar.
+- **Uclar** (`/api/platform/`, hicbir sirketin kapsaminda degil; `ROLE_super_admin`, sirket admini 403):
+
+  | Uc | Is |
+  |---|---|
+  | `GET /api/platform/me` | herkes: super admin mi, sirkete girmis mi, sirket (ad, kisa ad) |
+  | `GET /api/platform/companies` | sirketler: fabrika ve kullanici sayisi, son giris |
+  | `GET /api/platform/companies/{id}` | ozet + fabrikalar + adminler |
+  | `POST /api/platform/companies` | ad, kisa ad, ilk fabrikanin adi/kodu, ilk adminin adi/e-postasi/sifresi |
+  | `PATCH /api/platform/companies/{id}` | ad, `is_active` (pasif: oturumlar kapanir, veri silinmez) |
+  | `POST /api/platform/companies/{id}/admins` | ek admin |
+  | `POST /api/platform/companies/{id}/enter`, `POST /api/platform/exit` | sirkete admin olarak gir / cik |
+  | `GET /api/platform/audit-log?company_id=&limit=` | denetim kaydi, en yeni once |
+
+  Sirket acma once butun alanlari denetler (kisa ad bicimi ve tekilligi, e-posta butun sistemde tekil, sifre en az
+  8), sonra semayi kurar, migration'in actigi ilk fabrikaya verilen adi ve kodu yazar, admini acar.
+- **Sirkete girme:** oturumda `acting_company_id`. O oturumun istekleri sirketin semasinda ve rolunde, admin
+  yetkisiyle (fabrika secimi normal); `/api/auth/me` rollerde `super_admin` ve `admin`. Cikinca ya da sirket
+  pasiflesince oturum girmemis hale doner. Super adminin platform satirini sirketin rolu gormez; kendi kaydi sistem
+  olarak okunur. Sirketin icindeyken actigi kayitlarda "olusturan" adi bos gorunur.
+- **Denetim kaydi** (`platform.audit_log`, sirket rollerine kapali): `company.create`, `company.update`,
+  `company.admin`, `company.enter`, `company.exit` ve sirketin icindeyken her degisiklik (`request`: yontem, yol,
+  cevap kodu; okumalar yazilmaz).
+- **E-posta tekilligi:** sirketin rolu baska sirketin kullanicilarini goremedigi icin denetim
+  `platform.email_taken()` ile (yalniz evet/hayir); baska sirketteki e-posta 500 degil 422.
+- `SuperAdminIT`: super admin sirkete ait degil, sirket admini platforma giremez, yeni sirket yalniz kendi fabrikasi
+  ve admini ile baslar, dogrulama once, sirkete girip cikma ve denetim, pasif sirket (kullanicilari ve super admin
+  disarida), ek admin.
+
+Acik: ilk adminin (ve adminin actigi calisanin) ilk giriste sifresini degistirmesi zorunlu olsun mu (oneri: evet,
+demo veride kapali).
 
 ## Surumden once sart
 

@@ -28,7 +28,9 @@ import java.util.Optional;
  * secebilir.</li>
  * <li>Entegrasyon uclari sirketin butun fabrikalarini gorur (toplam stok; cekilen siparis baglantinin
  * fabrikasina acilir).</li>
- * <li>Sirketi olmayan hesap (super admin, sahipsiz kayit) yalniz giris uclarini kullanir.</li>
+ * <li>Platform uclari ({@code /api/platform/}, super admin) hicbir sirketin kapsaminda calismaz.</li>
+ * <li>Sirketi olmayan hesap (sirkete girmemis super admin) yalniz giris ve platform uclarini kullanir. Sirkete
+ * girmis super adminin istekleri o sirkette.</li>
  * </ul>
  * Guvenlik zincirinden sonra calisir (giris yapan kullanici bellidir). FactoryWebConfig'te FilterRegistrationBean
  * ile kaydedilir.
@@ -37,6 +39,7 @@ class FactoryFilter extends OncePerRequestFilter {
 
 	static final String HEADER = "X-Factory-Id";
 	static final String COMPANY_PATHS = "/api/integrations/";
+	static final String PLATFORM_PATHS = "/api/platform/";
 	static final List<String> UNSCOPED_PATHS = List.of("/api/auth/", "/api/me/factories");
 
 	private final Factories factories;
@@ -58,6 +61,10 @@ class FactoryFilter extends OncePerRequestFilter {
 			return;
 		}
 		String path = request.getRequestURI();
+		if (path.startsWith(PLATFORM_PATHS)) {
+			chain.doFilter(request, response);
+			return;
+		}
 		Optional<TenantContext.Company> company = user.companyId() == null ? Optional.empty()
 			: companies.find(user.companyId());
 		if (company.isEmpty()) {

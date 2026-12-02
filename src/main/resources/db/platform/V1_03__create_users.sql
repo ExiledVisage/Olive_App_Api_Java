@@ -41,3 +41,9 @@ ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY users_company ON users
     USING (company_id = current_company_id()) WITH CHECK (company_id = current_company_id());
+
+-- E-posta butun sistemde tekil; sirket rolu obur sirketlerin kullanicilarini goremedigi icin denetim bu fonksiyonla
+-- yapilir (yalniz evet/hayir doner, satir gostermez).
+CREATE FUNCTION email_taken(p_email text, p_except bigint) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER SET search_path = platform
+    AS $$ SELECT exists (SELECT 1 FROM users WHERE email = p_email AND (p_except IS NULL OR id <> p_except)) $$;

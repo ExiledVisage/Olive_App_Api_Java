@@ -1,5 +1,6 @@
 package com.olivamore.api.identity.auth;
 
+import com.olivamore.api.identity.CurrentUser;
 import com.olivamore.api.identity.security.IdentityWebConfig;
 import com.olivamore.api.identity.user.User;
 import com.olivamore.api.identity.user.UserRepository;
@@ -7,9 +8,6 @@ import com.olivamore.api.shared.error.HttpStatusException;
 import com.olivamore.api.shared.error.ValidationFailedException;
 import com.olivamore.api.shared.tenant.CompanyDirectory;
 import com.olivamore.api.shared.tenant.TenantContext;
-import com.olivamore.api.shared.time.Timestamps;
-import com.olivamore.api.shared.validation.MessageKeys;
-import com.olivamore.api.shared.validation.ValidationErrors;
 import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,26 +38,6 @@ public class AuthService {
 	record Result(User user, TokenService.Tokens tokens) {
 	}
 
-	@Transactional
-	Result register(RegisterRequest request) {
-		ValidationErrors errors = new ValidationErrors();
-		if (users.existsByEmail(request.email())) {
-			errors.add("email", MessageKeys.UNIQUE);
-		}
-		if (!request.password().equals(request.passwordConfirmation())) {
-			errors.add("password", MessageKeys.CONFIRMED);
-		}
-		errors.throwIfAny();
-		User user = new User();
-		user.setName(request.name());
-		user.setEmail(request.email());
-		user.setPassword(hash(request.password()));
-		user.setCreatedAt(Timestamps.now());
-		user.setUpdatedAt(user.getCreatedAt());
-		users.save(user);
-		return new Result(user, tokens.issue(user.getId()));
-	}
-
 	/** Kullanici yoksa da sifre yanlissa da ayni hata (hangisi oldugu sizdirilmaz). */
 	@Transactional
 	Result login(LoginRequest request) {
@@ -83,14 +61,18 @@ public class AuthService {
 		tokens.revoke(sessionId);
 	}
 
-	@Transactional(readOnly = true)
-	User current(long userId) {
-		return users.findById(userId).orElseThrow();
+	/**
+	 * Giris yapmis kullanicinin kaydi. Super admin platform'da hicbir sirkete ait degil: sirkete girmisken sirketin
+	 * rolu onu goremez, sistem olarak okunur.
+	 */
+	User current(CurrentUser user) {
+		Supplier<User> read = () -> users.findById(user.id()).orElseThrow();
+		return user.superAdmin() ? TenantContext.system(read) : read.get();
 	}
 
 	/**
-	 * Giris yapilmamis istekte (giris, kayit) kullanicinin rol ve izinlerini okumak icin: roller kullanicinin
-	 * sirketinin semasinda (docs/MULTI_TENANCY.md). Sirketi olmayan hesapta sistem olarak.
+	 * Giris yapilmamis istekte (giris) kullanicinin rol ve izinlerini okumak icin: roller kullanicinin sirketinin
+	 * semasinda (docs/MULTI_TENANCY.md). Sirketi olmayan hesapta sistem olarak.
 	 */
 	<T> T inCompanyOf(User user, Supplier<T> work) {
 		if (user.getCompanyId() == null) {

@@ -104,10 +104,10 @@ class RequestInputRulesIT {
 	@Test
 	void passwordOverSeventyTwoBytesWorks() {
 		String password = "a".repeat(100);
-		Response register = send(HttpMethod.POST, "/api/auth/register", null, Map.of("name", "Uzun Sifre",
-			"email", "uzun@olivamore.com", "password", password, "password_confirmation", password));
+		Response created = send(HttpMethod.POST, "/api/users", admin(), Map.of("name", "Uzun Sifre",
+			"email", "uzun@olivamore.com", "password", password));
 
-		assertThat(register.status).as(register.body).isEqualTo(201);
+		assertThat(created.status).as(created.body).isEqualTo(201);
 		assertThat(login("uzun@olivamore.com", password, null).status).isEqualTo(200);
 	}
 
