@@ -6,7 +6,7 @@ import com.olivamore.api.identity.role.RoleRepository;
 import com.olivamore.api.identity.security.Assignments;
 import com.olivamore.api.shared.error.HttpStatusException;
 import com.olivamore.api.shared.error.ModelNotFoundException;
-import com.olivamore.api.shared.factory.FactoryContext;
+import com.olivamore.api.shared.tenant.TenantContext;
 import com.olivamore.api.shared.json.Patch;
 import com.olivamore.api.shared.time.Timestamps;
 import com.olivamore.api.shared.validation.MessageKeys;
@@ -65,7 +65,7 @@ class UserService {
 		user.replaceRoles(roles.findByNameIn(names));
 		users.saveAndFlush(user);
 		// Yeni kullanici, olusturuldugu fabrikaya atanir (docs/MULTI_TENANCY.md); digerleri sonra eklenir.
-		FactoryContext.factoryId().ifPresent(factory -> jdbc.sql(
+		TenantContext.factoryId().ifPresent(factory -> jdbc.sql(
 			"insert into user_factories (user_id, factory_id) values (:user, :factory)")
 			.param("user", user.getId()).param("factory", factory).update());
 		return user;

@@ -1,31 +1,29 @@
--- Fabrika ayrimi (docs/MULTI_TENANCY.md): fabrikanin tablolari satir guvenligiyle (RLS) yalniz secili fabrikanin
--- satirlarini gosterir. Uygulama, fabrikasi secilmis istekte baglantiyi olive_app rolune gecirir ve
--- app.factory_id'yi yazar (FactoryScopedDataSource); olive_app tablolarin sahibi olmadigindan RLS ona uygulanir.
--- Sistem isleri (migration, demo veri, zamanlanmis senkron) baglantinin kendi kullanicisiyla calisir, hepsini gorur.
--- Fabrikanin tablolarina yeni satir yazilirken factory_id varsayilan olarak secili fabrikadir.
+-- Sirketin semasi (docs/MULTI_TENANCY.md): bu migration'lar her sirketin kendi semasinda (company_<kisa ad>) calisir.
+-- Istekler sirketin veritabani rolune (${company_role}) gecerek calisir; rol yalniz bu semaya ve platform'daki kendi
+-- satirlarina erisir. Tablolarin sahibi (migration, demo veri) her seyi gorur.
+--
+-- Fabrika ayrimi: fabrikanin tablolari satir guvenligiyle (RLS) yalniz secili fabrikanin satirlarini gosterir
+-- (app.factory_id). Sirket duzeyindeki isler (entegrasyon: butun fabrikalarin stogu) app.all_factories = 'on' ile
+-- sirketin butun fabrikalarini gorur. Fabrikanin tablolarina yeni satir varsayilan olarak secili fabrikaya yazilir.
 
-DO $$
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'olive_app') THEN
-        CREATE ROLE olive_app NOLOGIN;
-    END IF;
-END
-$$;
-
-GRANT olive_app TO CURRENT_USER;
-
-GRANT USAGE ON SCHEMA public TO olive_app;
+GRANT USAGE ON SCHEMA ${company_schema} TO ${company_role};
 
 -- Bundan once acilan tablolar (V1_01) ve sonrakiler
-GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public TO olive_app;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA ${company_schema} TO ${company_role};
 
-GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO olive_app;
+GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA ${company_schema} TO ${company_role};
 
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE ON TABLES TO olive_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA ${company_schema}
+    GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE ON TABLES TO ${company_role};
 
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO olive_app;
+ALTER DEFAULT PRIVILEGES IN SCHEMA ${company_schema} GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO ${company_role};
 
 -- Secili fabrika; secilmemisse bos (fabrikanin tablolari hic satir gostermez, yazma NOT NULL'a takilir).
 CREATE FUNCTION current_factory_id() RETURNS bigint
     LANGUAGE sql STABLE
     AS $$ SELECT nullif(current_setting('app.factory_id', true), '')::bigint $$;
+
+-- Satir secili fabrikanin mi (ya da sirket duzeyinde butun fabrikalar mi isteniyor).
+CREATE FUNCTION factory_visible(row_factory_id bigint) RETURNS boolean
+    LANGUAGE sql STABLE
+    AS $$ SELECT current_setting('app.all_factories', true) = 'on' OR row_factory_id = current_factory_id() $$;

@@ -71,10 +71,10 @@ class PublicTraceIT {
 		Response link = api.post("/api/finished-product-runs/" + run + "/public-link", Map.of());
 		String url = data(link).get("url").asString();
 		String token = url.substring(url.lastIndexOf('/') + 1);
-		Response page = api.as(null).get("/api/public/runs/" + token);
+		Response page = api.as(null).get("/api/public/olivamore/runs/" + token);
 
 		assertThat(link.status()).as(link.body()).isEqualTo(200);
-		assertThat(url).contains("/api/public/runs/");
+		assertThat(url).contains("/api/public/olivamore/runs/");
 		assertThat(page.status()).as(page.body()).isEqualTo(200);
 		assertThat(page.body()).contains("deneme", "Dolum #" + run, "0.3", (String) before.get("name"))
 			.doesNotContain((String) after.get("name"));
@@ -84,7 +84,7 @@ class PublicTraceIT {
 			.asString()).isEqualTo(url);
 		assertThat(data(api.post("/api/finished-product-runs/" + run + "/public-link?regenerate=true", Map.of()))
 			.get("url").asString()).isNotEqualTo(url);
-		assertThat(api.as(null).get("/api/public/runs/" + token).status()).isEqualTo(404);
+		assertThat(api.as(null).get("/api/public/olivamore/runs/" + token).status()).isEqualTo(404);
 	}
 
 	@Test
@@ -105,7 +105,7 @@ class PublicTraceIT {
 		assertThat(planned.status()).isEqualTo(422);
 		assertThat(revoked.status()).isEqualTo(204);
 		assertThat(api.as(null).get(url.substring(url.indexOf("/api/"))).status()).isEqualTo(404);
-		assertThat(api.as(null).get("/api/public/runs/yok").body()).contains("kayıt yok");
+		assertThat(api.as(null).get("/api/public/olivamore/runs/yok").body()).contains("kayıt yok");
 	}
 
 	private long tank() {

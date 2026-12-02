@@ -1,5 +1,7 @@
 package com.olivamore.api.devdata;
 
+import com.olivamore.api.shared.tenant.TenantContext;
+import com.olivamore.api.shared.tenant.TenantMigrations;
 import com.olivamore.api.shared.time.Timestamps;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
@@ -14,8 +16,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Bos veritabanina demo fabrika: once tanim verisi ({@code devdata/master-data.sql}), sonra bitis gunune kadar bir
- * yillik akis ({@link DemoFactory}) calisan uygulamanin API'si uzerinden. Ayni bitis gunu ve tohum ayni veriyi uretir.
+ * Bos veritabanina demo fabrika: once sirket acilir (platform kaydi ve kendi semasi, docs/MULTI_TENANCY.md), sonra
+ * sirketin semasina tanim verisi ({@code devdata/master-data.sql}) ve bitis gunune kadar bir yillik akis
+ * ({@link DemoFactory}) calisan uygulamanin API'si uzerinden. Ayni bitis gunu ve tohum ayni veriyi uretir.
  */
 @Component
 @RequiredArgsConstructor
@@ -24,14 +27,19 @@ public class DemoDataSeeder {
 	/** Demo verinin varsayilan tohumu. */
 	public static final long SEED = 2026;
 
+	/** Demo sirketi; sema {@code company_olivamore}. */
+	public static final String COMPANY_SLUG = "olivamore";
+	static final String COMPANY_NAME = "Olivamore";
+
 	/** Bos veritabani olcutu: kullanici yoksa veritabani bos sayilir. */
-	static final String EMPTY_CHECK = "select not exists (select 1 from users)";
+	static final String EMPTY_CHECK = "select not exists (select 1 from platform.users)";
 
 	private final DataSource dataSource;
 	private final JdbcTemplate jdbc;
+	private final TenantMigrations migrations;
 
 	public boolean isEmpty() {
-		return Boolean.TRUE.equals(jdbc.queryForObject(EMPTY_CHECK, Boolean.class));
+		return TenantContext.system(() -> Boolean.TRUE.equals(jdbc.queryForObject(EMPTY_CHECK, Boolean.class)));
 	}
 
 	/**
@@ -40,33 +48,44 @@ public class DemoDataSeeder {
 	 */
 	public void seed(LocalDate lastDay, long seed, int port) {
 		LocalDate firstDay = lastDay.minusYears(1);
+		TenantContext.Company company = migrations.provision(COMPANY_NAME, COMPANY_SLUG);
 		try {
-			loadMasterData(firstDay.atTime(7, 0));
-			new DemoFactory(new DemoApi(port), jdbc, seed, firstDay, lastDay).run();
-			jdbc.update("delete from refresh_tokens");
-			jdbc.update("delete from auth_sessions");
+			// Tanim verisi ve akisin dogrudan SQL'i sirketin semasinda, tablolarin sahibi olarak
+			TenantContext.asOwner(company, () -> {
+				loadMasterData(company, firstDay.atTime(7, 0));
+				new DemoFactory(new DemoApi(port), jdbc, seed, firstDay, lastDay).run();
+			});
+			TenantContext.system(() -> {
+				jdbc.update("delete from platform.refresh_tokens");
+				jdbc.update("delete from platform.auth_sessions");
+				return null;
+			});
 		}
 		finally {
 			Timestamps.useClock(Clock.systemUTC());
 		}
 	}
 
-	private void loadMasterData(LocalDateTime createdAt) {
+	/** Sirketin semasinda (search_path); kullanicilar platform'da bu sirketle. */
+	private void loadMasterData(TenantContext.Company company, LocalDateTime createdAt) {
 		new ResourceDatabasePopulator(new ClassPathResource("devdata/master-data.sql")).execute(dataSource);
 		List<String> tables = jdbc.queryForList("""
-			select table_name from information_schema.columns
-			where table_schema = 'public' and column_name in ('created_at', 'updated_at')
-			group by table_name having count(*) = 2 order by table_name
+			select format('%I.%I', table_schema, table_name) from information_schema.columns
+			where table_schema = current_schema() and column_name in ('created_at', 'updated_at')
+			group by table_schema, table_name having count(*) = 2 order by 1
 			""", String.class);
 		for (String table : tables) {
 			jdbc.update("update " + table + " set created_at = ?, updated_at = ?", createdAt, createdAt);
 		}
-		jdbc.update("update users set email_verified_at = ?", createdAt);
+		jdbc.update("update platform.users set created_at = ?, updated_at = ?, email_verified_at = ? "
+			+ "where company_id = ?", createdAt, createdAt, createdAt, company.id());
 		jdbc.queryForList("""
-			select format('select setval(%L, (select max(%I) from %I))', pg_get_serial_sequence(table_name, column_name),
-				column_name, table_name)
+			select format('select setval(%L, (select max(%I) from %I.%I))',
+				pg_get_serial_sequence(format('%I.%I', table_schema, table_name), column_name), column_name,
+				table_schema, table_name)
 			from information_schema.columns
-			where table_schema = 'public' and pg_get_serial_sequence(table_name, column_name) is not null
+			where table_schema in (current_schema(), 'platform')
+				and pg_get_serial_sequence(format('%I.%I', table_schema, table_name), column_name) is not null
 			""", String.class).forEach(sql -> jdbc.queryForList(sql));
 	}
 

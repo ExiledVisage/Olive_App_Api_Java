@@ -31,3 +31,8 @@ CREATE INDEX refresh_tokens_session_id_index ON refresh_tokens USING btree (sess
 ALTER TABLE ONLY refresh_tokens
     ADD CONSTRAINT refresh_tokens_session_id_fkey FOREIGN KEY (session_id)
         REFERENCES auth_sessions(id) ON DELETE CASCADE;
+
+ALTER TABLE refresh_tokens ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY refresh_tokens_company ON refresh_tokens
+    USING (session_id IN (SELECT id FROM auth_sessions)) WITH CHECK (session_id IN (SELECT id FROM auth_sessions));

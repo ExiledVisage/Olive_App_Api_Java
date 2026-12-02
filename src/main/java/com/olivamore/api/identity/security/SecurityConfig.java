@@ -10,6 +10,7 @@ import com.olivamore.api.identity.role.Role;
 import com.olivamore.api.identity.user.UserRepository;
 import com.olivamore.api.shared.error.ApiMessages;
 import com.olivamore.api.shared.error.Problems;
+import com.olivamore.api.shared.tenant.CompanyDirectory;
 import org.aopalliance.intercept.MethodInvocation;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -73,7 +74,7 @@ class SecurityConfig {
 	@Bean
 	@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 	SecurityFilterChain apiSecurity(HttpSecurity http, TokenService tokens, UserRepository users,
-		Assignments assignments, ApiMessages messages, JsonMapper json) throws Exception {
+		Assignments assignments, CompanyDirectory companies, ApiMessages messages, JsonMapper json) throws Exception {
 		AuthenticationEntryPoint unauthenticated = (request, response, e) -> {
 			response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
 			Problems.write(request, response, Problems.of(HttpStatus.UNAUTHORIZED, messages.text("{error.unauthenticated}")), json);
@@ -94,7 +95,7 @@ class SecurityConfig {
 				.authenticationEntryPoint(unauthenticated)
 				.accessDeniedHandler(denied)
 				.jwt(jwt -> jwt.jwtAuthenticationConverter(
-					new AuthenticatedUserConverter(tokens, users, assignments))))
+					new AuthenticatedUserConverter(tokens, users, assignments, companies))))
 			.exceptionHandling(errors -> errors.authenticationEntryPoint(unauthenticated).accessDeniedHandler(denied))
 			.build();
 	}

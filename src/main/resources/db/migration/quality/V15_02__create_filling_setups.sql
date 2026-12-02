@@ -46,4 +46,4 @@ CREATE INDEX filling_setups_factory_index ON filling_setups USING btree (factory
 ALTER TABLE filling_setups ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY filling_setups_factory ON filling_setups
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

@@ -55,4 +55,4 @@ CREATE INDEX attendance_events_factory_index ON attendance_events USING btree (f
 ALTER TABLE attendance_events ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY attendance_events_factory ON attendance_events
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

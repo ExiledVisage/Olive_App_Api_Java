@@ -48,4 +48,4 @@ CREATE INDEX storage_unit_attribute_rules_factory_index ON storage_unit_attribut
 ALTER TABLE storage_unit_attribute_rules ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY storage_unit_attribute_rules_factory ON storage_unit_attribute_rules
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

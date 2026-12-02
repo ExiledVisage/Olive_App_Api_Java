@@ -72,4 +72,4 @@ CREATE INDEX materials_factory_index ON materials USING btree (factory_id);
 ALTER TABLE materials ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY materials_factory ON materials
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

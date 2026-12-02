@@ -222,13 +222,34 @@ ekranlari, rol rol akislar, yonetim ekranlari, kenar durumlar, yoklama). Acik: t
 
 ### Asamalar
 
-1. Platform ve sirket semalari: migration'larin ayrilmasi, sirket basina rol, baglantinin semaya ve role
-   yonlenmesi, token'da sirket, ayrim testleri (Olivamore tek sirketle).
+1. **Yapildi (2026-12-02):** platform ve sirket semalari, sirket basina rol, baglantinin semaya ve role
+   yonlenmesi, ayrim testleri (asagida "1. asamada yapilanlar").
 2. Super admin API'si: sirket listesi/ozet, sirket acma, pasiflestirme, sirkete girme, denetim kaydi.
 3. Yoklama: kartin fabrikada gecerliligi, plan turleri (sabit, esnek, ziyaret), fabrika basina plan.
 4. Demo veri: 10 sirket, 12 fabrika, 3 aylik akis, yoklama; testler iki sirketle.
 5. Flutter: giris markasi, super admin ekranlari ve serit, sirket adi, yoklama ekranlari, kenar durumlar.
 6. Dokuman, ardindan onayla commit, sunucu sifirlama ve kurulum, APK.
+
+### 1. asamada yapilanlar
+
+- Migration'lar ikiye ayrildi: `db/platform` (fonksiyon `current_company_id()`, `companies`, `users`,
+  `auth_sessions`, `refresh_tokens`; sirket rolleri icin RLS) ve `db/migration` (her sirket semasinda; yer tutucular
+  `${company_schema}`, `${company_role}`). Spring Boot'un Flyway'i kapali; `TenantMigrations` acilista platformu ve
+  butun sirketleri gunceller, `provision(ad, kisa ad)` yeni sirketi acar (kayit, rol, sema, platform yetkileri).
+- `TenantContext` (sirket, fabrika, butun fabrikalar, sahip) ve `TenantScopedDataSource`: baglanti her alinista
+  `set role company_x_app`, `search_path = company_x, platform`, `app.company_id`, `app.factory_id`,
+  `app.all_factories`. Kapsamsiz baglanti yalniz platform (`olive.tenancy.system-search-path`; testlerde demo
+  sirketi de eklenir). Hibernate sema dogrulamasi kapali (tablolar sirketin semasinda).
+- Fabrika politikalari `factory_visible(factory_id)`: secili fabrika ya da `app.all_factories = 'on'`
+  (entegrasyon uclari, zamanlanmis senkron).
+- Kimlik: kullanici platform'da (`company_id`, `is_super_admin`); token dogrulanirken roller kullanicinin sirketinin
+  semasindan okunur; pasif sirketin oturumu duser, girisi 403 "Şirketinizin hesabı şu an kapalı". Kendi kaydolan
+  hesap sirketsizdir ve yalniz giris uclarini kullanir (kayit ucu cok sirketli yapida ayrica ele alinacak).
+- `FactoryFilter` once kullanicinin sirketini, sonra fabrikayi acar; zamanlanmis senkron sirket sirket doner;
+  herkese acik QR sayfasi `/api/public/<kisa ad>/runs/<anahtar>`.
+- Demo veri Olivamore sirketini acip kendi semasina yazar; test kopyasi butun semalari kapsar.
+- `CompanyIsolationIT`: ikinci sirket acilir; API'den ve veritabani rolunden obur sirketin verisine ulasilamaz
+  (`permission denied for schema`), platform'da yalniz kendi kullanicilari, pasif sirketle giris yok.
 
 ## Surumden once sart
 

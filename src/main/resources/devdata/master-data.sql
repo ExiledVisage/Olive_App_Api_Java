@@ -1,8 +1,9 @@
 -- Demo fabrikanin tanim verisi: kullanicilar ve roller, urunler, hatlar ve asamalar, tanklar, tedarikciler,
 -- musteriler, ambalaj, tarifler ve depolar. Stoklar sifirdan baslar; akisi DemoFactory API uzerinden yurutur.
 -- created_at/updated_at yuklemeden sonra simulasyonun ilk gunune ayarlanir. Butun kullanicilarin sifresi 123.
--- Fabrikalar (docs/MULTI_TENANCY.md): verinin hepsi Merkez fabrikasinin (1); Ayvalik (2) yalniz bir tankla baslar.
--- Fabrikanin tablolarina yazilan satirlar app.factory_id'deki fabrikaya gider.
+-- Sirketin semasinda calisir (DemoDataSeeder); kullanicilar platform.users'a bu sirketle yazilir (MULTI_TENANCY).
+-- Fabrikalar: verinin hepsi Merkez fabrikasinin (1); Ayvalik (2) yalniz bir tankla baslar. Fabrikanin tablolarina
+-- yazilan satirlar app.factory_id'deki fabrikaya gider.
 
 select set_config('app.factory_id', '1', false);
 
@@ -219,8 +220,8 @@ insert into user_roles (user_id, role_id) values
 	(8, 7);
 
 -- Admin (rolu) ve gida muhendisi (factory.all) butun fabrikalara girer; planlayici iki fabrikada.
-insert into factories (id, company_id, name, code) values
-	(2, 1, 'Ayvalık', 'AYV');
+insert into factories (id, name, code) values
+	(2, 'Ayvalık', 'AYV');
 
 insert into user_factories (user_id, factory_id) values
 	(2, 1),

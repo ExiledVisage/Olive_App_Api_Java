@@ -71,7 +71,7 @@ class AuthController {
 	private TokenResponse tokenResponse(String message, AuthService.Result result) {
 		TokenService.Tokens tokens = result.tokens();
 		return new TokenResponse(message, tokens.accessToken(), tokens.refreshToken(), TOKEN_TYPE, tokens.expiresIn(),
-			responses.of(result.user()));
+			auth.inCompanyOf(result.user(), () -> responses.of(result.user())));
 	}
 
 }

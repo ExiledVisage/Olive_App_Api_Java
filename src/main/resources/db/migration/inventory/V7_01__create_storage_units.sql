@@ -60,4 +60,4 @@ CREATE INDEX storage_units_factory_index ON storage_units USING btree (factory_i
 ALTER TABLE storage_units ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY storage_units_factory ON storage_units
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

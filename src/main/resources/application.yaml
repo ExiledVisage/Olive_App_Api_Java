@@ -16,11 +16,16 @@ spring:
     username: ${DB_USERNAME:oliveapp}
     password: ${DB_PASSWORD:}
 
+  # Semalari TenantMigrations kurar (platform + sirket basina sema, docs/MULTI_TENANCY.md); Spring Boot'un tek
+  # semalik Flyway'i kapali.
+  flyway:
+    enabled: false
+
   jpa:
     open-in-view: false
     hibernate:
-      # Semayi Flyway kurar: Hibernate dokunmaz, sadece entity'lerin semaya uydugunu dogrular.
-      ddl-auto: validate
+      # Hibernate semaya dokunmaz. Dogrulama yok: tablolar sirketin semasinda, acilista baglanti platform'da.
+      ddl-auto: none
     properties:
       # jsonb kolonlari Jackson 3 ile: classpath'te Jackson 2 de var (springdoc'un swagger-core'u),
       # Hibernate kendiliginden onu secer ve tools.jackson JsonNode'u okuyamaz

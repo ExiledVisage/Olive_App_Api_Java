@@ -1,5 +1,6 @@
 package com.olivamore.api.factory;
 
+import com.olivamore.api.shared.tenant.CompanyDirectory;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,9 +16,10 @@ class FactoryWebConfig {
 	static final int ORDER = 0;
 
 	@Bean
-	FilterRegistrationBean<FactoryFilter> factoryFilter(Factories factories, JsonMapper json) {
+	FilterRegistrationBean<FactoryFilter> factoryFilter(Factories factories, CompanyDirectory companies,
+		JsonMapper json) {
 		FilterRegistrationBean<FactoryFilter> registration =
-			new FilterRegistrationBean<>(new FactoryFilter(factories, json));
+			new FilterRegistrationBean<>(new FactoryFilter(factories, companies, json));
 		registration.addUrlPatterns("/api/*");
 		registration.setOrder(ORDER);
 		return registration;

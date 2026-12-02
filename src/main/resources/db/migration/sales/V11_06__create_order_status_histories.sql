@@ -48,4 +48,4 @@ CREATE INDEX order_status_histories_factory_index ON order_status_histories USIN
 ALTER TABLE order_status_histories ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY order_status_histories_factory ON order_status_histories
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

@@ -48,4 +48,4 @@ CREATE INDEX batch_process_field_values_factory_index ON batch_process_field_val
 ALTER TABLE batch_process_field_values ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY batch_process_field_values_factory ON batch_process_field_values
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

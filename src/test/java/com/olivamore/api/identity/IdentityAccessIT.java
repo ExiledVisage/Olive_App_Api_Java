@@ -142,6 +142,9 @@ class IdentityAccessIT {
 		String token = post("/api/auth/register", null, Map.of("name", "Yetkisiz", "email", "yetkisiz@olivamore.com",
 			"password", "gizli-sifre-123", "password_confirmation", "gizli-sifre-123")).json().get(TestAuth.ACCESS_TOKEN).asString();
 		long id = jdbc.queryForObject("select id from users where email = 'yetkisiz@olivamore.com'", Long.class);
+		// kendi kaydolan hesap sirketsiz; demo sirketine baglanir (docs/MULTI_TENANCY.md)
+		jdbc.update("update platform.users set company_id = (select id from platform.companies "
+			+ "where slug = 'olivamore') where id = ?", id);
 		jdbc.update("insert into user_roles (user_id, role_id) select ?, id from roles where name = 'yetkisiz'", id);
 		// fabrikaya girebilir; reddi yetkiden gelsin
 		jdbc.update("insert into user_factories (user_id, factory_id) values (?, 1)", id);

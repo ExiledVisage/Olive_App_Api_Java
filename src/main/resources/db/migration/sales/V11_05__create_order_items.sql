@@ -47,4 +47,4 @@ CREATE INDEX order_items_factory_index ON order_items USING btree (factory_id);
 ALTER TABLE order_items ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY order_items_factory ON order_items
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

@@ -46,4 +46,4 @@ CREATE INDEX finished_product_storage_slots_factory_index ON finished_product_st
 ALTER TABLE finished_product_storage_slots ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY finished_product_storage_slots_factory ON finished_product_storage_slots
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

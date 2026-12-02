@@ -47,4 +47,4 @@ ALTER TABLE production_stage_extension_output_production_products ENABLE ROW LEV
 
 CREATE POLICY production_stage_extension_output_production_pr_factory
     ON production_stage_extension_output_production_products
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

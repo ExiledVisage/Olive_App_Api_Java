@@ -58,4 +58,4 @@ CREATE INDEX tank_measurements_factory_index ON tank_measurements USING btree (f
 ALTER TABLE tank_measurements ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY tank_measurements_factory ON tank_measurements
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

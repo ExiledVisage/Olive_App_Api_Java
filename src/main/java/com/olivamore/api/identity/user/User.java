@@ -48,6 +48,14 @@ public class User {
 	@Column(name = "updated_at")
 	private LocalDateTime updatedAt;
 
+	/** platform.users: kullanicinin sirketi; yeni satirda istegin sirketi (veritabani varsayilani). */
+	@Column(name = "company_id", insertable = false, updatable = false)
+	private Long companyId;
+
+	/** Hicbir sirkete ait olmayan platform yoneticisi (docs/MULTI_TENANCY.md). */
+	@Column(name = "is_super_admin", insertable = false, updatable = false)
+	private boolean superAdmin;
+
 	@ManyToMany
 	@JoinTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"),
 		inverseJoinColumns = @JoinColumn(name = "role_id"))

@@ -23,7 +23,7 @@ import java.util.Set;
 class Factories {
 
 	/** @param userCount fabrikaya atanmis kullanici sayisi */
-	record Factory(long id, long companyId, String name, String code, boolean isActive, int userCount,
+	record Factory(long id, String name, String code, boolean isActive, int userCount,
 		LocalDateTime createdAt) {
 	}
 
@@ -41,7 +41,7 @@ class Factories {
 	private static final int MAX_CODE = 20;
 
 	private static final String SELECT = """
-		select f.id, f.company_id, f.name, f.code, f.is_active,
+		select f.id, f.name, f.code, f.is_active,
 			(select count(*) from user_factories u where u.factory_id = f.id) as user_count, f.created_at
 		from factories f
 		""";
@@ -84,7 +84,7 @@ class Factories {
 			.orElseThrow(() -> new ModelNotFoundException("Factory", id));
 	}
 
-	/** Yeni fabrika sirketin (simdilik tek sirket) altina acilir. */
+	/** Yeni fabrika istegin sirketinin semasina acilir. */
 	@Transactional
 	Factory create(SaveRequest request) {
 		ValidationErrors errors = new ValidationErrors();
@@ -93,8 +93,8 @@ class Factories {
 		errors.throwIfAny();
 		LocalDateTime now = Timestamps.now();
 		long id = jdbc.sql("""
-			insert into factories (company_id, name, code, is_active, created_at, updated_at)
-			values ((select min(id) from companies), :name, :code, :active, :now, :now) returning id
+			insert into factories (name, code, is_active, created_at, updated_at)
+			values (:name, :code, :active, :now, :now) returning id
 			""").param("name", name).param("code", code)
 			.param("active", request.isActive() == null || request.isActive()).param("now", now)
 			.query(Long.class).single();

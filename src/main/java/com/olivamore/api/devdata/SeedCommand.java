@@ -1,8 +1,9 @@
 package com.olivamore.api.devdata;
 
+import com.olivamore.api.shared.tenant.TenantContext;
+import com.olivamore.api.shared.tenant.TenantMigrations;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.flywaydb.core.Flyway;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
@@ -24,7 +25,8 @@ import java.util.Set;
  * ./mvnw spring-boot:run -Dspring-boot.run.arguments=--seed           # veritabani bossa
  * ./mvnw spring-boot:run -Dspring-boot.run.arguments="--seed --fresh" # once her seyi sil
  * </pre>
- * Sema uygulama acilirken Flyway ile kurulmus olur; veri calisan uygulamanin API'si uzerinden yazilir.
+ * Semalar uygulama acilirken kurulmus olur ({@link TenantMigrations}); demo sirketi seed sirasinda acilir, veri
+ * calisan uygulamanin API'si uzerinden yazilir.
  * Dolu veritabanina yuklemeyi reddeder. {@code --fresh} yalnizca yerel adreslerde calisir.
  */
 @Slf4j
@@ -35,7 +37,7 @@ class SeedCommand implements ApplicationRunner {
 	private static final Set<String> LOCAL_HOSTS = Set.of("localhost", "127.0.0.1", "::1", "[::1]");
 
 	private final DataSource dataSource;
-	private final Flyway flyway;
+	private final TenantMigrations migrations;
 	private final DemoDataSeeder seeder;
 	private final ConfigurableApplicationContext context;
 
@@ -63,9 +65,15 @@ class SeedCommand implements ApplicationRunner {
 			}
 			log.warn("--fresh: {} icindeki her sey siliniyor", url);
 			JdbcTemplate jdbc = new JdbcTemplate(dataSource);
-			jdbc.execute("DROP SCHEMA public CASCADE");
-			jdbc.execute("CREATE SCHEMA public");
-			flyway.migrate();
+			TenantContext.system(() -> {
+				// platform ve butun sirket semalari (docs/MULTI_TENANCY.md)
+				jdbc.queryForList("""
+					select quote_ident(nspname) from pg_namespace
+					where nspname = 'platform' or nspname like 'company\\_%'
+					""", String.class).forEach(schema -> jdbc.execute("DROP SCHEMA " + schema + " CASCADE"));
+				return null;
+			});
+			migrations.migratePlatform();
 		}
 		if (!seeder.isEmpty()) {
 			log.error("Veritabani bos degil, seed yuklenmedi: {}. Bastan kurmak icin: --seed --fresh", url);

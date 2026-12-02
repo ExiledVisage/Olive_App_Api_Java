@@ -6,6 +6,8 @@ import com.olivamore.api.integration.order.OrderPull;
 import com.olivamore.api.integration.order.PreparingReport;
 import com.olivamore.api.integration.order.UnsuppliedReport;
 import com.olivamore.api.integration.stock.StockPush;
+import com.olivamore.api.shared.tenant.CompanyDirectory;
+import com.olivamore.api.shared.tenant.TenantContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -17,8 +19,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import java.util.List;
 
 /**
- * Zamanlanmis senkron (docs/INTEGRATIONS.md 0): aktif her baglantida, aciksa siparis cekme ve stok gonderimi;
- * pazar yerinde bildirilemeyen "hazirlaniyor" durumlari yeniden denenir.
+ * Zamanlanmis senkron (docs/INTEGRATIONS.md 0): aktif her sirketin aktif her baglantisinda, aciksa siparis cekme ve
+ * stok gonderimi; pazar yerinde bildirilemeyen "hazirlaniyor" durumlari yeniden denenir. Her sirket kendi semasinda
+ * ve rolunde, butun fabrikalarini gorerek calisir (docs/MULTI_TENANCY.md); bir sirketin hatasi digerlerini durdurmaz.
  * Bir baglantinin hatasi digerlerini durdurmaz; hata senkron gecmisine ve baglantiya yazilir. Testlerde kapali
  * ({@code olive.integration.schedule.enabled=false}).
  */
@@ -39,10 +42,12 @@ class SyncScheduler {
 	private final InvoiceExport invoices;
 	private final InvoiceReport invoiceReport;
 	private final UnsuppliedReport unsupplied;
+	private final CompanyDirectory companies;
 
 	SyncScheduler(JdbcClient jdbc, OrderPull orders, StockPush stock, PreparingReport preparing,
-		InvoiceExport invoices, InvoiceReport invoiceReport, UnsuppliedReport unsupplied) {
+		InvoiceExport invoices, InvoiceReport invoiceReport, UnsuppliedReport unsupplied, CompanyDirectory companies) {
 		this.jdbc = jdbc;
+		this.companies = companies;
 		this.orders = orders;
 		this.stock = stock;
 		this.preparing = preparing;
@@ -54,6 +59,19 @@ class SyncScheduler {
 	@Scheduled(initialDelayString = "${olive.integration.schedule.initial-delay:PT1M}",
 		fixedDelayString = "${olive.integration.schedule.interval:PT5M}")
 	void run() {
+		for (TenantContext.Company company : companies.active()) {
+			try {
+				TenantContext.allFactories(company, () -> {
+					runCompany();
+					return null;
+				});
+			} catch (RuntimeException e) {
+				log.warn("Entegrasyon senkronu {} sirketinde basarisiz: {}", company.slug(), e.getMessage());
+			}
+		}
+	}
+
+	private void runCompany() {
 		List<Target> targets = jdbc.sql("""
 			select id, order_pull_enabled, stock_push_enabled from integration_connections
 			where status = 'active' and provider in ('woocommerce', 'trendyol', 'hepsiburada') order by id

@@ -46,4 +46,4 @@ CREATE INDEX machines_factory_index ON machines USING btree (factory_id);
 ALTER TABLE machines ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY machines_factory ON machines
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

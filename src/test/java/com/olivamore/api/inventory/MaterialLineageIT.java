@@ -1,11 +1,12 @@
 package com.olivamore.api.inventory;
 
-import com.olivamore.api.shared.factory.FactoryContext;
+import com.olivamore.api.shared.tenant.CompanyDirectory;
 import com.olivamore.api.support.Api;
 import com.olivamore.api.support.ApiClient.Response;
 import com.olivamore.api.support.ApiClient;
 import com.olivamore.api.support.ApiIntegrationTest;
 import com.olivamore.api.support.OilInLitres;
+import com.olivamore.api.support.Tenants;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -45,6 +46,9 @@ class MaterialLineageIT {
 
 	@Autowired
 	StockOperations stock;
+
+	@Autowired
+	CompanyDirectory companies;
 
 	Api api;
 
@@ -169,7 +173,7 @@ class MaterialLineageIT {
 	private void fill(long tank, long mix, long run, String quantity) {
 		reserve(mix, run, quantity);
 		// servis dogrudan cagriliyor: istegin fabrikasi yerine Merkez
-		FactoryContext.run(ApiClient.MAIN_FACTORY,
+		Tenants.inMainFactory(companies,
 			() -> stock.outboundForRun(tank, mix, new BigDecimal(quantity), "Dolum", run));
 	}
 

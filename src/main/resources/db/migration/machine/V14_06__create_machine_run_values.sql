@@ -46,4 +46,4 @@ CREATE INDEX machine_run_values_factory_index ON machine_run_values USING btree 
 ALTER TABLE machine_run_values ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY machine_run_values_factory ON machine_run_values
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

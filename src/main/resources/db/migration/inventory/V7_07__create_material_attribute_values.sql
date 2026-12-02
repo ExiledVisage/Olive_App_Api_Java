@@ -47,4 +47,4 @@ CREATE INDEX material_attribute_values_factory_index ON material_attribute_value
 ALTER TABLE material_attribute_values ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY material_attribute_values_factory ON material_attribute_values
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

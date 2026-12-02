@@ -84,10 +84,10 @@ CREATE INDEX invoices_factory_index ON invoices USING btree (factory_id);
 ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY invoices_factory ON invoices
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));
 
 -- Fatura sirasi sirketin butun fabrikalarinda tek (numara tekil); fonksiyon tablonun sahibi olarak calisir, RLS
--- fabrikanin faturalarini suzmez.
+-- fabrikanin faturalarini suzmez. Her sirketin kendi sirasi (kendi semasi).
 CREATE FUNCTION next_invoice_sequence(p_year integer) RETURNS integer
-    LANGUAGE sql SECURITY DEFINER SET search_path = public
+    LANGUAGE sql SECURITY DEFINER SET search_path = ${company_schema}
     AS $$ SELECT coalesce(max(sequence), 0) + 1 FROM invoices WHERE year = p_year $$;

@@ -2,7 +2,8 @@ package com.olivamore.api.factory;
 
 import com.olivamore.api.identity.CurrentUser;
 import com.olivamore.api.shared.error.Problems;
-import com.olivamore.api.shared.factory.FactoryContext;
+import com.olivamore.api.shared.tenant.CompanyDirectory;
+import com.olivamore.api.shared.tenant.TenantContext;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,14 +16,20 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 /**
- * Istegin fabrikasi (docs/MULTI_TENANCY.md). Giris yapmis istekte {@code X-Factory-Id} basligi fabrikayi secer;
+ * Istegin sirketi ve fabrikasi (docs/MULTI_TENANCY.md). Sirket istemciden alinmaz: giris yapan kullanicinin
+ * sirketidir; istek o sirketin semasinda ve veritabani rolunde calisir. Fabrikayi {@code X-Factory-Id} secer;
  * kullanici o fabrikaya giremiyorsa 403. Baslik yoksa ve kullanicinin tek fabrikasi varsa o secilir; yoksa istek
- * fabrikasiz calisir (sirket duzeyindeki veri gorunur, fabrikanin verisi bos). Entegrasyon uclari sirketin: sistem
- * olarak calisir (stok toplamlari butun fabrikalardan; cekilen siparis baglantinin fabrikasina acilir). Giris ve
- * fabrika listesi uclari basliga bakmaz: secili fabrika pasiflesse de kullanici listeyi alip yeniden secebilir.
- * <p>
+ * fabrikasiz calisir (sirket duzeyindeki veri gorunur, fabrikanin verisi bos).
+ * <ul>
+ * <li>Giris ve fabrika listesi uclari basliga bakmaz: secili fabrika pasiflesse de kullanici listeyi alip yeniden
+ * secebilir.</li>
+ * <li>Entegrasyon uclari sirketin butun fabrikalarini gorur (toplam stok; cekilen siparis baglantinin
+ * fabrikasina acilir).</li>
+ * <li>Sirketi olmayan hesap (super admin, sahipsiz kayit) yalniz giris uclarini kullanir.</li>
+ * </ul>
  * Guvenlik zincirinden sonra calisir (giris yapan kullanici bellidir). FactoryWebConfig'te FilterRegistrationBean
  * ile kaydedilir.
  */
@@ -33,10 +40,12 @@ class FactoryFilter extends OncePerRequestFilter {
 	static final List<String> UNSCOPED_PATHS = List.of("/api/auth/", "/api/me/factories");
 
 	private final Factories factories;
+	private final CompanyDirectory companies;
 	private final JsonMapper json;
 
-	FactoryFilter(Factories factories, JsonMapper json) {
+	FactoryFilter(Factories factories, CompanyDirectory companies, JsonMapper json) {
 		this.factories = factories;
+		this.companies = companies;
 		this.json = json;
 	}
 
@@ -44,38 +53,63 @@ class FactoryFilter extends OncePerRequestFilter {
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 		throws ServletException, IOException {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		if (authentication == null || !(authentication.getPrincipal() instanceof CurrentUser user)
-			|| request.getRequestURI().startsWith(COMPANY_PATHS)) {
+		if (authentication == null || !(authentication.getPrincipal() instanceof CurrentUser user)) {
 			chain.doFilter(request, response);
 			return;
 		}
 		String path = request.getRequestURI();
-		boolean all = FactoryAccess.allAccess(authentication);
-		String header = request.getHeader(HEADER);
-		Long factoryId;
-		if (UNSCOPED_PATHS.stream().anyMatch(path::startsWith)) {
-			factoryId = null;
-		} else if (header != null && !header.isBlank()) {
-			try {
-				factoryId = Long.parseLong(header.strip());
-			} catch (NumberFormatException e) {
-				reject(request, response, HttpStatus.BAD_REQUEST, "Geçersiz fabrika.");
-				return;
+		Optional<TenantContext.Company> company = user.companyId() == null ? Optional.empty()
+			: companies.find(user.companyId());
+		if (company.isEmpty()) {
+			if (path.startsWith("/api/auth/")) {
+				chain.doFilter(request, response);
+			} else {
+				reject(request, response, HttpStatus.FORBIDDEN, "Hesabınız bir şirkete bağlı değil.");
 			}
-			if (!factories.canEnter(user.id(), factoryId, all)) {
-				reject(request, response, HttpStatus.FORBIDDEN, "Bu fabrikaya erişiminiz yok.");
-				return;
-			}
-		} else {
-			List<Factories.Choice> choices = factories.choices(user.id(), all);
-			factoryId = choices.size() == 1 ? choices.getFirst().id() : null;
+			return;
 		}
-		Object previous = FactoryContext.open(factoryId);
+		// Fabrika denetimi de sirketin semasinda; restore en bastaki duruma doner
+		Object previous = TenantContext.open(company.get(), null, false);
 		try {
+			if (path.startsWith(COMPANY_PATHS)) {
+				TenantContext.open(company.get(), null, true);
+			} else if (UNSCOPED_PATHS.stream().noneMatch(path::startsWith)) {
+				Selection selection = factory(request, response, user, authentication);
+				if (selection.rejected()) {
+					return;
+				}
+				TenantContext.open(company.get(), selection.factoryId(), false);
+			}
 			chain.doFilter(request, response);
 		} finally {
-			FactoryContext.restore(previous);
+			TenantContext.restore(previous);
 		}
+	}
+
+	/** @param factoryId bos: fabrika secilmedi; {@code rejected}: cevap yazildi */
+	private record Selection(Long factoryId, boolean rejected) {
+	}
+
+	private Selection factory(HttpServletRequest request, HttpServletResponse response, CurrentUser user,
+		Authentication authentication) throws IOException {
+		boolean all = FactoryAccess.allAccess(authentication);
+		String header = request.getHeader(HEADER);
+		if (header == null || header.isBlank()) {
+			List<Factories.Choice> choices = factories.choices(user.id(), all);
+			return new Selection(choices.size() == 1 ? choices.getFirst().id() : null, false);
+		}
+		long factoryId;
+		try {
+			factoryId = Long.parseLong(header.strip());
+		} catch (NumberFormatException e) {
+			reject(request, response, HttpStatus.BAD_REQUEST, "Geçersiz fabrika.");
+			return new Selection(null, true);
+		}
+		if (!factories.canEnter(user.id(), factoryId, all)) {
+			reject(request, response, HttpStatus.FORBIDDEN, "Bu fabrikaya erişiminiz yok.");
+			return new Selection(null, true);
+		}
+		return new Selection(factoryId, false);
 	}
 
 	private void reject(HttpServletRequest request, HttpServletResponse response, HttpStatus status, String detail)

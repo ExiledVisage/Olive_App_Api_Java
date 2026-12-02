@@ -50,4 +50,4 @@ CREATE INDEX machine_type_fields_factory_index ON machine_type_fields USING btre
 ALTER TABLE machine_type_fields ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY machine_type_fields_factory ON machine_type_fields
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

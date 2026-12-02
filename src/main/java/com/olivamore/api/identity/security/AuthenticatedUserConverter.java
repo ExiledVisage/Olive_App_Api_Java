@@ -4,6 +4,8 @@ import com.olivamore.api.identity.CurrentUser;
 import com.olivamore.api.identity.auth.TokenService;
 import com.olivamore.api.identity.user.User;
 import com.olivamore.api.identity.user.UserRepository;
+import com.olivamore.api.shared.tenant.CompanyDirectory;
+import com.olivamore.api.shared.tenant.TenantContext;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -18,20 +20,25 @@ import java.util.UUID;
 
 /**
  * Dogrulanmis JWT'den giris yapmis kullanici. Oturum, kullanici, rol ve izinler her istekte veritabanindan okunur:
- * cikis, kullanici silme ve yetki degisikligi token'in suresini beklemeden gecerli olur.
+ * cikis, kullanici silme, yetki degisikligi ve sirketin pasiflesmesi token'in suresini beklemeden gecerli olur.
+ * Oturum ve kullanici platform'da, roller ve izinler kullanicinin sirketinin semasinda (docs/MULTI_TENANCY.md).
  */
 class AuthenticatedUserConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 
 	private static final String ROLE_PREFIX = "ROLE_";
+	static final String SUPER_ADMIN = "super_admin";
 
 	private final TokenService tokens;
 	private final UserRepository users;
 	private final Assignments assignments;
+	private final CompanyDirectory companies;
 
-	AuthenticatedUserConverter(TokenService tokens, UserRepository users, Assignments assignments) {
+	AuthenticatedUserConverter(TokenService tokens, UserRepository users, Assignments assignments,
+		CompanyDirectory companies) {
 		this.tokens = tokens;
 		this.users = users;
 		this.assignments = assignments;
+		this.companies = companies;
 	}
 
 	@Override
@@ -49,8 +56,19 @@ class AuthenticatedUserConverter implements Converter<Jwt, AbstractAuthenticatio
 			throw invalid();
 		}
 		User user = users.findById(userId).orElseThrow(AuthenticatedUserConverter::invalid);
-		CurrentUser principal = new CurrentUser(user.getId(), user.getName(), user.getEmail(), sessionId);
-		return UsernamePasswordAuthenticationToken.authenticated(principal, null, authorities(userId));
+		CurrentUser principal = new CurrentUser(user.getId(), user.getName(), user.getEmail(), sessionId,
+			user.getCompanyId(), user.isSuperAdmin());
+		if (user.getCompanyId() == null) {
+			// Super admin (ya da sirketi olmayan hesap): rolleri sirketin semasinda, burada yalniz platform yetkisi
+			List<GrantedAuthority> authorities = user.isSuperAdmin()
+				? List.of(new SimpleGrantedAuthority(ROLE_PREFIX + SUPER_ADMIN)) : List.of();
+			return UsernamePasswordAuthenticationToken.authenticated(principal, null, authorities);
+		}
+		// Pasif sirketin acik oturumlari da duser
+		TenantContext.Company company = companies.find(user.getCompanyId()).filter(TenantContext.Company::active)
+			.orElseThrow(AuthenticatedUserConverter::invalid);
+		List<GrantedAuthority> authorities = TenantContext.inCompany(company, null, () -> authorities(userId));
+		return UsernamePasswordAuthenticationToken.authenticated(principal, null, authorities);
 	}
 
 	private List<GrantedAuthority> authorities(long userId) {

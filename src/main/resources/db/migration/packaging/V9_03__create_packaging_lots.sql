@@ -54,4 +54,4 @@ CREATE INDEX packaging_lots_factory_index ON packaging_lots USING btree (factory
 ALTER TABLE packaging_lots ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY packaging_lots_factory ON packaging_lots
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

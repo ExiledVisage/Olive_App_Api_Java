@@ -46,4 +46,4 @@ CREATE INDEX finished_product_run_materials_factory_index ON finished_product_ru
 ALTER TABLE finished_product_run_materials ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY finished_product_run_materials_factory ON finished_product_run_materials
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

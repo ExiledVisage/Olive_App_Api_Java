@@ -44,4 +44,4 @@ CREATE INDEX storage_unit_allowed_production_products_factory_index
 ALTER TABLE storage_unit_allowed_production_products ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY storage_unit_allowed_production_products_factory ON storage_unit_allowed_production_products
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

@@ -57,4 +57,4 @@ CREATE INDEX filling_checks_factory_index ON filling_checks USING btree (factory
 ALTER TABLE filling_checks ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY filling_checks_factory ON filling_checks
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

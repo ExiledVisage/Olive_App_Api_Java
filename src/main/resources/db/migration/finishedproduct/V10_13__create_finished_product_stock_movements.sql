@@ -79,4 +79,4 @@ CREATE INDEX finished_product_stock_movements_factory_index
 ALTER TABLE finished_product_stock_movements ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY finished_product_stock_movements_factory ON finished_product_stock_movements
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

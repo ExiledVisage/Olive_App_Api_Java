@@ -70,4 +70,4 @@ CREATE INDEX finished_product_runs_factory_index ON finished_product_runs USING 
 ALTER TABLE finished_product_runs ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY finished_product_runs_factory ON finished_product_runs
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

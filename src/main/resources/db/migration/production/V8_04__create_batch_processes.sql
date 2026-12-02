@@ -92,4 +92,4 @@ CREATE INDEX batch_processes_factory_index ON batch_processes USING btree (facto
 ALTER TABLE batch_processes ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY batch_processes_factory ON batch_processes
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

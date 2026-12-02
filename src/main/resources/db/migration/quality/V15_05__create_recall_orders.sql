@@ -51,4 +51,4 @@ CREATE INDEX recall_orders_factory_index ON recall_orders USING btree (factory_i
 ALTER TABLE recall_orders ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY recall_orders_factory ON recall_orders
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

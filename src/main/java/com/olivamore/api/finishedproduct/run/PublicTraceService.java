@@ -4,6 +4,7 @@ import com.olivamore.api.finishedproduct.RunOriginDirectory;
 import com.olivamore.api.inventory.MaterialDirectory;
 import com.olivamore.api.shared.error.BusinessRuleException;
 import com.olivamore.api.shared.error.ModelNotFoundException;
+import com.olivamore.api.shared.tenant.TenantContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,7 +25,8 @@ import java.util.stream.Stream;
 
 /**
  * Sisedeki QR (docs/GREENOPS_FEATURES.md 5b): dolum kosusuna tahmin edilemez bir anahtar; adres
- * {@code <public-base-url>/api/public/runs/<anahtar>}. Sayfa giris istemez, yalnizca secili bilgileri gosterir:
+ * {@code <public-base-url>/api/public/<sirket>/runs/<anahtar>} (sirketin kisa adi: hangi semaya bakilacagi,
+ * docs/MULTI_TENANCY.md). Sayfa giris istemez, yalnizca secili bilgileri gosterir:
  * urun, lot (dolum), dolum tarihi, asitlik, cesit, hasat donemi (teslimatlarin varis araligi), tedarikci ve tarla.
  * Musteri, fiyat, kullanici ve tank gosterilmez. Alan adi gelene kadar sayfa "deneme" uyarisi tasir.
  */
@@ -68,8 +70,10 @@ class PublicTraceService {
 		find(runId).changePublicToken(null);
 	}
 
+	/** Istegin sirketinin kisa adiyla. */
 	String url(String token) {
-		return token == null ? null : baseUrl + "/api/public/runs/" + token;
+		String company = TenantContext.company().orElseThrow().slug();
+		return token == null ? null : baseUrl + "/api/public/" + company + "/runs/" + token;
 	}
 
 	/** Herkese acik sayfa; anahtar yoksa bos (404). */

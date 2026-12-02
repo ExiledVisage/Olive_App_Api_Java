@@ -79,4 +79,4 @@ CREATE INDEX storage_movements_factory_index ON storage_movements USING btree (f
 ALTER TABLE storage_movements ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY storage_movements_factory ON storage_movements
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

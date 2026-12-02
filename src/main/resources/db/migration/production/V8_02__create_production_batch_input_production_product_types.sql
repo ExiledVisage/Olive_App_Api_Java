@@ -48,4 +48,4 @@ CREATE INDEX production_batch_input_production_product_types_factory_index
 ALTER TABLE production_batch_input_production_product_types ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY production_batch_input_production_product_types_factory ON production_batch_input_production_product_types
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

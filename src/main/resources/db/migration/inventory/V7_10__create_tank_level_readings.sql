@@ -51,4 +51,4 @@ CREATE INDEX tank_level_readings_factory_index ON tank_level_readings USING btre
 ALTER TABLE tank_level_readings ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY tank_level_readings_factory ON tank_level_readings
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

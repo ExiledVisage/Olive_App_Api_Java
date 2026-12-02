@@ -51,4 +51,4 @@ CREATE INDEX invoice_lines_factory_index ON invoice_lines USING btree (factory_i
 ALTER TABLE invoice_lines ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY invoice_lines_factory ON invoice_lines
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

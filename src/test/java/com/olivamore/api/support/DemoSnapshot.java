@@ -1,7 +1,7 @@
 package com.olivamore.api.support;
 
 import com.olivamore.api.devdata.DemoDataSeeder;
-import org.flywaydb.core.Flyway;
+import com.olivamore.api.shared.tenant.TenantMigrations;
 import org.postgresql.PGConnection;
 import org.postgresql.copy.CopyManager;
 import org.springframework.context.ApplicationContext;
@@ -22,8 +22,8 @@ import java.util.Optional;
 
 /**
  * Testlerin demo verisi: JVM'de bir kez, sabit bitis gunu ve tohumla {@link DemoDataSeeder} calisir (uygulamanin
- * API'si uzerinden), sonuc tablo tablo bellege alinir (COPY). Her test sinifindan once veritabani bosaltilip bu
- * kopya geri yuklenir; sequence'ler de ayni yere doner. Boylece her sinif ayni demo veriyle, hizlica baslar. Kopya
+ * API'si uzerinden), sonuc tablo tablo bellege alinir (COPY; platform ve sirket semalari, docs/MULTI_TENANCY.md).
+ * Her test sinifindan once veritabani bosaltilip bu kopya geri yuklenir; sequence'ler de ayni yere doner. Boylece her sinif ayni demo veriyle, hizlica baslar. Kopya
  * diske de yazilir ({@link DemoSnapshotCache}); uygulama kodu degismediyse sonraki calismalar seeder'i calistirmaz.
  */
 public final class DemoSnapshot {
@@ -46,15 +46,21 @@ public final class DemoSnapshot {
 			if (port == null) {
 				throw new IllegalStateException("Demo veri calisan uygulama ister (RANDOM_PORT)");
 			}
-			// --seed --fresh gibi: sema bastan kurulur, migration'larin referans satirlari (izinler vb.) kalir
-			jdbc.execute("drop schema public cascade");
-			jdbc.execute("create schema public");
-			context.getBean(Flyway.class).migrate();
+			// --seed --fresh gibi: semalar bastan kurulur, migration'larin referans satirlari (izinler vb.) kalir
+			for (String schema : schemaNames(jdbc)) {
+				jdbc.execute("drop schema " + schema + " cascade");
+			}
+			context.getBean(TenantMigrations.class).migratePlatform();
 			context.getBean(DemoDataSeeder.class).seed(LAST_DAY, DemoDataSeeder.SEED, port);
 			capture(dataSource, jdbc);
 			cache().write(new DemoSnapshotCache.Snapshot(tables, sequences));
 			return;
 		}
+		// Kopyadaki sirketlerin semalari (yeni konteynerde henuz yok)
+		TenantMigrations migrations = context.getBean(TenantMigrations.class);
+		tables.keySet().stream().map(table -> table.substring(0, table.indexOf('.')))
+			.filter(schema -> schema.startsWith(COMPANY_PREFIX)).distinct()
+			.forEach(schema -> migrations.prepare(schema.substring(COMPANY_PREFIX.length())));
 		truncate(jdbc);
 		try (Connection c = dataSource.getConnection()) {
 			boolean autoCommit = c.getAutoCommit();
@@ -93,7 +99,7 @@ public final class DemoSnapshot {
 		}
 		Map<String, Sequence> values = new LinkedHashMap<>();
 		jdbc.query("select format('%I.%I', schemaname, sequencename) as name, last_value from pg_sequences "
-			+ "where schemaname = 'public' order by 1", rs -> {
+			+ "where schemaname = 'platform' or schemaname like 'company\\_%' order by 1", rs -> {
 				long value = rs.getLong("last_value");
 				boolean called = !rs.wasNull();
 				values.put(rs.getString("name"), new Sequence(called ? value : 1, called));
@@ -109,10 +115,21 @@ public final class DemoSnapshot {
 		}
 	}
 
+	private static final String COMPANY_PREFIX = "company_";
+
 	private static List<String> tableNames(JdbcTemplate jdbc) {
 		return jdbc.queryForList("""
 			select format('%I.%I', schemaname, tablename) from pg_tables
-			where schemaname = 'public' and tablename <> 'flyway_schema_history' order by tablename
+			where (schemaname = 'platform' or schemaname like 'company\\_%')
+				and tablename <> 'flyway_schema_history'
+			order by schemaname, tablename
+			""", String.class);
+	}
+
+	private static List<String> schemaNames(JdbcTemplate jdbc) {
+		return jdbc.queryForList("""
+			select quote_ident(nspname) from pg_namespace
+			where nspname = 'platform' or nspname like 'company\\_%'
 			""", String.class);
 	}
 

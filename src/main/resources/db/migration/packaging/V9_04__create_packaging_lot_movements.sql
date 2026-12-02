@@ -60,4 +60,4 @@ CREATE INDEX packaging_lot_movements_factory_index ON packaging_lot_movements US
 ALTER TABLE packaging_lot_movements ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY packaging_lot_movements_factory ON packaging_lot_movements
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

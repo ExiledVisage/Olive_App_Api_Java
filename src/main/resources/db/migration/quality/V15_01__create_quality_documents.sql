@@ -50,4 +50,4 @@ CREATE INDEX quality_documents_factory_index ON quality_documents USING btree (f
 ALTER TABLE quality_documents ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY quality_documents_factory ON quality_documents
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));

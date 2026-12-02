@@ -1,5 +1,7 @@
 package com.olivamore.api.finishedproduct.run;
 
+import com.olivamore.api.shared.tenant.CompanyDirectory;
+import com.olivamore.api.shared.tenant.TenantContext;
 import com.olivamore.api.shared.web.DataResponse;
 import com.olivamore.api.shared.web.throttle.Throttle;
 import org.springframework.http.HttpStatus;
@@ -31,9 +33,11 @@ class PublicTraceController {
 	private static final MediaType HTML = new MediaType("text", "html", StandardCharsets.UTF_8);
 
 	private final PublicTraceService traces;
+	private final CompanyDirectory companies;
 
-	PublicTraceController(PublicTraceService traces) {
+	PublicTraceController(PublicTraceService traces, CompanyDirectory companies) {
 		this.traces = traces;
+		this.companies = companies;
 	}
 
 	record Link(String url) {
@@ -55,11 +59,15 @@ class PublicTraceController {
 		return ResponseEntity.noContent().build();
 	}
 
-	/** Istemcinin Accept basligindan bagimsiz HTML (QR'i okutan her tarayici). */
-	@GetMapping("/api/public/runs/{token}")
+	/**
+	 * Istemcinin Accept basligindan bagimsiz HTML (QR'i okutan her tarayici). Sirket kisa addan; kosu sirketin
+	 * hangi fabrikasinda olursa olsun bulunur. Bilinmeyen ya da pasif sirket de "kayit yok".
+	 */
+	@GetMapping("/api/public/{company}/runs/{token}")
 	@Throttle(maxAttempts = 30, decayMinutes = 1)
-	ResponseEntity<String> page(@PathVariable String token) {
-		return traces.page(token)
+	ResponseEntity<String> page(@PathVariable String company, @PathVariable String token) {
+		return companies.findBySlug(company).filter(TenantContext.Company::active)
+			.flatMap(found -> TenantContext.allFactories(found, () -> traces.page(token)))
 			.map(html -> ResponseEntity.ok().contentType(HTML).body(html))
 			.orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).contentType(HTML).body(NOT_FOUND));
 	}

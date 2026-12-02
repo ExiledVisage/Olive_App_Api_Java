@@ -47,4 +47,4 @@ CREATE INDEX production_stages_factory_index ON production_stages USING btree (f
 ALTER TABLE production_stages ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY production_stages_factory ON production_stages
-    USING (factory_id = current_factory_id()) WITH CHECK (factory_id = current_factory_id());
+    USING (factory_visible(factory_id)) WITH CHECK (factory_visible(factory_id));
