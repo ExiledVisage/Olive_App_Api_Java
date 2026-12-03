@@ -42,12 +42,13 @@ final class DemoStaff {
 		new String[] {"muhendis", "Gıda Mühendisi", "food_engineer"},
 		new String[] {"bekci", "Kapı Görevlisi", "guard"});
 
-	private static final List<String> FIRST = List.of("Ahmet", "Mehmet", "Mustafa", "Ali", "Hüseyin", "Hasan",
+	/** Adlarda "ü" yok (kullanici istegi, 2026-12-03). */
+	private static final List<String> FIRST = List.of("Ahmet", "Mehmet", "Mustafa", "Ali", "Okan", "Hasan",
 		"İbrahim", "Murat", "Emre", "Burak", "Serkan", "Volkan", "Cem", "Onur", "Kemal", "Yusuf", "Ayşe", "Fatma",
-		"Zeynep", "Elif", "Emine", "Hatice", "Merve", "Selin", "Esra", "Gül", "Derya", "Seda", "Özlem", "Büşra");
+		"Zeynep", "Elif", "Emine", "Hatice", "Merve", "Selin", "Esra", "Ceren", "Derya", "Seda", "Özlem", "Sinem");
 	private static final List<String> LAST = List.of("Yılmaz", "Kaya", "Demir", "Şahin", "Çelik", "Yıldız",
-		"Yıldırım", "Öztürk", "Aydın", "Özdemir", "Arslan", "Doğan", "Kılıç", "Aslan", "Çetin", "Kara", "Koç", "Kurt",
-		"Özkan", "Şimşek", "Polat", "Erdoğan", "Güneş", "Karaca", "Tekin", "Acar", "Bulut", "Ateş", "Uçar", "Ekinci");
+		"Yıldırım", "Avcı", "Aydın", "Özdemir", "Arslan", "Doğan", "Kılıç", "Aslan", "Çetin", "Kara", "Koç", "Kurt",
+		"Özkan", "Şimşek", "Polat", "Erdoğan", "Sezer", "Karaca", "Tekin", "Acar", "Bulut", "Ateş", "Uçar", "Ekinci");
 
 	private final JdbcTemplate jdbc;
 	private final DemoCompanies.Profile profile;
