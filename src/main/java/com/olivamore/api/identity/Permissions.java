@@ -10,7 +10,8 @@ import java.util.List;
 
 /**
  * Kodun icinden izin kontrolu: admin rolu her izne sahip, digerleri izne dogrudan ya da rol uzerinden sahip olur.
- * Rota seviyesinde ayrilamayan (ayni endpointten gecen) yetkiler icin.
+ * Rota seviyesinde ayrilamayan (ayni endpointten gecen) yetkiler icin. Sirkete girmis super admin o sirketin admini
+ * sayilir (rolu sirketin semasinda kayitli degil, docs/MULTI_TENANCY.md).
  */
 @Component
 public class Permissions {
@@ -31,6 +32,9 @@ public class Permissions {
 	public boolean can(CurrentUser user, String permission) {
 		if (user == null) {
 			return false;
+		}
+		if (user.acting()) {
+			return true;
 		}
 		if (assignments.hasAnyRole(user.id(), List.of(Role.ADMIN))) {
 			return true;

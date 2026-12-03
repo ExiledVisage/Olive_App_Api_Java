@@ -162,6 +162,11 @@ class SuperAdminIT {
 		assertThat(call("GET", "/api/platform/me", token, null).json().get("data").get("company").get("slug")
 			.asString()).isEqualTo(SLUG);
 
+		// Bugun ekrani: kod icindeki izin kontrolleri de admin sayar
+		JsonNode today = call("GET", "/api/daily-summary", token, null).json().get("data");
+		assertThat(today.has("production")).as(today.toString()).isTrue();
+		assertThat(today.has("orders")).isTrue();
+
 		Response customer = call("POST", "/api/customers", token, JSON.createObjectNode().put("name", "Girişte Açılan"));
 		assertThat(customer.status()).as(customer.body()).isEqualTo(201);
 		// sirketin kendi admini gorur; Olivamore gormez
