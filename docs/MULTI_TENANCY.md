@@ -232,7 +232,12 @@ ekranlari, rol rol akislar, yonetim ekranlari, kenar durumlar, yoklama). Acik: t
    sirketle (asagida "4. asamada yapilanlar").
 5. **Yapildi (2026-12-03):** Flutter: giris markasi, super admin ekranlari ve serit, sirket adi, yoklama
    ekranlari (asagida "5. asamada yapilanlar").
-6. Dokuman, ardindan onayla commit, sunucu sifirlama ve kurulum, APK.
+6. **Yapildi (2026-12-03):** push (API main, Flutter feat/java-api), sunucu sifirlandi ve kuruldu, 10 sirket demo
+   verisi (sunucuda 63 dk), APK 1.0.48.
+
+Bilinen: kapanista Spring Modulith olay kaydi `event_publication`'i sistem baglantisiyla (yalniz `platform`) arar,
+tablo sirket semasinda oldugu icin uyari yazar. Calisirken olaylar sirket kapsaminda yazilir, etkisi yok; olay
+kaydinin bakimi sirket sirket yapilmali (sonra).
 
 ### 1. asamada yapilanlar
 
