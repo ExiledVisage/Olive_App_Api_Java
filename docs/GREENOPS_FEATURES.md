@@ -119,6 +119,15 @@ yag = pirina kg x pirina yag % / 100; analitikte zeytin yag % ve pirina KPY orta
 
 **Flutter:** analiz formu zaten dinamik; `kpy` salt okunur gosterilir. Parti detayinda IAS ozeti.
 
+**IAS sayfasi ve partiler arasi gecmis (2026-12-03):** parti sayfasinin ustundeki IAS kutusu (asamalardan bagimsiz,
+yeri ayni) zeytin ve pirina degerlerini tablo halinde gosterir; satira dokununca o urunun sekmesiyle IAS sayfasi
+acilir (buyuk KPY, deger kutulari, bilesim cubugu, beklenen randiman ya da pirinada kalan yag). Olcum tam sayfa form;
+yeni olcum oncekinin yerine gecer, parti icinde gecmis tutulmaz. Partiden partiye degisim Analiz > IAS sekmesinde:
+`GET /api/analytics/ias?from&to` (yetki `analytics.view`, istege bagli `product_type_id`, `supplier_id`), randiman
+analizindeki partiler eskiden yeniye, her birinde gercek randiman, zeytin ve pirina okumasi (olculmemisse `null`) ve
+pirinada kalan yag (randimandaki pirina kg x pirina yag %); ozet olculen partilerden (zeytin sikilan kiloyla, pirina
+pirina kilosuyla agirlikli; gercek randiman zeytini olculen partilerden).
+
 ## 4. Tank seviyesi mm'den
 
 **Bugun:** tank analizi (asitlik olcumu) var; miktar olcumu yok, tank bakiyesi hareketlerden gelir.

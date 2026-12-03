@@ -41,6 +41,11 @@ class AnalyticsQueries {
 		Double oil, Double pomace, Double residue, Double acidity) {
 	}
 
+	/** IAS degeri (sayi ya da metin), partinin o urunde olculmus en son materyalinden. */
+	record IasAttribute(long batchId, String productKey, String attributeKey, BigDecimal valueDecimal,
+		String valueText) {
+	}
+
 	/** Iptal edilmemis siparisin kalemi. */
 	record ItemRow(long orderId, Long customerId, String companyName, String customerName, LocalDate orderDate,
 		Long finishedProductId, String productName, BigDecimal volumeLitre, long quantity) {
@@ -376,6 +381,48 @@ class AnalyticsQueries {
 			order by i.id
 			""").param("from", from).param("to", to).param("customer", customerId)
 			.param("product", finishedProductId).query(ItemRow.class).list();
+	}
+
+	Map<Long, String> batchCodes(List<Long> batchIds) {
+		if (batchIds.isEmpty()) {
+			return Map.of();
+		}
+		return jdbc.sql("select id, batch_code from production_batches where id in (:ids)").param("ids", batchIds)
+			.query((rs, n) -> Map.entry(rs.getLong(1), rs.getString(2))).list().stream()
+			.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+	}
+
+	/**
+	 * Partilerin IAS degerleri (docs/GREENOPS_FEATURES.md 3): zeytin ve pirinada, yag orani olan en son materyalin
+	 * yag orani, nem, KPY, asitlik, endustriyel randiman ve numune numarasi. Olcum malzemeye yazildigi icin bir
+	 * urunun butun degerleri ayni materyalden gelir.
+	 */
+	List<IasAttribute> iasAttributes(List<Long> batchIds) {
+		if (batchIds.isEmpty()) {
+			return List.of();
+		}
+		return jdbc.sql("""
+			with measured as (
+				select distinct on (m.production_batch_id, p.key) m.id, m.production_batch_id, p.key
+				from materials m
+				join production_product_types t on t.id = m.production_product_type_id
+				join production_products p on p.id = t.production_product_id
+				join material_attribute_values v on v.material_id = m.id
+				join production_product_attribute_definitions d
+					on d.id = v.production_product_attribute_definition_id
+				join attribute_definitions a on a.id = d.attribute_definition_id
+				where m.production_batch_id in (:ids) and p.key in ('olive', 'pomace')
+					and a.attribute_key = 'oil_ratio' and v.value_decimal is not null
+				order by m.production_batch_id, p.key, m.id desc
+			)
+			select s.production_batch_id as batch_id, s.key as product_key, a.attribute_key, v.value_decimal,
+				v.value_text
+			from measured s
+			join material_attribute_values v on v.material_id = s.id
+			join production_product_attribute_definitions d on d.id = v.production_product_attribute_definition_id
+			join attribute_definitions a on a.id = d.attribute_definition_id
+			where a.attribute_key in ('oil_ratio', 'moisture', 'kpy', 'acidity', 'industrial_yield', 'sample_no')
+			""").param("ids", batchIds).query(IasAttribute.class).list();
 	}
 
 }

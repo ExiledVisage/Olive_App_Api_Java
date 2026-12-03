@@ -63,6 +63,30 @@ interface AnalyticsResponse {
 	record ProductRow(Long finishedProductId, String name, @JsonUnwrapped OrderTotals totals) {
 	}
 
+	/** IAS sekmesi: partiler eskiden yeniye; ozet olculen partilerden. */
+	record Ias(IasSummary summary, List<IasBatch> batches) {
+	}
+
+	/**
+	 * Zeytin ortalamalari sikilan kiloyla, pirina KPY'si pirina kilosuyla agirlikli.
+	 *
+	 * @param yieldPct zeytini olculen partilerin gercek randimani (beklenen randimanla ayni partiler)
+	 */
+	record IasSummary(int batchCount, int oliveMeasured, int pomaceMeasured, Double oliveKpy, Double oliveOilRatio,
+		Double oliveMoisture, Double industrialYield, Double yieldPct, Double pomaceKpy, double pomaceOilKg) {
+	}
+
+	/** @param pomaceOilKg pirinada kalan yag: pirina kilosu x pirina yag orani */
+	record IasBatch(long batchId, String batchCode, LocalDateTime receivedAt, String supplierName,
+		String productTypeName, Double pressedKg, Double oilKg, Double yieldPct, Double pomaceKg, IasReading olive,
+		IasReading pomace, Double pomaceOilKg) {
+	}
+
+	/** Olculmemis urun {@code null}. */
+	record IasReading(Double oilRatio, Double moisture, Double kpy, Double acidity, Double industrialYield,
+		String sampleNo) {
+	}
+
 	record Report(Metric metric, Group group, String bucket, List<ReportRow> rows, String countUnit, Double total) {
 	}
 

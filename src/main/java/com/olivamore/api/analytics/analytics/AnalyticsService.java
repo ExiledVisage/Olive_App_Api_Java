@@ -2,6 +2,7 @@ package com.olivamore.api.analytics.analytics;
 
 import com.olivamore.api.analytics.analytics.AnalyticsQueries.BatchRow;
 import com.olivamore.api.analytics.analytics.AnalyticsQueries.CustomerNames;
+import com.olivamore.api.analytics.analytics.AnalyticsQueries.IasAttribute;
 import com.olivamore.api.analytics.analytics.AnalyticsQueries.ItemRow;
 import com.olivamore.api.analytics.analytics.AnalyticsResponse.BatchTotals;
 import com.olivamore.api.analytics.analytics.AnalyticsResponse.CustomerDetail;
@@ -10,6 +11,10 @@ import com.olivamore.api.analytics.analytics.AnalyticsResponse.CustomerRow;
 import com.olivamore.api.analytics.analytics.AnalyticsResponse.CustomerSlot;
 import com.olivamore.api.analytics.analytics.AnalyticsResponse.CustomerSummary;
 import com.olivamore.api.analytics.analytics.AnalyticsResponse.Customers;
+import com.olivamore.api.analytics.analytics.AnalyticsResponse.Ias;
+import com.olivamore.api.analytics.analytics.AnalyticsResponse.IasBatch;
+import com.olivamore.api.analytics.analytics.AnalyticsResponse.IasReading;
+import com.olivamore.api.analytics.analytics.AnalyticsResponse.IasSummary;
 import com.olivamore.api.analytics.analytics.AnalyticsResponse.OrderTotals;
 import com.olivamore.api.analytics.analytics.AnalyticsResponse.Period;
 import com.olivamore.api.analytics.analytics.AnalyticsResponse.ProductRow;
@@ -111,6 +116,85 @@ class AnalyticsService {
 			.toList());
 		suppliers.sort(descending(s -> s.totals().incomingKg()));
 		return new Suppliers(new SupplierSummary(totals(rows), suppliers.size()), suppliers);
+	}
+
+	// ---- IAS ---------------------------------------------------------------------------------
+
+	/** Araliktaki partilerin IAS degerleri ve gercek randimani; partiden partiye degisim icin eskiden yeniye. */
+	Ias ias(String from, String to, String productTypeId, String supplierId) {
+		Range range = Range.of(from, to);
+		ValidationErrors errors = new ValidationErrors();
+		Long type = existingId(errors, "product_type_id", productTypeId, "production_product_types");
+		Long supplier = existingId(errors, "supplier_id", supplierId, "suppliers");
+		errors.throwIfAny();
+
+		List<BatchRow> rows = new ArrayList<>(queries.batches(range, supplier, type, null));
+		rows.sort(Comparator.comparing(BatchRow::receivedAt, Comparator.nullsFirst(Comparator.naturalOrder()))
+			.thenComparing(BatchRow::batchId));
+		List<Long> ids = rows.stream().map(BatchRow::batchId).toList();
+		Map<Long, String> codes = queries.batchCodes(ids);
+		Map<String, Map<String, IasAttribute>> values = new LinkedHashMap<>();
+		for (IasAttribute a : queries.iasAttributes(ids)) {
+			values.computeIfAbsent(a.batchId() + "." + a.productKey(), k -> new LinkedHashMap<>())
+				.put(a.attributeKey(), a);
+		}
+		List<IasBatch> batches = rows.stream().map(row -> {
+			IasReading olive = reading(values.get(row.batchId() + ".olive"));
+			IasReading pomace = reading(values.get(row.batchId() + ".pomace"));
+			Double pomaceOil = pomace == null || row.pomace() == null ? null
+				: round(row.pomace() * pomace.oilRatio() / 100, 1);
+			return new IasBatch(row.batchId(), codes.get(row.batchId()), row.receivedAt(), row.supplierName(),
+				row.productTypeName(), row.pressed(), row.oil(), totals(List.of(row)).yieldPct(), row.pomace(),
+				olive, pomace, pomaceOil);
+		}).toList();
+
+		List<IasBatch> olives = batches.stream().filter(b -> b.olive() != null).toList();
+		List<IasBatch> pomaces = batches.stream().filter(b -> b.pomace() != null).toList();
+		List<Long> oliveIds = olives.stream().map(IasBatch::batchId).toList();
+		return new Ias(new IasSummary(batches.size(), olives.size(), pomaces.size(),
+			weighted(olives, b -> b.olive().kpy(), IasBatch::pressedKg),
+			weighted(olives, b -> b.olive().oilRatio(), IasBatch::pressedKg),
+			weighted(olives, b -> b.olive().moisture(), IasBatch::pressedKg),
+			weighted(olives, b -> b.olive().industrialYield(), IasBatch::pressedKg),
+			totals(rows.stream().filter(r -> oliveIds.contains(r.batchId())).toList()).yieldPct(),
+			weighted(pomaces, b -> b.pomace().kpy(), IasBatch::pomaceKg),
+			round(pomaces.stream().map(IasBatch::pomaceOilKg).filter(Objects::nonNull)
+				.mapToDouble(Double::doubleValue).sum(), 1)),
+			batches);
+	}
+
+	private static IasReading reading(Map<String, IasAttribute> values) {
+		if (values == null) {
+			return null;
+		}
+		IasAttribute sample = values.get("sample_no");
+		String sampleNo = sample == null || sample.valueText() == null || sample.valueText().isBlank() ? null
+			: sample.valueText();
+		return new IasReading(decimal(values, "oil_ratio"), decimal(values, "moisture"), decimal(values, "kpy"),
+			decimal(values, "acidity"), decimal(values, "industrial_yield"), sampleNo);
+	}
+
+	private static Double decimal(Map<String, IasAttribute> values, String key) {
+		IasAttribute a = values.get(key);
+		return a == null || a.valueDecimal() == null ? null : a.valueDecimal().doubleValue();
+	}
+
+	/** Degeri olan partilerin agirlikli ortalamasi; agirligi olmayan parti 1 sayilir. */
+	private static Double weighted(List<IasBatch> batches, Function<IasBatch, Double> value,
+		Function<IasBatch, Double> weight) {
+		double sum = 0;
+		double weights = 0;
+		for (IasBatch b : batches) {
+			Double v = value.apply(b);
+			if (v == null) {
+				continue;
+			}
+			Double w = weight.apply(b);
+			double ww = w == null || w <= 0 ? 1 : w;
+			sum += v * ww;
+			weights += ww;
+		}
+		return weights > 0 ? round(sum / weights, 2) : null;
 	}
 
 	// ---- musteriler -------------------------------------------------------------------

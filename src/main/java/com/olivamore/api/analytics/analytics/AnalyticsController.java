@@ -2,6 +2,7 @@ package com.olivamore.api.analytics.analytics;
 
 import com.olivamore.api.analytics.analytics.AnalyticsResponse.CustomerDetail;
 import com.olivamore.api.analytics.analytics.AnalyticsResponse.Customers;
+import com.olivamore.api.analytics.analytics.AnalyticsResponse.Ias;
 import com.olivamore.api.analytics.analytics.AnalyticsResponse.Report;
 import com.olivamore.api.analytics.analytics.AnalyticsResponse.Suppliers;
 import com.olivamore.api.analytics.analytics.AnalyticsResponse.Yield;
@@ -35,6 +36,14 @@ class AnalyticsController {
 		@RequestParam(name = "product_type_id", required = false) String productTypeId,
 		@RequestParam(name = "supplier_id", required = false) String supplierId) {
 		return DataResponse.of(analytics.yield(from, to, productTypeId, supplierId));
+	}
+
+	/** IAS sekmesi; {@code ?product_type_id=}, {@code ?supplier_id=} ile daraltilabilir. */
+	@GetMapping("/api/analytics/ias")
+	DataResponse<Ias> ias(@RequestParam(required = false) String from, @RequestParam(required = false) String to,
+		@RequestParam(name = "product_type_id", required = false) String productTypeId,
+		@RequestParam(name = "supplier_id", required = false) String supplierId) {
+		return DataResponse.of(analytics.ias(from, to, productTypeId, supplierId));
 	}
 
 	@GetMapping("/api/analytics/suppliers")
