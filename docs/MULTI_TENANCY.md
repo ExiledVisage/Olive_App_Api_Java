@@ -230,7 +230,8 @@ ekranlari, rol rol akislar, yonetim ekranlari, kenar durumlar, yoklama). Acik: t
    basina plan (docs/ATTENDANCE.md "Cok fabrika ve calisma duzenleri").
 4. **Yapildi (2026-12-03):** demo veri: 10 sirket, 12 fabrika, 1 Ekim - kurulum gunu akis, yoklama; testler iki
    sirketle (asagida "4. asamada yapilanlar").
-5. Flutter: giris markasi, super admin ekranlari ve serit, sirket adi, yoklama ekranlari, kenar durumlar.
+5. **Yapildi (2026-12-03):** Flutter: giris markasi, super admin ekranlari ve serit, sirket adi, yoklama
+   ekranlari (asagida "5. asamada yapilanlar").
 6. Dokuman, ardindan onayla commit, sunucu sifirlama ve kurulum, APK.
 
 ### 1. asamada yapilanlar
@@ -322,6 +323,24 @@ Karar (kullanici, 2026-12-03): tek fabrikali sirketin fabrikasi ilcenin adini ta
 - Testler: e-postalar `.test`; fabrika ayrimi ve iki fabrikali yoklama testleri Anadolu Zeytin Grubu ile; senaryolar
   yeni akisla (1 Ekim - 2026-11-06) yeniden kaydedildi. Test verisinin kurulumu ~9 dk (iki sirket, uc fabrika);
   sunucuda 10 sirket ~35-40 dk tahmini.
+
+### 5. asamada yapilanlar (Flutter, `feat/java-api` 35b22f5)
+
+Karar (kullanici, 2026-12-03): platform adi simdilik **Olive App** (giris ekrani ve telefondaki uygulama adi;
+uygulama kimligi `com.olivamore.tracking` ayni, guncellemeler surer). Super admin e-postasi
+`superadmin@olivetrack.app` simdilik ayni.
+
+- Kayit cagrisi kalkti. Giristen sonra sirkete girmemis super admin fabrika secmez, **Sirketler** ekranina gider:
+  sirketlerin fabrika ve kullanici sayisi, son giris; "Sirket ac" (sirket, kisa ad, ilk fabrika ve kodu, ilk
+  admin); sirket ayrintisi (fabrikalar, adminler, "Admin ekle", "Pasiflestir / Etkinlestir" onayla, denetim
+  kaydi); "Sirkete admin olarak gir".
+- Girince roller yenilenir (`super_admin` + `admin`), fabrika secimine gecilir; her ekranin ustunde sari serit
+  "Super admin · <sirket> icindesiniz" ve "Cik" (cikinca Sirketler'e doner).
+- Menu basliginda ve Ayarlar'da sirketin adi (`/api/platform/me`).
+- Yoklama plani kisiye: Sabit saatli / Esnek (haftalik hedef saat) / Ziyaret (ayda N); kisi raporunda esnek
+  haftalar (hedef, fazla, eksik) ve ziyaret / beklenen; listede duzen.
+- Kapi okuyucu sunucunun mesajini zaten gosteriyordu ("Ad bu fabrikada calismiyor", "Bu kart bu sirkete ait
+  degil").
 
 ## Surumden once sart
 
