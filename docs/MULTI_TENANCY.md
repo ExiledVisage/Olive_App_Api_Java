@@ -184,14 +184,14 @@ admin olarak girme (ustte serit, cikis). Pasif sirkete giris: "Sirketinizin hesa
 
 | Sirket | Kisa ad | Fabrikalar | Calisan |
 |---|---|---|---|
-| Olivamore | olivamore | Merkez | 8 |
-| Kaz Dagi Zeytin Atolyesi | kazdagi | Merkez | 8 |
-| Ege Sizma Yag Uretim | egesizma | Merkez | 8 |
-| Gemlik Yesil Dal | gemlikyesildal | Merkez | 8 |
-| Memecik Bahceleri | memecik | Merkez | 8 |
-| Korfez Tas Degirmen | korfeztas | Merkez | 8 |
-| Mordogan Zeytinevi | mordogan | Merkez | 8 |
-| Akhisar Domat Yaghanesi | akhisardomat | Merkez | 8 |
+| Olivamore | olivamore | Burhaniye | 8 |
+| Kaz Dagi Zeytin Atolyesi | kazdagi | Edremit | 8 |
+| Ege Sizma Yag Uretim | egesizma | Urla | 8 |
+| Gemlik Yesil Dal | gemlikyesildal | Gemlik | 8 |
+| Memecik Bahceleri | memecik | Germencik | 8 |
+| Korfez Tas Degirmen | korfeztas | Altinoluk | 8 |
+| Mordogan Zeytinevi | mordogan | Karaburun | 8 |
+| Akhisar Domat Yaghanesi | akhisardomat | Akhisar | 8 |
 | Milas Yayla Zeytin | milasyayla | Milas, Bodrum | 15 |
 | Anadolu Zeytin Grubu | anadoluzeytin | Ayvalik, Akhisar | 15 |
 
@@ -228,7 +228,8 @@ ekranlari, rol rol akislar, yonetim ekranlari, kenar durumlar, yoklama). Acik: t
    sirkete girme, denetim kaydi; herkese acik kayit kalkti (asagida "2. asamada yapilanlar").
 3. **Yapildi (2026-12-03):** yoklama: kartin fabrikada gecerliligi, plan turleri (sabit, esnek, ziyaret), fabrika
    basina plan (docs/ATTENDANCE.md "Cok fabrika ve calisma duzenleri").
-4. Demo veri: 10 sirket, 12 fabrika, 3 aylik akis, yoklama; testler iki sirketle.
+4. **Yapildi (2026-12-03):** demo veri: 10 sirket, 12 fabrika, 1 Ekim - kurulum gunu akis, yoklama; testler iki
+   sirketle (asagida "4. asamada yapilanlar").
 5. Flutter: giris markasi, super admin ekranlari ve serit, sirket adi, yoklama ekranlari, kenar durumlar.
 6. Dokuman, ardindan onayla commit, sunucu sifirlama ve kurulum, APK.
 
@@ -296,6 +297,31 @@ kalkti); sirketi ve ilk admini super admin acar, calisanlari sirketin admini (Ku
 Karar (kullanici, 2026-12-03): simdilik ilk giriste sifre degistirme zorunlu degil; demo hesaplarinin hepsi `123`.
 Uygulamadan acilan hesaplarda da en kisa sifre uzunlugu kaldirildi (kullanici ekle/duzenle, sirket acma, ek admin);
 yalniz sunucudaki super admin komutu en az 8 ister.
+
+### 4. asamada yapilanlar
+
+Karar (kullanici, 2026-12-03): tek fabrikali sirketin fabrikasi ilcenin adini tasir ("Merkez" degil).
+
+- `DemoCompanies`: 10 sirketin tanimi (ad, kisa ad, fabrikalar ve fabrika geneli mesai baslangici, urun markasi,
+  stok kodu oneki, tedarikci bolgesi, fazladan tank ve makine). Testler: Olivamore ve iki fabrikali Anadolu Zeytin
+  Grubu (`TEST_COMPANIES`); sunucu 10 sirket (`--seed`, istenirse `--companies=a,b`).
+- `master-data.sql` her sirkete ayni iskelet; kullanicilar ve Olivamore'un eski Ayvalik fabrikasi (tank 100) cikti.
+  `DemoCatalog` sirketin adlarini yazar (musteriler, tedarikciler ve araziler sirketin bolgesinden; urun ve tarif
+  adlarinda "Naturel Sizma" yerine sirketin markasi; pasif yedek tanklar; rotada olmayan yaprak ayirici makineleri).
+  Olivamore'un adlari aynen kalir (senaryolar).
+- `DemoStaff`: e-postalar `<is>@<kisa ad>.test`, sifre `123`. Tek fabrikada 8 kisi; iki fabrikada 15 (admin, genel
+  mudur, muhendis, danisman, iki fabrikada planlayici; her fabrikanin operatorleri, uretim, depo, bekcisi:
+  `uretim.milas@milasyayla.test`).
+- `FactoryCloner`: ikinci fabrikanin hatlari, asamalari, makineleri, tanklari, depolari ve kalite dokumanlari ilk
+  fabrikadan kopyalanir (id +1000). Akis (`DemoFactory`) her fabrikada ayri, o fabrikanin kapsaminda ve ekibiyle;
+  ikinci fabrikanin parti kodlari fabrika koduyla (`AKH-261001-01`).
+- `DemoAttendance`: fabrika geneli plan (sirketin saati), bekci Pzt-Cmt 07-16, muhendis esnek (haftalik 40 saat) ya
+  da kisiye ozel 09-18; iki fabrikali sirkette muhendis Pzt-Car ilk, Per-Cum ikinci fabrikada, planlayici gunlere
+  bolunmus, danisman her fabrikaya ayda 2 ziyaret, genel mudur esnek. Kayitlarda gec kalma, erken gelme, fazla
+  mesai, okutarak mola, hasat cumartesileri, unutulan cikis, devamsizlik; son gun yalniz 15:30'a kadarki girisler.
+- Testler: e-postalar `.test`; fabrika ayrimi ve iki fabrikali yoklama testleri Anadolu Zeytin Grubu ile; senaryolar
+  yeni akisla (1 Ekim - 2026-11-06) yeniden kaydedildi. Test verisinin kurulumu ~9 dk (iki sirket, uc fabrika);
+  sunucuda 10 sirket ~35-40 dk tahmini.
 
 ## Surumden once sart
 

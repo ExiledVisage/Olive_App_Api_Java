@@ -1,9 +1,9 @@
--- Demo fabrikanin tanim verisi: kullanicilar ve roller, urunler, hatlar ve asamalar, tanklar, tedarikciler,
--- musteriler, ambalaj, tarifler ve depolar. Stoklar sifirdan baslar; akisi DemoFactory API uzerinden yurutur.
--- created_at/updated_at yuklemeden sonra simulasyonun ilk gunune ayarlanir. Butun kullanicilarin sifresi 123.
--- Sirketin semasinda calisir (DemoDataSeeder); kullanicilar platform.users'a bu sirketle yazilir (MULTI_TENANCY).
--- Fabrikalar: verinin hepsi Merkez fabrikasinin (1); Ayvalik (2) yalniz bir tankla baslar. Fabrikanin tablolarina
--- yazilan satirlar app.factory_id'deki fabrikaya gider.
+-- Demo sirketin tanim verisi (her demo sirketin semasina ayni iskelet, docs/MULTI_TENANCY.md): roller, urunler,
+-- hatlar ve asamalar, tanklar, tedarikciler, musteriler, ambalaj, tarifler ve depolar. Stoklar sifirdan baslar;
+-- akisi DemoFactory API uzerinden yurutur. created_at/updated_at yuklemeden sonra simulasyonun ilk gunune ayarlanir.
+-- Calisanlar (DemoStaff), sirketin adlari (DemoCatalog: musteri, tedarikci, arazi, urun adlari, fazladan tank ve
+-- makine) ve ikinci fabrikanin tanimlari (FactoryCloner) seeder'da. Fabrikanin tablolarina yazilan satirlar ilk
+-- fabrikaya (1) gider.
 
 select set_config('app.factory_id', '1', false);
 
@@ -198,39 +198,6 @@ insert into role_permissions (role_id, permission_id) values
 	(6, 61),
 	(6, 69),
 	(7, 62);
-
-insert into users (id, name, email, password) values
-	(1, 'Olivamore Admin', 'admin@olivamore.com', '$2y$12$.1wjegORyxIF82qFmEsE7.rjgzakb4Lv3dY4FwMw0kNwQctzJWvFy'),
-	(2, 'Operator One', 'operator1@olivamore.com', '$2y$12$4eK3.QLh33TBKPvCysd7QOA/zxq4CemPZJFispLZPJ01aQJIpfajK'),
-	(3, 'Operator Two', 'operator2@olivamore.com', '$2y$12$hkCSxhvhWuYwLhO6b4yJRe.60105fGgd7pti19v60vH/t7uTx4bQi'),
-	(4, 'Production Planner', 'planner@olivamore.com', '$2y$12$i8UndbJvC1jpmqLoDBve5.4hUW3KdewlKnnnDOgtpPVOOhoQsLOGu'),
-	(5, 'Üretim İşçisi', 'uretim@olivamore.com', '$2y$12$rgXXsNrQQkmG3o8/0RCESubPH7RF.7xZvgE6KbWra/ePNTJPfRLMO'),
-	(6, 'Depo ve Sipariş', 'depo@olivamore.com', '$2y$12$IwKlKcLTse0bIBSl40a1.eebM1kLdvtUlXw4gy75v6Lr6XNRIBke6'),
-	(7, 'Gıda Mühendisi', 'muhendis@olivamore.com', '$2y$12$NDGImNySyOiw0CCyx4KvZuvG64iPL3vdzEzkLogWPyvAbetGAyHam'),
-	(8, 'Kapı Görevlisi', 'bekci@olivamore.com', '$2y$12$NDGImNySyOiw0CCyx4KvZuvG64iPL3vdzEzkLogWPyvAbetGAyHam');
-
-insert into user_roles (user_id, role_id) values
-	(1, 1),
-	(2, 2),
-	(3, 2),
-	(4, 3),
-	(5, 4),
-	(6, 5),
-	(7, 6),
-	(8, 7);
-
--- Admin (rolu) ve gida muhendisi (factory.all) butun fabrikalara girer; planlayici iki fabrikada.
-insert into factories (id, name, code) values
-	(2, 'Ayvalık', 'AYV');
-
-insert into user_factories (user_id, factory_id) values
-	(2, 1),
-	(3, 1),
-	(4, 1),
-	(4, 2),
-	(5, 1),
-	(6, 1),
-	(8, 1);
 
 insert into attribute_definitions (id, attribute_key, label, data_type, unit, description) values
 	(1, 'acidity', 'Asitlik', 'decimal', '%', 'Asitlik oranı'),
@@ -885,37 +852,32 @@ insert into finished_product_storage_slots (id, finished_product_storage_id, nam
 -- BRC/IFS dokuman kaydi (docs/QUALITY.md 4): temel liste; gozden gecirme tarihleri bugune gore
 insert into quality_documents (id, code, title, kind, clause, version, owner_user_id, status, review_months,
 	last_reviewed_at) values
-	(1, 'KYS-P-01', 'Doküman kontrol prosedürü', 'procedure', 'BRCGS 3.2', 'Rev 03', 7, 'active', 12, current_date - 120),
-	(2, 'KYS-P-02', 'İzlenebilirlik prosedürü', 'procedure', 'BRCGS 3.9', 'Rev 02', 7, 'active', 12, current_date - 300),
+	(1, 'KYS-P-01', 'Doküman kontrol prosedürü', 'procedure', 'BRCGS 3.2',
+		'Rev 03', null, 'active', 12, current_date - 120),
+	(2, 'KYS-P-02', 'İzlenebilirlik prosedürü', 'procedure', 'BRCGS 3.9',
+		'Rev 02', null, 'active', 12, current_date - 300),
 	(3, 'KYS-P-03', 'Geri çağırma ve olay yönetimi prosedürü', 'procedure', 'BRCGS 3.11',
-		'Rev 02', 7, 'active', 12, current_date - 400),
-	(4, 'KYS-P-04', 'İç denetim prosedürü', 'procedure', 'BRCGS 3.4', 'Rev 01', 7, 'active', 12, current_date - 200),
+		'Rev 02', null, 'active', 12, current_date - 400),
+	(4, 'KYS-P-04', 'İç denetim prosedürü', 'procedure', 'BRCGS 3.4', 'Rev 01', null, 'active', 12, current_date - 200),
 	(5, 'KYS-P-05', 'Tedarikçi onayı ve izleme prosedürü', 'procedure', 'BRCGS 3.5',
-		'Rev 02', 7, 'active', 12, current_date - 90),
+		'Rev 02', null, 'active', 12, current_date - 90),
 	(6, 'KYS-P-06', 'Müşteri şikayetleri prosedürü', 'procedure', 'BRCGS 3.10',
-		'Rev 01', 7, 'active', 12, current_date - 350),
+		'Rev 01', null, 'active', 12, current_date - 350),
 	(7, 'KYS-P-07', 'Düzeltici ve önleyici faaliyet prosedürü', 'procedure', 'BRCGS 3.7',
-		'Rev 01', 7, 'active', 12, current_date - 60),
-	(8, 'GG-PL-01', 'HACCP planı', 'plan', 'BRCGS 2', 'Rev 04', 7, 'active', 12, current_date - 150),
-	(9, 'GG-PL-02', 'Haşere kontrol planı', 'plan', 'BRCGS 4.14', 'Rev 02', 7, 'active', 12, current_date - 330),
-	(10, 'GG-PL-03', 'Temizlik planı', 'plan', 'BRCGS 4.11', 'Rev 03', 7, 'active', 6, current_date - 170),
+		'Rev 01', null, 'active', 12, current_date - 60),
+	(8, 'GG-PL-01', 'HACCP planı', 'plan', 'BRCGS 2', 'Rev 04', null, 'active', 12, current_date - 150),
+	(9, 'GG-PL-02', 'Haşere kontrol planı', 'plan', 'BRCGS 4.14', 'Rev 02', null, 'active', 12, current_date - 330),
+	(10, 'GG-PL-03', 'Temizlik planı', 'plan', 'BRCGS 4.11', 'Rev 03', null, 'active', 6, current_date - 170),
 	(11, 'GG-T-01', 'Cam ve kırılgan madde talimatı', 'instruction', 'BRCGS 4.9.3',
-		'Rev 02', 7, 'active', 12, current_date - 100),
-	(12, 'GG-T-02', 'Kalibrasyon talimatı', 'instruction', 'BRCGS 6.4', 'Rev 01', 7, 'active', 12, current_date - 40),
+		'Rev 02', null, 'active', 12, current_date - 100),
+	(12, 'GG-T-02', 'Kalibrasyon talimatı', 'instruction', 'BRCGS 6.4',
+		'Rev 01', null, 'active', 12, current_date - 40),
 	(13, 'GG-T-03', 'Dolum hattı hazırlık ve kontrol talimatı', 'instruction', 'BRCGS 6.1',
-		'Rev 01', 7, 'active', 12, current_date - 20),
+		'Rev 01', null, 'active', 12, current_date - 20),
 	(14, 'GG-F-01', 'Dolum ve ambalaj proses kontrol formu', 'form', 'BRCGS 6.1',
-		'Rev 01', 7, 'active', 24, current_date - 20),
+		'Rev 01', null, 'active', 24, current_date - 20),
 	(15, 'GG-PO-01', 'Gıda güvenliği ve kalite politikası', 'policy', 'BRCGS 1.1',
-		'Rev 02', 7, 'active', 12, current_date - 250),
-	(16, 'IK-P-01', 'Eğitim prosedürü', 'procedure', 'BRCGS 7.1', 'Rev 01', 7, 'active', 12, null);
-
--- Ayvalik fabrikasi
-select set_config('app.factory_id', '2', false);
-
-insert into storage_units (id, name, code, capacity, capacity_unit, is_blend_tank,
-	allow_multiple_production_product_types, allow_multiple_production_products, description, is_active, kind) values
-	(100, 'Dolum Tankı — Ayvalık', 'FILL-AYV-01', 3000.00, 'LITRE', false, false, false,
-		'Ayvalık fabrikasının dolum tankı', true, 'final');
+		'Rev 02', null, 'active', 12, current_date - 250),
+	(16, 'IK-P-01', 'Eğitim prosedürü', 'procedure', 'BRCGS 7.1', 'Rev 01', null, 'active', 12, null);
 
 select set_config('app.factory_id', '', false);

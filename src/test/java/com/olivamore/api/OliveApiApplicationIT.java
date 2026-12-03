@@ -52,7 +52,7 @@ class OliveApiApplicationIT {
 
 	@Test
 	void unknownRouteIsProblemDetail() {
-		String token = TestAuth.accessToken(ApiClient.http(port), "admin@olivamore.com");
+		String token = TestAuth.accessToken(ApiClient.http(port), "admin@olivamore.test");
 		Response response = get("/api/yok-boyle-bir-yer?search=%20a%20", token);
 		assertThat(response.status()).isEqualTo(404);
 		assertThat(response.body()).contains("\"detail\":\"The route api/yok-boyle-bir-yer could not be found.\"",
@@ -70,7 +70,7 @@ class OliveApiApplicationIT {
 	/** Grafana dashboard'undaki her sorgunun metrigi Prometheus ciktisinda var (is kurali reddi dahil). */
 	@Test
 	void dashboardQueriesUseExportedMetrics() throws IOException {
-		String token = TestAuth.accessToken(ApiClient.http(port), "admin@olivamore.com");
+		String token = TestAuth.accessToken(ApiClient.http(port), "admin@olivamore.test");
 		// tank 1 son tank: Bosalt is kuralina takilir
 		Response rejected = post("/api/storage-units/1/empty",
 			"{\"targets\": [{\"storage_unit_id\": 2, \"quantity\": 1}]}", token);

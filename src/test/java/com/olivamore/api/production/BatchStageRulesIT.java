@@ -228,7 +228,7 @@ class BatchStageRulesIT {
 	void plannerCannotCompleteAStage() {
 		long batch = batch();
 
-		Response r = api.as("planner@olivamore.com").patch(process(batch, 1),
+		Response r = api.as("planner@olivamore.test").patch(process(batch, 1),
 			Map.of("status", "completed", "operation_data", Map.of("quantity", 5000)));
 
 		assertThat(r.status()).isEqualTo(403);

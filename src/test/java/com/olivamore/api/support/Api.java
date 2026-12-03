@@ -14,7 +14,7 @@ import java.util.Map;
  */
 public final class Api {
 
-	public static final String ADMIN = "admin@olivamore.com";
+	public static final String ADMIN = "admin@olivamore.test";
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();
 

@@ -96,10 +96,18 @@ class QualityIT {
 
 		LocalDate last = jdbc.queryForObject("select max(received_at)::date from production_batches", LocalDate.class);
 		String range = "from=" + last.minusMonths(6).withDayOfMonth(1) + "&to=" + last;
+		// sizma sinifi analizi olan tedarikciler, en cok teslim eden once
 		String ids = String.join(",", jdbc.queryForList("""
-			select supplier_id::text from production_batches where parent_batch_id is null and supplier_id is not null
-				and received_at >= ?::date
-			group by supplier_id order by sum(quantity_kg) desc limit 2
+			select b.supplier_id::text from production_batches b
+			where b.parent_batch_id is null and b.supplier_id is not null and b.received_at >= ?::date
+				and b.supplier_id in (select p.supplier_id from production_batches p
+					join materials m on m.production_batch_id = p.id
+					join material_attribute_values v on v.material_id = m.id
+					join production_product_attribute_definitions d
+						on d.id = v.production_product_attribute_definition_id
+					join attribute_definitions a on a.id = d.attribute_definition_id
+					where a.attribute_key = 'oil_class' and v.value_text = 'extra_virgin')
+			group by b.supplier_id order by sum(b.quantity_kg) desc limit 2
 			""", String.class, last.minusMonths(6).withDayOfMonth(1)));
 		JsonNode values = data(api.get("/api/analytics/compare/supplier?ids=" + ids + "&metrics=extra_virgin_pct,"
 			+ "avg_peroxide,avg_k232&" + range)).get("items").get(0).get("values");
@@ -149,7 +157,7 @@ class QualityIT {
 			"air_checked", true, "previous_product_cleared", true)).status()).isEqualTo(422);
 
 		long checkId = off.get("checks").get(1).get("id").asLong();
-		assertThat(api.as("depo@olivamore.com").delete("/api/filling-checks/" + checkId).status()).isEqualTo(403);
+		assertThat(api.as("depo@olivamore.test").delete("/api/filling-checks/" + checkId).status()).isEqualTo(403);
 		assertThat(data(api.delete("/api/filling-checks/" + checkId)).get("checks")).hasSize(1);
 	}
 
@@ -196,14 +204,22 @@ class QualityIT {
 
 	@Test
 	void deliveryTraceReachesTanksAndFillingsAndDrillPassesInTime() {
+		// yagi tanka girip giristen sonraki aktarmalardan (kac adim olursa) gecerek bir dolum kosusuna ulasan ilk
+		// teslimat (RecallTrace'in kurali)
 		long delivery = jdbc.queryForObject("""
-			select b.id from production_batches b
-			join materials m on m.production_batch_id in (select id from production_batches c
-				where c.id = b.id or c.parent_batch_id = b.id)
-			join storage_movements e on e.source_material_id = m.id
-			join storage_movements o on o.material_id = e.material_id and o.finished_product_run_id is not null
-				and o.moved_at >= e.moved_at
-			where b.parent_batch_id is null order by b.id limit 1
+			with recursive lineage (delivery, material, entered) as (
+				select coalesce(b.parent_batch_id, b.id), e.material_id, min(e.moved_at) from production_batches b
+				join materials m on m.production_batch_id = b.id
+				join storage_movements e on e.source_material_id = m.id and e.material_id is not null
+				group by 1, 2
+				union
+				select l.delivery, t.material_id, t.moved_at from lineage l
+				join storage_movements t on t.source_material_id = l.material and t.movement_type = 'TRANSFER_IN'
+					and t.material_id is not null and t.moved_at >= l.entered
+			)
+			select min(l.delivery) from lineage l
+			join storage_movements o on o.material_id = l.material and o.finished_product_run_id is not null
+				and o.moved_at >= l.entered
 			""", Long.class);
 		JsonNode detail = data(api.post("/api/quality/recalls", Map.of("kind", "drill", "source_type", "delivery",
 			"source_id", delivery, "reason", "Altı aylık izlenebilirlik tatbikatı")));
@@ -264,9 +280,9 @@ class QualityIT {
 
 	@Test
 	void permissions() {
-		Api engineer = api.as("muhendis@olivamore.com");
-		Api operator = api.as("operator1@olivamore.com");
-		Api warehouse = api.as("depo@olivamore.com");
+		Api engineer = api.as("muhendis@olivamore.test");
+		Api operator = api.as("operator1@olivamore.test");
+		Api warehouse = api.as("depo@olivamore.test");
 
 		assertThat(engineer.get("/api/quality/readiness").status()).isEqualTo(200);
 		assertThat(operator.get("/api/quality/readiness").status()).isEqualTo(403);
@@ -275,7 +291,8 @@ class QualityIT {
 		long run = jdbc.queryForObject("select id from finished_product_runs where status = 'completed' limit 1",
 			Long.class);
 		assertThat(warehouse.get("/api/finished-product-runs/" + run + "/filling-checks").status()).isEqualTo(200);
-		assertThat(api.as("uretim@olivamore.com").get("/api/finished-product-runs/" + run + "/filling-checks").status())
+		assertThat(api.as("uretim@olivamore.test").get("/api/finished-product-runs/" + run + "/filling-checks")
+			.status())
 			.isEqualTo(403);
 	}
 

@@ -249,7 +249,7 @@
     "status" : 201,
     "response" : {
       "data" : {
-        "id" : 101,
+        "id" : 16,
         "name" : "Test Tank",
         "code" : "TEST-TANK-1",
         "capacity" : 1000.56,
@@ -273,8 +273,8 @@
         "attribute_rules" : [ ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:21Z",
+        "updated_at" : "2026-12-03T00:22:21Z"
       }
     },
     "save" : [ "T", "data.id" ]
@@ -295,7 +295,7 @@
     "status" : 201,
     "response" : {
       "data" : {
-        "id" : 102,
+        "id" : 17,
         "name" : "Blend",
         "code" : "TEST-TANK-2",
         "capacity" : 2500.0,
@@ -319,8 +319,8 @@
         "attribute_rules" : [ ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:22Z",
+        "updated_at" : "2026-12-03T00:22:22Z"
       }
     },
     "save" : [ "T2", "data.id" ]
@@ -332,7 +332,7 @@
     "status" : 200,
     "response" : {
       "data" : {
-        "id" : 101,
+        "id" : 16,
         "name" : "Test Tank",
         "code" : "TEST-TANK-1",
         "capacity" : 1000.56,
@@ -356,8 +356,8 @@
         "attribute_rules" : [ ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:21Z",
+        "updated_at" : "2026-12-03T00:22:21Z"
       }
     },
     "save" : null
@@ -386,7 +386,7 @@
     "status" : 200,
     "response" : {
       "data" : {
-        "id" : 101,
+        "id" : 16,
         "name" : "Test Tank 2",
         "code" : "TEST-TANK-1",
         "capacity" : 1500.0,
@@ -410,8 +410,8 @@
         "attribute_rules" : [ ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:21Z",
+        "updated_at" : "2026-12-03T00:22:22Z"
       }
     },
     "save" : null
@@ -423,7 +423,7 @@
     "status" : 200,
     "response" : {
       "data" : {
-        "id" : 101,
+        "id" : 16,
         "name" : "Test Tank 2",
         "code" : "TEST-TANK-1",
         "capacity" : 1500.0,
@@ -447,8 +447,8 @@
         "attribute_rules" : [ ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:21Z",
+        "updated_at" : "2026-12-03T00:22:22Z"
       }
     },
     "save" : null
@@ -481,7 +481,7 @@
     "status" : 200,
     "response" : {
       "data" : {
-        "id" : 101,
+        "id" : 16,
         "name" : "Test Tank 2",
         "code" : "TEST-TANK-1",
         "capacity" : 1500.0,
@@ -505,8 +505,8 @@
         "attribute_rules" : [ ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:21Z",
+        "updated_at" : "2026-12-03T00:22:22Z"
       }
     },
     "save" : null
@@ -559,7 +559,7 @@
     "status" : 200,
     "response" : {
       "data" : {
-        "id" : 101,
+        "id" : 16,
         "name" : "Test Tank 2",
         "code" : "TEST-TANK-1",
         "capacity" : 1500.0,
@@ -583,8 +583,8 @@
         "attribute_rules" : [ ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:21Z",
+        "updated_at" : "2026-12-03T00:22:22Z"
       }
     },
     "save" : null
@@ -652,7 +652,7 @@
     "status" : 200,
     "response" : {
       "data" : {
-        "id" : 101,
+        "id" : 16,
         "name" : "Test Tank 2",
         "code" : "TEST-TANK-1",
         "capacity" : 1500.0,
@@ -673,7 +673,7 @@
         "filled_litre" : 0,
         "allowed_production_products" : [ {
           "id" : 17,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 2,
           "production_product" : {
             "id" : 2,
@@ -681,11 +681,11 @@
             "name" : "Zeytinyağı",
             "description" : "İşlenmiş zeytinyağı ürünü"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         }, {
           "id" : 18,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 1,
           "production_product" : {
             "id" : 1,
@@ -693,15 +693,15 @@
             "name" : "Zeytin",
             "description" : "Ham zeytin ürünü"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "allowed_production_product_types" : [ ],
         "attribute_rules" : [ ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:21Z",
+        "updated_at" : "2026-12-03T00:22:22Z"
       }
     },
     "save" : null
@@ -715,7 +715,7 @@
     "status" : 200,
     "response" : {
       "data" : {
-        "id" : 101,
+        "id" : 16,
         "name" : "Test Tank 2",
         "code" : "TEST-TANK-1",
         "capacity" : 1500.0,
@@ -736,7 +736,7 @@
         "filled_litre" : 0,
         "allowed_production_products" : [ {
           "id" : 17,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 2,
           "production_product" : {
             "id" : 2,
@@ -744,11 +744,11 @@
             "name" : "Zeytinyağı",
             "description" : "İşlenmiş zeytinyağı ürünü"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         }, {
           "id" : 19,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 4,
           "production_product" : {
             "id" : 4,
@@ -756,15 +756,15 @@
             "name" : "Meyve Katkısı",
             "description" : "Zeytinyağına aroma/katkı amaçlı eklenen meyve bazlı ürünler"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "allowed_production_product_types" : [ ],
         "attribute_rules" : [ ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:21Z",
+        "updated_at" : "2026-12-03T00:22:22Z"
       }
     },
     "save" : null
@@ -796,7 +796,7 @@
     "status" : 200,
     "response" : {
       "data" : {
-        "id" : 101,
+        "id" : 16,
         "name" : "Test Tank 2",
         "code" : "TEST-TANK-1",
         "capacity" : 1500.0,
@@ -817,7 +817,7 @@
         "filled_litre" : 0,
         "allowed_production_products" : [ {
           "id" : 17,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 2,
           "production_product" : {
             "id" : 2,
@@ -825,11 +825,11 @@
             "name" : "Zeytinyağı",
             "description" : "İşlenmiş zeytinyağı ürünü"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         }, {
           "id" : 19,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 4,
           "production_product" : {
             "id" : 4,
@@ -837,12 +837,12 @@
             "name" : "Meyve Katkısı",
             "description" : "Zeytinyağına aroma/katkı amaçlı eklenen meyve bazlı ürünler"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "allowed_production_product_types" : [ {
           "id" : 15,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_type_id" : 3,
           "production_product_type" : {
             "id" : 3,
@@ -853,11 +853,11 @@
             "unit" : "KG",
             "production_product" : null
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         }, {
           "id" : 16,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_type_id" : 4,
           "production_product_type" : {
             "id" : 4,
@@ -868,14 +868,14 @@
             "unit" : "KG",
             "production_product" : null
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "attribute_rules" : [ ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:21Z",
+        "updated_at" : "2026-12-03T00:22:22Z"
       }
     },
     "save" : null
@@ -889,7 +889,7 @@
     "status" : 200,
     "response" : {
       "data" : {
-        "id" : 101,
+        "id" : 16,
         "name" : "Test Tank 2",
         "code" : "TEST-TANK-1",
         "capacity" : 1500.0,
@@ -910,7 +910,7 @@
         "filled_litre" : 0,
         "allowed_production_products" : [ {
           "id" : 17,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 2,
           "production_product" : {
             "id" : 2,
@@ -918,11 +918,11 @@
             "name" : "Zeytinyağı",
             "description" : "İşlenmiş zeytinyağı ürünü"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         }, {
           "id" : 19,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 4,
           "production_product" : {
             "id" : 4,
@@ -930,12 +930,12 @@
             "name" : "Meyve Katkısı",
             "description" : "Zeytinyağına aroma/katkı amaçlı eklenen meyve bazlı ürünler"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "allowed_production_product_types" : [ {
           "id" : 16,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_type_id" : 4,
           "production_product_type" : {
             "id" : 4,
@@ -946,14 +946,14 @@
             "unit" : "KG",
             "production_product" : null
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "attribute_rules" : [ ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:21Z",
+        "updated_at" : "2026-12-03T00:22:22Z"
       }
     },
     "save" : null
@@ -1136,7 +1136,7 @@
     "status" : 200,
     "response" : {
       "data" : {
-        "id" : 101,
+        "id" : 16,
         "name" : "Test Tank 2",
         "code" : "TEST-TANK-1",
         "capacity" : 1500.0,
@@ -1157,7 +1157,7 @@
         "filled_litre" : 0,
         "allowed_production_products" : [ {
           "id" : 17,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 2,
           "production_product" : {
             "id" : 2,
@@ -1165,11 +1165,11 @@
             "name" : "Zeytinyağı",
             "description" : "İşlenmiş zeytinyağı ürünü"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         }, {
           "id" : 19,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 4,
           "production_product" : {
             "id" : 4,
@@ -1177,12 +1177,12 @@
             "name" : "Meyve Katkısı",
             "description" : "Zeytinyağına aroma/katkı amaçlı eklenen meyve bazlı ürünler"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "allowed_production_product_types" : [ {
           "id" : 16,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_type_id" : 4,
           "production_product_type" : {
             "id" : 4,
@@ -1193,12 +1193,12 @@
             "unit" : "KG",
             "production_product" : null
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "attribute_rules" : [ {
           "id" : 9,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_attribute_definition_id" : 4,
           "min_value_decimal" : null,
           "max_value_decimal" : 0.8,
@@ -1216,11 +1216,11 @@
             "sort_order" : 1,
             "description" : "Asitlik oranı"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         }, {
           "id" : 10,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_attribute_definition_id" : 2,
           "min_value_decimal" : 0.1235,
           "max_value_decimal" : null,
@@ -1238,13 +1238,13 @@
             "sort_order" : 2,
             "description" : "Nem oranı"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:21Z",
+        "updated_at" : "2026-12-03T00:22:22Z"
       }
     },
     "save" : null
@@ -1266,7 +1266,7 @@
     "status" : 200,
     "response" : {
       "data" : {
-        "id" : 101,
+        "id" : 16,
         "name" : "Test Tank 2",
         "code" : "TEST-TANK-1",
         "capacity" : 1500.0,
@@ -1287,7 +1287,7 @@
         "filled_litre" : 0,
         "allowed_production_products" : [ {
           "id" : 17,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 2,
           "production_product" : {
             "id" : 2,
@@ -1295,11 +1295,11 @@
             "name" : "Zeytinyağı",
             "description" : "İşlenmiş zeytinyağı ürünü"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         }, {
           "id" : 19,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 4,
           "production_product" : {
             "id" : 4,
@@ -1307,12 +1307,12 @@
             "name" : "Meyve Katkısı",
             "description" : "Zeytinyağına aroma/katkı amaçlı eklenen meyve bazlı ürünler"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "allowed_production_product_types" : [ {
           "id" : 16,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_type_id" : 4,
           "production_product_type" : {
             "id" : 4,
@@ -1323,12 +1323,12 @@
             "unit" : "KG",
             "production_product" : null
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "attribute_rules" : [ {
           "id" : 10,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_attribute_definition_id" : 2,
           "min_value_decimal" : 0.1235,
           "max_value_decimal" : null,
@@ -1346,11 +1346,11 @@
             "sort_order" : 2,
             "description" : "Nem oranı"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         }, {
           "id" : 11,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_attribute_definition_id" : 3,
           "min_value_decimal" : 10.0,
           "max_value_decimal" : 30.0,
@@ -1368,13 +1368,13 @@
             "sort_order" : 3,
             "description" : "Yağ oranı"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:21Z",
+        "updated_at" : "2026-12-03T00:22:22Z"
       }
     },
     "save" : null
@@ -1406,7 +1406,7 @@
     "status" : 200,
     "response" : {
       "data" : {
-        "id" : 101,
+        "id" : 16,
         "name" : "Test Tank 2",
         "code" : "TEST-TANK-1",
         "capacity" : 1500.0,
@@ -1427,7 +1427,7 @@
         "filled_litre" : 0,
         "allowed_production_products" : [ {
           "id" : 17,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 2,
           "production_product" : {
             "id" : 2,
@@ -1435,11 +1435,11 @@
             "name" : "Zeytinyağı",
             "description" : "İşlenmiş zeytinyağı ürünü"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         }, {
           "id" : 19,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_id" : 4,
           "production_product" : {
             "id" : 4,
@@ -1447,12 +1447,12 @@
             "name" : "Meyve Katkısı",
             "description" : "Zeytinyağına aroma/katkı amaçlı eklenen meyve bazlı ürünler"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "allowed_production_product_types" : [ {
           "id" : 16,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_type_id" : 4,
           "production_product_type" : {
             "id" : 4,
@@ -1463,12 +1463,12 @@
             "unit" : "KG",
             "production_product" : null
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "attribute_rules" : [ {
           "id" : 10,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_attribute_definition_id" : 2,
           "min_value_decimal" : 0.1235,
           "max_value_decimal" : null,
@@ -1486,11 +1486,11 @@
             "sort_order" : 2,
             "description" : "Nem oranı"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         }, {
           "id" : 11,
-          "storage_unit_id" : 101,
+          "storage_unit_id" : 16,
           "production_product_attribute_definition_id" : 3,
           "min_value_decimal" : 10.0,
           "max_value_decimal" : 30.0,
@@ -1508,13 +1508,13 @@
             "sort_order" : 3,
             "description" : "Yağ oranı"
           },
-          "created_at" : "2026-12-02T02:50:13Z",
-          "updated_at" : "2026-12-02T02:50:13Z"
+          "created_at" : "2026-12-03T00:22:22Z",
+          "updated_at" : "2026-12-03T00:22:22Z"
         } ],
         "balances" : [ ],
         "current_materials" : [ ],
-        "created_at" : "2026-12-02T02:50:13Z",
-        "updated_at" : "2026-12-02T02:50:13Z"
+        "created_at" : "2026-12-03T00:22:21Z",
+        "updated_at" : "2026-12-03T00:22:22Z"
       }
     },
     "save" : null
@@ -1525,21 +1525,7 @@
     "body" : null,
     "status" : 200,
     "response" : {
-      "data" : [ {
-        "id" : 71,
-        "storage_unit_id" : 15,
-        "production_product_id" : 2,
-        "current_quantity" : 5450.2,
-        "unit" : "KG",
-        "production_product" : {
-          "id" : 2,
-          "key" : "olive_oil",
-          "name" : "Zeytinyağı",
-          "description" : "İşlenmiş zeytinyağı ürünü"
-        },
-        "created_at" : "2025-12-27T06:55:00Z",
-        "updated_at" : "2026-10-23T07:02:00Z"
-      } ]
+      "data" : [ ]
     },
     "save" : null
   }, {
@@ -1575,170 +1561,12 @@
     "body" : null,
     "status" : 200,
     "response" : {
-      "content" : [ {
-        "id" : 466,
-        "storage_unit_id" : 15,
-        "material_id" : 399,
-        "source_material_id" : 113,
-        "batch_process_id" : null,
-        "finished_product_run_id" : null,
-        "counterparty_storage_unit_id" : 8,
-        "source_type" : "INTERNAL_TRANSFER",
-        "movement_type" : "TRANSFER_IN",
-        "transfer_reference" : "TRF-20251230070900-00001H",
-        "quantity" : 3421.42,
-        "unit" : "KG",
-        "note" : "Tank aktarımı",
-        "moved_at" : "2025-12-30T07:09:00Z",
-        "material" : {
-          "id" : 399,
-          "production_batch_id" : null,
-          "production_product_type_id" : 3,
-          "parent_material_id" : null,
-          "origin_type" : "TANK",
-          "quantity" : 5450.2,
-          "unit" : "KG",
-          "status" : "active",
-          "current_location_type" : "storage_unit",
-          "current_location_id" : 15,
-          "source_production_stage_id" : null,
-          "created_by_batch_process_id" : null,
-          "closed_by_batch_process_id" : null,
-          "note" : null,
-          "production_product_type" : {
-            "id" : 3,
-            "production_product_id" : 2,
-            "name" : "Gemlik Zeytinyağı",
-            "code" : "OLIVE_OIL_GEMLIK",
-            "type" : "gemlik",
-            "unit" : "KG",
-            "density_kg_per_litre" : 0.916,
-            "production_product" : {
-              "id" : 2,
-              "key" : "olive_oil",
-              "name" : "Zeytinyağı",
-              "description" : "İşlenmiş zeytinyağı ürünü"
-            }
-          },
-          "attribute_values" : [ {
-            "id" : 1089,
-            "material_id" : 399,
-            "production_product_attribute_definition_id" : 4,
-            "value_boolean" : null,
-            "value_integer" : null,
-            "value_decimal" : 0.296,
-            "value_text" : null,
-            "value_json" : null,
-            "definition" : {
-              "id" : 4,
-              "production_product_id" : 2,
-              "attribute_key" : "acidity",
-              "label" : "Asitlik",
-              "data_type" : "decimal",
-              "unit" : "%",
-              "is_required" : false,
-              "sort_order" : 1,
-              "description" : "Asitlik oranı"
-            },
-            "created_at" : "2025-12-27T06:55:00Z",
-            "updated_at" : "2026-10-23T07:02:00Z"
-          } ],
-          "created_at" : "2025-12-27T06:55:00Z",
-          "updated_at" : "2026-10-23T07:02:00Z"
-        },
-        "batch_process" : null,
-        "counterparty_storage_unit" : {
-          "id" : 8,
-          "name" : "Gemlik Toplama Tankı",
-          "code" : "TOPLAMA-GEM-01"
-        },
-        "created_at" : "2025-12-30T07:09:00Z",
-        "updated_at" : "2025-12-30T07:09:00Z"
-      }, {
-        "id" : 438,
-        "storage_unit_id" : 15,
-        "material_id" : 399,
-        "source_material_id" : 113,
-        "batch_process_id" : null,
-        "finished_product_run_id" : null,
-        "counterparty_storage_unit_id" : 8,
-        "source_type" : "INTERNAL_TRANSFER",
-        "movement_type" : "TRANSFER_IN",
-        "transfer_reference" : "TRF-20251227065500-00001E",
-        "quantity" : 2028.78,
-        "unit" : "KG",
-        "note" : "Tank aktarımı",
-        "moved_at" : "2025-12-27T06:55:00Z",
-        "material" : {
-          "id" : 399,
-          "production_batch_id" : null,
-          "production_product_type_id" : 3,
-          "parent_material_id" : null,
-          "origin_type" : "TANK",
-          "quantity" : 5450.2,
-          "unit" : "KG",
-          "status" : "active",
-          "current_location_type" : "storage_unit",
-          "current_location_id" : 15,
-          "source_production_stage_id" : null,
-          "created_by_batch_process_id" : null,
-          "closed_by_batch_process_id" : null,
-          "note" : null,
-          "production_product_type" : {
-            "id" : 3,
-            "production_product_id" : 2,
-            "name" : "Gemlik Zeytinyağı",
-            "code" : "OLIVE_OIL_GEMLIK",
-            "type" : "gemlik",
-            "unit" : "KG",
-            "density_kg_per_litre" : 0.916,
-            "production_product" : {
-              "id" : 2,
-              "key" : "olive_oil",
-              "name" : "Zeytinyağı",
-              "description" : "İşlenmiş zeytinyağı ürünü"
-            }
-          },
-          "attribute_values" : [ {
-            "id" : 1089,
-            "material_id" : 399,
-            "production_product_attribute_definition_id" : 4,
-            "value_boolean" : null,
-            "value_integer" : null,
-            "value_decimal" : 0.296,
-            "value_text" : null,
-            "value_json" : null,
-            "definition" : {
-              "id" : 4,
-              "production_product_id" : 2,
-              "attribute_key" : "acidity",
-              "label" : "Asitlik",
-              "data_type" : "decimal",
-              "unit" : "%",
-              "is_required" : false,
-              "sort_order" : 1,
-              "description" : "Asitlik oranı"
-            },
-            "created_at" : "2025-12-27T06:55:00Z",
-            "updated_at" : "2026-10-23T07:02:00Z"
-          } ],
-          "created_at" : "2025-12-27T06:55:00Z",
-          "updated_at" : "2026-10-23T07:02:00Z"
-        },
-        "batch_process" : null,
-        "counterparty_storage_unit" : {
-          "id" : 8,
-          "name" : "Gemlik Toplama Tankı",
-          "code" : "TOPLAMA-GEM-01"
-        },
-        "created_at" : "2025-12-27T06:55:00Z",
-        "updated_at" : "2025-12-27T06:55:00Z"
-      } ],
+      "content" : [ ],
       "page" : {
         "size" : 5,
         "number" : 1,
-        "total_elements" : 7,
-        "total_pages" : 2
+        "total_elements" : 0,
+        "total_pages" : 0
       }
     },
     "save" : null
@@ -1792,13 +1620,8 @@
     "method" : "DELETE",
     "path" : "/api/storage-units/15",
     "body" : null,
-    "status" : 422,
-    "response" : {
-      "detail" : "'REZERV-GEM-01' tankında 1 aktif materyal var; silinemez. Önce tankı boşaltın.",
-      "instance" : "/api/storage-units/15",
-      "status" : 422,
-      "title" : "Unprocessable Content"
-    },
+    "status" : 204,
+    "response" : null,
     "save" : null
   }, {
     "name" : "hareketli tanki sil",
@@ -1836,8 +1659,8 @@
     "body" : null,
     "status" : 404,
     "response" : {
-      "detail" : "StorageUnit 102 not found.",
-      "instance" : "/api/storage-units/102",
+      "detail" : "StorageUnit 17 not found.",
+      "instance" : "/api/storage-units/17",
       "status" : 404,
       "title" : "Not Found"
     },

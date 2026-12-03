@@ -190,7 +190,7 @@ class FillingRulesIT {
 	void plannerCannotPlanARun() {
 		long tank = tank(Map.of(GEMLIK, "100"), "0.3");
 
-		Response r = api.as("planner@olivamore.com").post("/api/finished-product-runs",
+		Response r = api.as("planner@olivamore.test").post("/api/finished-product-runs",
 			Map.of("finished_product_id", GEMLIK_03, "quantity", 1, "source", Map.of("storage_unit_id", tank)));
 
 		assertThat(r.status()).isEqualTo(403);

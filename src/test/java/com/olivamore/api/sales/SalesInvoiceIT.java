@@ -179,8 +179,8 @@ class SalesInvoiceIT {
 
 		assertThat(api.get("/api/invoices/999999").status()).isEqualTo(404);
 		assertThat(api.post("/api/orders/999999/invoice", Map.of()).status()).isEqualTo(404);
-		assertThat(api.as("operator1@olivamore.com").get("/api/invoices").status()).isEqualTo(403);
-		assertThat(api.as("operator1@olivamore.com").post("/api/orders/1/invoice", Map.of()).status())
+		assertThat(api.as("operator1@olivamore.test").get("/api/invoices").status()).isEqualTo(403);
+		assertThat(api.as("operator1@olivamore.test").post("/api/orders/1/invoice", Map.of()).status())
 			.isEqualTo(403);
 	}
 

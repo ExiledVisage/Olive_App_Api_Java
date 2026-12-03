@@ -176,7 +176,7 @@ class CompareIT {
 		String ids = top("supplier", 2);
 		jdbc.update("delete from role_permissions where role_id = 6 and permission_id = 58");
 		try {
-			Api engineer = api.as("muhendis@olivamore.com");
+			Api engineer = api.as("muhendis@olivamore.test");
 			JsonNode result = data(engineer.get("/api/analytics/compare/supplier?ids=" + ids + "&" + range));
 			List<String> subjects = new ArrayList<>();
 			data(engineer.get("/api/analytics/compare")).forEach(s -> subjects.add(s.get("key").asString()));

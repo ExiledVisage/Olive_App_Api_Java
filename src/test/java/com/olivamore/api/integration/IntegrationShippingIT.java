@@ -141,7 +141,7 @@ class IntegrationShippingIT {
 			"order_date", "2026-11-27", "items", List.of(Map.of("finished_product_id", 4, "quantity", 1)))))
 			.get("id").asLong();
 		assertRule(api.get(label(order)), "Bu sipariş bir pazar yerinden gelmedi; etiket yok.");
-		assertThat(api.as("operator1@olivamore.com").get(label(order)).status()).isEqualTo(403);
+		assertThat(api.as("operator1@olivamore.test").get(label(order)).status()).isEqualTo(403);
 	}
 
 	private FakeTrendyol.Line line(long lineId, int quantity) {

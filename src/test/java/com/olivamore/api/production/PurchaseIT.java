@@ -31,8 +31,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class PurchaseIT {
 
-	private static final String WORKER = "uretim@olivamore.com";
-	private static final String PLANNER = "planner@olivamore.com";
+	private static final String WORKER = "uretim@olivamore.test";
+	private static final String PLANNER = "planner@olivamore.test";
 
 	private final AtomicInteger codes = new AtomicInteger();
 

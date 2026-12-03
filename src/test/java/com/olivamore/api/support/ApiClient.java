@@ -26,7 +26,7 @@ public final class ApiClient {
 
 	}
 
-	/** Demo verinin fabrikasi (Merkez); istekte {@code X-Factory-Id} verilirse o gecerli. */
+	/** Demo sirketinin (Olivamore) fabrikasi (Burhaniye); istekte {@code X-Factory-Id} verilirse o gecerli. */
 	public static final String FACTORY_HEADER = "X-Factory-Id";
 	public static final long MAIN_FACTORY = 1;
 
@@ -42,7 +42,7 @@ public final class ApiClient {
 		return call(http, method, path, token, body, null);
 	}
 
-	/** @param factory {@code X-Factory-Id}; null ise varsayilan (Merkez), bos metin ise basliksiz */
+	/** @param factory {@code X-Factory-Id}; null ise varsayilan (ilk fabrika), bos metin ise basliksiz */
 	public static Response call(RestClient http, String method, String path, String token, JsonNode body,
 		String factory) {
 		RestClient.RequestBodySpec spec = http.method(HttpMethod.valueOf(method)).uri(path)

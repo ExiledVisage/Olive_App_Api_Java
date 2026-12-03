@@ -99,7 +99,7 @@ class OrderRulesIT {
 
 	@Test
 	void operatorCannotCreateAnOrder() {
-		Response r = api.as("operator1@olivamore.com").post("/api/orders", body(1, address(1), STOCKED, 1));
+		Response r = api.as("operator1@olivamore.test").post("/api/orders", body(1, address(1), STOCKED, 1));
 
 		assertThat(r.status()).isEqualTo(403);
 	}

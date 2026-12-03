@@ -34,7 +34,7 @@ class CompanyIsolationIT {
 
 	private static final String OTHER = "ikinci";
 	private static final String OTHER_ADMIN = "admin@ikinci.test";
-	private static final String MAIN_ADMIN = "admin@olivamore.com";
+	private static final String MAIN_ADMIN = "admin@olivamore.test";
 
 	@LocalServerPort
 	int port;

@@ -118,8 +118,8 @@ class IntegrationConnectionIT {
 		assertThat(badUrl.status()).isEqualTo(422);
 		assertThat(badUrl.json().get("errors").has("base_url")).isTrue();
 
-		assertThat(api.as("depo@olivamore.com").get("/api/integrations/connections").status()).isEqualTo(403);
-		assertThat(api.as("depo@olivamore.com").post("/api/integrations/connections", Map.of()).status())
+		assertThat(api.as("depo@olivamore.test").get("/api/integrations/connections").status()).isEqualTo(403);
+		assertThat(api.as("depo@olivamore.test").post("/api/integrations/connections", Map.of()).status())
 			.isEqualTo(403);
 	}
 

@@ -172,7 +172,7 @@ class MaterialLineageIT {
 
 	private void fill(long tank, long mix, long run, String quantity) {
 		reserve(mix, run, quantity);
-		// servis dogrudan cagriliyor: istegin fabrikasi yerine Merkez
+		// servis dogrudan cagriliyor: istegin fabrikasi yerine ilk fabrika
 		Tenants.inMainFactory(companies,
 			() -> stock.outboundForRun(tank, mix, new BigDecimal(quantity), "Dolum", run));
 	}

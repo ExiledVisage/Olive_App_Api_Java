@@ -7,7 +7,7 @@ import org.springframework.boot.web.server.context.WebServerApplicationContext;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 
-/** Uygulama Testcontainers veritabaniyla; veritabani bossa bugun biten demo veri yuklenir. */
+/** Uygulama Testcontainers veritabaniyla; veritabani bossa bugun biten demo veri (10 sirket) yuklenir. */
 public class TestOliveApiApplication {
 
 	public static void main(String[] args) {
@@ -15,7 +15,8 @@ public class TestOliveApiApplication {
 			.from(OliveApiApplication::main).with(TestcontainersConfiguration.class).run(args).getApplicationContext();
 		DemoDataSeeder seeder = context.getBean(DemoDataSeeder.class);
 		if (seeder.isEmpty()) {
-			seeder.seed(LocalDate.now(ZoneOffset.UTC), DemoDataSeeder.SEED, context.getWebServer().getPort());
+			seeder.seed(LocalDate.now(ZoneOffset.UTC), DemoDataSeeder.SEED, context.getWebServer().getPort(),
+				DemoDataSeeder.ALL_COMPANIES);
 		}
 	}
 

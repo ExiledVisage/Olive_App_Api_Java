@@ -24,8 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class CatalogRulesIT {
 
-	private static final String OPERATOR = "operator1@olivamore.com";
-	private static final String WAREHOUSE = "depo@olivamore.com";
+	private static final String OPERATOR = "operator1@olivamore.test";
+	private static final String WAREHOUSE = "depo@olivamore.test";
 	private static final String MAPPINGS = "/api/production-products/1/attribute-definitions";
 
 	@LocalServerPort

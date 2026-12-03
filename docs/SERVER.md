@@ -37,7 +37,7 @@ Sonra API derlenip başlatılır ve demo veri bir kez yüklenir. Bellek az oldu�
 ```bash
 ./deploy.sh
 docker compose -f compose.server.yaml stop api
-docker compose -f compose.server.yaml run --rm --no-deps api --seed    # bugün biten bir yıl, ~10 dakika
+docker compose -f compose.server.yaml run --rm --no-deps api --seed    # 10 şirket, 1 Ekim - bugün
 docker compose -f compose.server.yaml start api
 ```
 
@@ -70,4 +70,5 @@ curl -s http://161.35.54.96:8001/actuator/health          # {"status":"UP"}
 docker compose -f compose.server.yaml logs -f api           # sunucuda, kayıtlar
 ```
 
-Demo kullanıcılar: `admin@olivamore.com` ve diğerleri, şifreleri `123`.
+Demo kullanıcılar: `admin@olivamore.test` ve diğerleri (`<iş>@<kısa ad>.test`), şifreleri `123`; süper admin
+`superadmin@olivetrack.app` / `123`.

@@ -51,7 +51,8 @@ public final class DemoSnapshot {
 				jdbc.execute("drop schema " + schema + " cascade");
 			}
 			context.getBean(TenantMigrations.class).migratePlatform();
-			context.getBean(DemoDataSeeder.class).seed(LAST_DAY, DemoDataSeeder.SEED, port);
+			context.getBean(DemoDataSeeder.class).seed(LAST_DAY, DemoDataSeeder.SEED, port,
+				DemoDataSeeder.TEST_COMPANIES);
 			capture(dataSource, jdbc);
 			cache().write(new DemoSnapshotCache.Snapshot(tables, sequences));
 			return;

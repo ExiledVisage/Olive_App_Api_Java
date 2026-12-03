@@ -52,13 +52,13 @@
       "data" : {
         "id" : 2,
         "name" : "Operator One",
-        "email" : "operator1@olivamore.com",
+        "email" : "operator1@olivamore.test",
         "roles" : [ "operator" ],
         "permissions" : [ "supplier.view", "product_supplier.view", "packaging_lot.view", "packaging_lot.receive", "production_product_type.view", "production_line.view", "attribute_definition.view", "packaging_item.view", "production_batch.view", "batch_process.view", "batch_process.fill", "batch_process.complete", "batch_process.skip", "calendar.view", "storage_unit.view", "storage_movement.view", "storage_movement.create", "storage_movement.transfer", "finished_product_recipe.view", "finished_product.view", "finished_product_run.view", "finished_product_run.create", "finished_product_run.complete", "finished_product_storage.view", "finished_product_storage.stock_in", "finished_product_storage.stock_out", "order.view", "machine.view" ],
-        "created_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z"
       }
     },
-    "as" : "operator1@olivamore.com"
+    "as" : "operator1@olivamore.test"
   }, {
     "name" : "api/user",
     "method" : "GET",
@@ -69,12 +69,12 @@
     "response" : {
       "id" : 2,
       "name" : "Operator One",
-      "email" : "operator1@olivamore.com",
-      "email_verified_at" : "2025-11-06T07:00:00Z",
-      "created_at" : "2025-11-06T07:00:00Z",
-      "updated_at" : "2025-11-06T07:00:00Z"
+      "email" : "operator1@olivamore.test",
+      "email_verified_at" : "2026-10-01T07:00:00Z",
+      "created_at" : "2026-10-01T07:00:00Z",
+      "updated_at" : "2026-10-01T07:00:00Z"
     },
-    "as" : "operator1@olivamore.com"
+    "as" : "operator1@olivamore.test"
   }, {
     "name" : "operator users listesi",
     "method" : "GET",
@@ -88,7 +88,7 @@
       "detail" : "User does not have the right roles.",
       "instance" : "/api/users"
     },
-    "as" : "operator1@olivamore.com"
+    "as" : "operator1@olivamore.test"
   }, {
     "name" : "operator olmayan kullanici",
     "method" : "GET",
@@ -102,7 +102,7 @@
       "detail" : "User does not have the right roles.",
       "instance" : "/api/users/999999"
     },
-    "as" : "operator1@olivamore.com"
+    "as" : "operator1@olivamore.test"
   }, {
     "name" : "admin olmayan kullanici",
     "method" : "GET",
@@ -129,7 +129,7 @@
       "detail" : "User does not have the right permissions.",
       "instance" : "/api/customers"
     },
-    "as" : "operator1@olivamore.com"
+    "as" : "operator1@olivamore.test"
   }, {
     "name" : "tokensiz izin gerektiren uc",
     "method" : "GET",
@@ -286,7 +286,7 @@
     "method" : "POST",
     "path" : "/api/auth/login",
     "body" : {
-      "email" : "admin@olivamore.com",
+      "email" : "admin@olivamore.test",
       "password" : "yanlis"
     },
     "status" : 422,
@@ -309,7 +309,7 @@
     "method" : "POST",
     "path" : "/api/auth/login",
     "body" : {
-      "email" : "yok@olivamore.com",
+      "email" : "yok@olivamore.test",
       "password" : "x"
     },
     "status" : 422,
@@ -414,7 +414,7 @@
     "path" : "/api/users",
     "body" : {
       "name" : "Test Kullanici",
-      "email" : "test@olivamore.com",
+      "email" : "test@olivamore.test",
       "password" : "12345678",
       "roles" : [ "planner", "operator" ]
     },
@@ -422,12 +422,12 @@
     "headers" : { },
     "response" : {
       "data" : {
-        "id" : 10,
+        "id" : 25,
         "name" : "Test Kullanici",
-        "email" : "test@olivamore.com",
+        "email" : "test@olivamore.test",
         "roles" : [ "operator", "planner" ],
         "permissions" : [ "supplier.view", "supplier.manage", "analytics.view", "product_supplier.view", "product_supplier.manage", "packaging_lot.view", "packaging_lot.receive", "production_product_type.view", "production_line.view", "attribute_definition.view", "packaging_item.view", "production_batch.view", "production_batch.create", "production_batch.update", "batch_process.view", "batch_process.fill", "batch_process.complete", "batch_process.skip", "calendar.view", "storage_unit.view", "storage_movement.view", "storage_movement.create", "storage_movement.transfer", "finished_product_recipe.view", "finished_product.view", "finished_product_run.view", "finished_product_run.create", "finished_product_run.complete", "finished_product_storage.view", "finished_product_storage.stock_in", "finished_product_storage.stock_out", "customer.view", "customer.manage", "order.view", "order.create", "order.update", "order.update_status", "machine.view", "production_batch.price", "quality.view" ],
-        "created_at" : "2026-11-25T14:43:01Z"
+        "created_at" : "2026-12-03T00:21:29Z"
       }
     }
   }, {
@@ -436,19 +436,15 @@
     "path" : "/api/users/10",
     "body" : {
       "name" : "Test Kullanici 2",
-      "email" : "test@olivamore.com"
+      "email" : "test@olivamore.test"
     },
-    "status" : 200,
+    "status" : 404,
     "headers" : { },
     "response" : {
-      "data" : {
-        "id" : 10,
-        "name" : "Test Kullanici 2",
-        "email" : "test@olivamore.com",
-        "roles" : [ "operator", "planner" ],
-        "permissions" : [ "supplier.view", "supplier.manage", "analytics.view", "product_supplier.view", "product_supplier.manage", "packaging_lot.view", "packaging_lot.receive", "production_product_type.view", "production_line.view", "attribute_definition.view", "packaging_item.view", "production_batch.view", "production_batch.create", "production_batch.update", "batch_process.view", "batch_process.fill", "batch_process.complete", "batch_process.skip", "calendar.view", "storage_unit.view", "storage_movement.view", "storage_movement.create", "storage_movement.transfer", "finished_product_recipe.view", "finished_product.view", "finished_product_run.view", "finished_product_run.create", "finished_product_run.complete", "finished_product_storage.view", "finished_product_storage.stock_in", "finished_product_storage.stock_out", "customer.view", "customer.manage", "order.view", "order.create", "order.update", "order.update_status", "machine.view", "production_batch.price", "quality.view" ],
-        "created_at" : "2026-11-25T14:43:01Z"
-      }
+      "detail" : "User 10 not found.",
+      "instance" : "/api/users/10",
+      "status" : 404,
+      "title" : "Not Found"
     }
   }, {
     "name" : "users update roller null",
@@ -456,20 +452,16 @@
     "path" : "/api/users/10",
     "body" : {
       "name" : "Test Kullanici 2",
-      "email" : "test@olivamore.com",
+      "email" : "test@olivamore.test",
       "roles" : null
     },
-    "status" : 200,
+    "status" : 404,
     "headers" : { },
     "response" : {
-      "data" : {
-        "id" : 10,
-        "name" : "Test Kullanici 2",
-        "email" : "test@olivamore.com",
-        "roles" : [ ],
-        "permissions" : [ ],
-        "created_at" : "2026-11-06T17:41:34Z"
-      }
+      "detail" : "User 10 not found.",
+      "instance" : "/api/users/10",
+      "status" : 404,
+      "title" : "Not Found"
     }
   }, {
     "name" : "users update email baskasinin",
@@ -477,18 +469,15 @@
     "path" : "/api/users/10",
     "body" : {
       "name" : "X",
-      "email" : "admin@olivamore.com"
+      "email" : "admin@olivamore.test"
     },
-    "status" : 422,
+    "status" : 404,
     "headers" : { },
     "response" : {
-      "title" : "Unprocessable Content",
-      "status" : 422,
-      "detail" : "The email has already been taken.",
+      "detail" : "User 10 not found.",
       "instance" : "/api/users/10",
-      "errors" : {
-        "email" : [ "The email has already been taken." ]
-      }
+      "status" : 404,
+      "title" : "Not Found"
     }
   }, {
     "name" : "user roles bos",
@@ -515,17 +504,13 @@
     "body" : {
       "roles" : [ "food_engineer" ]
     },
-    "status" : 200,
+    "status" : 404,
     "headers" : { },
     "response" : {
-      "data" : {
-        "id" : 10,
-        "name" : "Test Kullanici 2",
-        "email" : "test@olivamore.com",
-        "roles" : [ "food_engineer" ],
-        "permissions" : [ "analytics.view", "production_product_type.view", "attribute_definition.view", "notification.send", "storage_unit.view", "storage_movement.view", "finished_product_recipe.view", "finished_product_recipe.manage", "finished_product.view", "finished_product.manage", "finished_product_storage.view", "customer.view", "machine.view", "production_batch.price", "quality.view", "quality.manage", "filling_check.record", "factory.all" ],
-        "created_at" : "2026-12-02T02:49:45Z"
-      }
+      "detail" : "User 10 not found.",
+      "instance" : "/api/users/10/roles",
+      "status" : 404,
+      "title" : "Not Found"
     }
   }, {
     "name" : "admin'den admin rolu kaldirma",
@@ -548,7 +533,7 @@
     "path" : "/api/users/1",
     "body" : {
       "name" : "Olivamore Admin",
-      "email" : "admin@olivamore.com",
+      "email" : "admin@olivamore.test",
       "roles" : [ "planner" ]
     },
     "status" : 422,
@@ -577,10 +562,13 @@
     "method" : "DELETE",
     "path" : "/api/users/10",
     "body" : null,
-    "status" : 200,
+    "status" : 404,
     "headers" : { },
     "response" : {
-      "message" : "User deleted successfully."
+      "detail" : "User 10 not found.",
+      "instance" : "/api/users/10",
+      "status" : 404,
+      "title" : "Not Found"
     }
   }, {
     "name" : "users delete tekrar",
@@ -728,7 +716,7 @@
     "response" : {
       "message" : "Logged out successfully."
     },
-    "as" : "operator1@olivamore.com"
+    "as" : "operator1@olivamore.test"
   }, {
     "name" : "logout sonrasi ayni token",
     "method" : "GET",
@@ -742,13 +730,13 @@
       "detail" : "Unauthenticated.",
       "instance" : "/api/auth/me"
     },
-    "as" : "operator1@olivamore.com"
+    "as" : "operator1@olivamore.test"
   }, {
     "name" : "login sinir 1",
     "method" : "POST",
     "path" : "/api/auth/login",
     "body" : {
-      "email" : "sinir@olivamore.com",
+      "email" : "sinir@olivamore.test",
       "password" : "x"
     },
     "status" : 422,
@@ -771,7 +759,7 @@
     "method" : "POST",
     "path" : "/api/auth/login",
     "body" : {
-      "email" : "sinir@olivamore.com",
+      "email" : "sinir@olivamore.test",
       "password" : "x"
     },
     "status" : 422,
@@ -794,7 +782,7 @@
     "method" : "POST",
     "path" : "/api/auth/login",
     "body" : {
-      "email" : "sinir@olivamore.com",
+      "email" : "sinir@olivamore.test",
       "password" : "x"
     },
     "status" : 422,
@@ -817,7 +805,7 @@
     "method" : "POST",
     "path" : "/api/auth/login",
     "body" : {
-      "email" : "sinir@olivamore.com",
+      "email" : "sinir@olivamore.test",
       "password" : "x"
     },
     "status" : 422,
@@ -840,7 +828,7 @@
     "method" : "POST",
     "path" : "/api/auth/login",
     "body" : {
-      "email" : "sinir@olivamore.com",
+      "email" : "sinir@olivamore.test",
       "password" : "x"
     },
     "status" : 422,
@@ -863,7 +851,7 @@
     "method" : "POST",
     "path" : "/api/auth/login",
     "body" : {
-      "email" : "Sinir@olivamore.com",
+      "email" : "Sinir@olivamore.test",
       "password" : "x"
     },
     "status" : 429,

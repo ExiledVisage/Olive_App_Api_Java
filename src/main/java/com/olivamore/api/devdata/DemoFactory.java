@@ -36,12 +36,6 @@ import java.util.Random;
 @Slf4j
 final class DemoFactory {
 
-	private static final String PRODUCTION = "uretim@olivamore.com";
-	private static final List<String> OPERATORS =
-		List.of(PRODUCTION, "operator1@olivamore.com", "operator2@olivamore.com");
-	private static final String ADMIN = "admin@olivamore.com";
-	private static final String WAREHOUSE = "depo@olivamore.com";
-	private static final String PLANNER = "planner@olivamore.com";
 
 	/** Son gun bu saatten sonra islem yapilmaz: demo verinin en yeni ani. */
 	private static final LocalTime CUTOFF = LocalTime.of(15, 30);
@@ -69,6 +63,13 @@ final class DemoFactory {
 
 	private final DemoApi api;
 	private final JdbcTemplate jdbc;
+	private final String production;
+	private final List<String> operators;
+	private final String admin;
+	private final String warehouse;
+	private final String planner;
+	/** Parti kodu oneki: ilk fabrikada {@code P}, ikincide fabrikanin kodu. */
+	private final String batchPrefix;
 	private final Random random;
 	private final LocalDate firstDay;
 	private final LocalDate lastDay;
@@ -80,9 +81,20 @@ final class DemoFactory {
 	private LocalDateTime now;
 	private int refused;
 
-	DemoFactory(DemoApi api, JdbcTemplate jdbc, long seed, LocalDate firstDay, LocalDate lastDay) {
+	/**
+	 * Akis bir fabrikada: {@code api} o fabrikanin basligiyla, {@code jdbc} okumalari o fabrikanin kapsaminda
+	 * (TenantContext, satir guvenligi) calisir.
+	 */
+	DemoFactory(DemoApi api, JdbcTemplate jdbc, DemoStaff.Crew crew, String batchPrefix, long seed,
+		LocalDate firstDay, LocalDate lastDay) {
 		this.api = api;
 		this.jdbc = jdbc;
+		this.production = crew.production();
+		this.operators = crew.operators();
+		this.admin = crew.admin();
+		this.warehouse = crew.warehouse();
+		this.planner = crew.planner();
+		this.batchPrefix = batchPrefix;
 		this.random = new Random(seed);
 		this.firstDay = firstDay;
 		this.lastDay = lastDay;
@@ -200,12 +212,13 @@ final class DemoFactory {
 		long line = lines.get(random.nextInt(lines.size()));
 		Ids.SupplierField source = ids.suppliers().get(random.nextInt(ids.suppliers().size()));
 		BigDecimal kg = BigDecimal.valueOf(between(400, 1800) * 5L);
-		Map<String, Object> body = body("batch_code", "P-" + day.format(CODE_DATE) + "-" + "%02d".formatted(sequence),
+		String code = batchPrefix + "-" + day.format(CODE_DATE) + "-" + "%02d".formatted(sequence);
+		Map<String, Object> body = body("batch_code", code,
 			"production_line_id", line, "input_production_product_type_ids", List.of(ids.type(cultivar.olive)),
 			"supplier_id", source.supplierId(), "supplier_field_id", random.nextDouble() < 0.7 ? source.fieldId() : null,
 			"quantity_kg", weighed ? kg : null, "truck_plate", plate(),
 			"weighing_slip_no", "TF-" + day.format(CODE_DATE) + between(100, 999));
-		long id = DemoApi.id(api.post(PRODUCTION, "/api/production-batches", body));
+		long id = DemoApi.id(api.post(production, "/api/production-batches", body));
 		purchase(id);
 		return new Batch(id, day, sequence, cultivar, ids.stages(line), kg);
 	}
@@ -221,7 +234,7 @@ final class DemoFactory {
 		boolean priced = !"own_grove".equals(channel);
 		BigDecimal price = priced ? BigDecimal.valueOf(3000 + own.nextInt(1500), 2) : null;
 		BigDecimal transport = "trader".equals(channel) ? BigDecimal.valueOf((5 + own.nextInt(20)) * 100L) : null;
-		api.put(ADMIN, "/api/production-batches/" + batchId + "/purchase", body("supply_channel", channel,
+		api.put(admin, "/api/production-batches/" + batchId + "/purchase", body("supply_channel", channel,
 			"price_per_kg", price, "vat_rate", priced ? BigDecimal.ONE : null, "transport_cost", transport,
 			"price_note", priced && own.nextDouble() < 0.3 ? "Hasat sonu ödeme" : null));
 	}
@@ -238,7 +251,7 @@ final class DemoFactory {
 	 * kayitta tartildi; Ikinci Tartim'dan sonra zeytinin hepsi tek gruba ayrilir, makineli asamalar grupta.
 	 */
 	private boolean walk(Batch batch, Season season) {
-		String operator = OPERATORS.get(random.nextInt(OPERATORS.size()));
+		String operator = operators.get(random.nextInt(operators.size()));
 		List<Long> stages = batch.stages;
 		if (!later(5, 20)) {
 			return false;
@@ -258,7 +271,7 @@ final class DemoFactory {
 			return false;
 		}
 		complete(operator, batch, stages.get(2), body("quantity", sorted));
-		batch.group(DemoApi.id(api.post(PRODUCTION, "/api/production-batches/" + batch.id + "/groups",
+		batch.group(DemoApi.id(api.post(production, "/api/production-batches/" + batch.id + "/groups",
 			body("all_remaining", true))));
 		if (!later(10, 20)) {
 			return false;
@@ -300,13 +313,13 @@ final class DemoFactory {
 		if (!later(15, 45)) {
 			return false;
 		}
-		api.post(ADMIN, "/api/batch-processes/" + process(batch, stages.get(6)) + "/approve", Map.of());
+		api.post(admin, "/api/batch-processes/" + process(batch, stages.get(6)) + "/approve", Map.of());
 		return true;
 	}
 
 	/** Boşalt'tan sonra: filtreleme tankta kapandi, kalan randiman. */
 	private void finish(Batch batch) {
-		String operator = OPERATORS.get(random.nextInt(OPERATORS.size()));
+		String operator = operators.get(random.nextInt(operators.size()));
 		if (!later(10, 20)) {
 			return;
 		}
@@ -323,7 +336,7 @@ final class DemoFactory {
 		}
 		complete(operator, batch, batch.stages.get(8), body("yield_percent", yield));
 		if (later(15, 60)) {
-			api.post(ADMIN, "/api/batch-processes/" + process(batch, batch.stages.get(8)) + "/approve", Map.of());
+			api.post(admin, "/api/batch-processes/" + process(batch, batch.stages.get(8)) + "/approve", Map.of());
 		}
 	}
 
@@ -412,11 +425,11 @@ final class DemoFactory {
 		// Boşalt bitirir. Gun bitse de bosaltilir: filtreleme surerken tanka giris olmaz.
 		String filter = FILTERS.get(random.nextInt(FILTERS.size()));
 		for (Batch batch : tank.entries) {
-			fields(PRODUCTION, batch, batch.stages.get(7), Map.of(ids.field("filtre_tipi"), filter));
+			fields(production, batch, batch.stages.get(7), Map.of(ids.field("filtre_tipi"), filter));
 		}
-		api.post(PRODUCTION, "/api/storage-units/" + tankId + "/filtering/start", Map.of());
+		api.post(production, "/api/storage-units/" + tankId + "/filtering/start", Map.of());
 		later(20, 40);
-		api.post(PRODUCTION, "/api/storage-units/" + tankId + "/empty", body("targets",
+		api.post(production, "/api/storage-units/" + tankId + "/empty", body("targets",
 			targets.entrySet().stream().map(e -> body("storage_unit_id", e.getKey(), "quantity", e.getValue())).toList(),
 			"note", "Dinlenme tamamlandı"));
 		BigDecimal toBlend = targets.get(ids.tank("DOLUM-BLEND-01"));
@@ -520,7 +533,7 @@ final class DemoFactory {
 	}
 
 	private void transfer(long from, long to, BigDecimal quantity) {
-		api.post(PRODUCTION, "/api/storage-movements/transfer", body("from_storage_unit_id", from,
+		api.post(production, "/api/storage-movements/transfer", body("from_storage_unit_id", from,
 			"to_storage_unit_id", to, "quantity", quantity, "note", "Tank aktarımı"));
 	}
 
@@ -545,7 +558,7 @@ final class DemoFactory {
 		if ("KG".equals(unit.get("unit"))) {
 			quantity = scale(quantity.multiply((BigDecimal) unit.get("density")), 2);
 		}
-		api.post(ADMIN, "/api/storage-movements/opening", body("storage_unit_id", ids.tank(tank),
+		api.post(admin, "/api/storage-movements/opening", body("storage_unit_id", ids.tank(tank),
 			"production_product_type_id", typeId, "quantity", quantity, "unit", unit.get("unit"),
 			"attribute_values", List.of(body("production_product_attribute_definition_id", ids.acidityDefinition(typeId),
 				"value_decimal", new BigDecimal(acidity))),
@@ -570,7 +583,7 @@ final class DemoFactory {
 				BigDecimal value = ((BigDecimal) material.get("value_decimal")).add(decimal(-0.012, 0.012))
 					.setScale(2, RoundingMode.HALF_UP);
 				long type = ((Number) material.get("type_id")).longValue();
-				api.post(ADMIN, "/api/storage-units/" + tank + "/measurements", body("material_id", material.get("id"),
+				api.post(admin, "/api/storage-units/" + tank + "/measurements", body("material_id", material.get("id"),
 					"attributes", List.of(body("production_product_attribute_definition_id", ids.acidityDefinition(type),
 						"value", value)),
 					"note", "Aylık tank analizi"));
@@ -651,20 +664,20 @@ final class DemoFactory {
 			return false;
 		}
 		ensurePackaging(product, bottles);
-		long run = DemoApi.id(api.post(WAREHOUSE, "/api/finished-product-runs", body("finished_product_id", product.id(),
+		long run = DemoApi.id(api.post(warehouse, "/api/finished-product-runs", body("finished_product_id", product.id(),
 			"quantity", bottles, "source", body("storage_unit_id", tank, "loss_percent", new BigDecimal("0.5")))));
 		boolean last = day.equals(lastDay);
 		if (last && index == 0 || !later(15, 45)) {
 			return true;
 		}
-		api.patch(WAREHOUSE, "/api/finished-product-runs/" + run + "/status", body("status", "in_progress"));
+		api.patch(warehouse, "/api/finished-product-runs/" + run + "/status", body("status", "in_progress"));
 		Random checks = new Random(run * 7727L);
 		fillingCheck(run, checks, true);
 		if (last && index == 1 || !later(60, 180)) {
 			return true;
 		}
 		fillingCheck(run, checks, false);
-		api.patch(WAREHOUSE, "/api/finished-product-runs/" + run + "/status", body("status", "completed"));
+		api.patch(warehouse, "/api/finished-product-runs/" + run + "/status", body("status", "completed"));
 		scrapAtRun(run, product);
 		if (later(10, 30)) {
 			stockIn(run, product, bottles);
@@ -681,9 +694,9 @@ final class DemoFactory {
 			return;
 		}
 		String path = "/api/finished-product-runs/" + run;
-		JsonNode current = api.get(WAREHOUSE, path + "/filling-checks").get("data");
+		JsonNode current = api.get(warehouse, path + "/filling-checks").get("data");
 		if (first) {
-			api.put(WAREHOUSE, path + "/filling-setup", body("conveyor_clean", true, "air_checked", true,
+			api.put(warehouse, path + "/filling-setup", body("conveyor_clean", true, "air_checked", true,
 				"previous_product_cleared", true));
 		}
 		else if (current.get("setup").isNull()) {
@@ -699,7 +712,7 @@ final class DemoFactory {
 			weights.add(round2(base + (own.nextDouble() - 0.5) * target.asDouble() * 0.01));
 		}
 		boolean label = own.nextDouble() >= 0.04;
-		api.post(WAREHOUSE, path + "/filling-checks", body("weights", weights, "seal_ok", true, "cap_ok", true,
+		api.post(warehouse, path + "/filling-checks", body("weights", weights, "seal_ok", true, "cap_ok", true,
 			"label_ok", label, "coding_ok", true, "note", label ? null : "Etiket kaymış, düzeltildi"));
 	}
 
@@ -721,7 +734,7 @@ final class DemoFactory {
 			return;
 		}
 		String reason = own.nextDouble() < 0.7 ? "broken" : "defective";
-		api.post(WAREHOUSE, "/api/finished-product-runs/" + run + "/packaging-scrap", body("packaging_item_id", item,
+		api.post(warehouse, "/api/finished-product-runs/" + run + "/packaging-scrap", body("packaging_item_id", item,
 			"quantity", quantity, "reason", reason, "note", "broken".equals(reason) ? "Hatta kırıldı" : "Etiket hatalı"));
 	}
 
@@ -801,7 +814,7 @@ final class DemoFactory {
 		Ids.ProductSupplier supplier = ids.productSupplier(ids.packagingItems().get(item));
 		long count = jdbc.queryForObject("select count(*) from packaging_lots where product_supplier_id = ? "
 			+ "and extract(year from received_at) = ?", Long.class, supplier.id(), now.getYear());
-		api.post(WAREHOUSE, "/api/packaging-items/" + item + "/lots", body(
+		api.post(warehouse, "/api/packaging-items/" + item + "/lots", body(
 			"lot_code", "%s-%02d-%04d".formatted(supplier.prefix(), now.getYear() % 100, count + 1),
 			"quantity", quantity, "received_at", now.toInstant(ZoneOffset.UTC).toString(),
 			"product_supplier_id", supplier.id()));
@@ -838,7 +851,7 @@ final class DemoFactory {
 				}
 			}
 			if (!placements.isEmpty()) {
-				api.post(WAREHOUSE, "/api/finished-product-storages/" + storage.getKey() + "/stock-in", body(
+				api.post(warehouse, "/api/finished-product-storages/" + storage.getKey() + "/stock-in", body(
 					"finished_product_id", product.id(), "finished_product_run_id", run, "placements", placements));
 			}
 			if (left == 0) {
@@ -882,7 +895,7 @@ final class DemoFactory {
 				if (status.equals("draft") || !later(5, 15)) {
 					break;
 				}
-				status(order, step.equals("ready") ? WAREHOUSE : PLANNER, step);
+				status(order, step.equals("ready") ? warehouse : planner, step);
 				if (step.equals(status)) {
 					break;
 				}
@@ -901,12 +914,12 @@ final class DemoFactory {
 			return;
 		}
 		PendingOrder pending = pendingOrders.getLast();
-		status(order, PLANNER, "confirmed");
+		status(order, planner, "confirmed");
 		pending.status = "confirmed";
 		if (!later(30, 120)) {
 			return;
 		}
-		status(order, PLANNER, "stock_check");
+		status(order, planner, "stock_check");
 		pending.status = "stock_check";
 	}
 
@@ -927,7 +940,7 @@ final class DemoFactory {
 			items.put(product.id(), Math.min(quantity, free));
 		}
 		Ids.Customer customer = ids.customers().get(random.nextInt(ids.customers().size()));
-		long order = DemoApi.id(api.post(PLANNER, "/api/orders", body("customer_id", customer.id(),
+		long order = DemoApi.id(api.post(planner, "/api/orders", body("customer_id", customer.id(),
 			"delivery_address_id", customer.addressId(), "order_date", now.toInstant(ZoneOffset.UTC).toString(),
 			"items", items.entrySet().stream().map(e -> body("finished_product_id", e.getKey(), "quantity", e.getValue()))
 				.toList())));
@@ -940,7 +953,7 @@ final class DemoFactory {
 	private void advanceOrders(LocalDate day) {
 		for (PendingOrder order : List.copyOf(pendingOrders)) {
 			if (order.status.equals("confirmed") && later(5, 15)) {
-				status(order.id, PLANNER, "stock_check");
+				status(order.id, planner, "stock_check");
 				order.status = "stock_check";
 			}
 			if (order.status.equals("stock_check") && !order.readyOn.isAfter(day)) {
@@ -949,11 +962,11 @@ final class DemoFactory {
 				}
 				release(order);
 				if (random.nextDouble() < 0.04) {
-					status(order.id, PLANNER, "cancelled");
+					status(order.id, planner, "cancelled");
 					pendingOrders.remove(order);
 					continue;
 				}
-				status(order.id, WAREHOUSE, "ready");
+				status(order.id, warehouse, "ready");
 				order.status = "ready";
 				order.shipOn = day.plusDays(between(0, 2));
 			}
@@ -961,7 +974,7 @@ final class DemoFactory {
 				if (!later(10, 40)) {
 					return;
 				}
-				status(order.id, WAREHOUSE, "shipped");
+				status(order.id, warehouse, "shipped");
 				pendingOrders.remove(order);
 			}
 		}
@@ -972,7 +985,7 @@ final class DemoFactory {
 		List<Long> lots = jdbc.queryForList("select id from packaging_lots where status = 'active' "
 			+ "and quantity_remaining >= 100 order by received_at, id limit 1", Long.class);
 		if (!lots.isEmpty()) {
-			api.post(ADMIN, "/api/packaging-lots/" + lots.getFirst() + "/adjustment", body("delta", -between(5, 25),
+			api.post(admin, "/api/packaging-lots/" + lots.getFirst() + "/adjustment", body("delta", -between(5, 25),
 				"reason", "SCRAP", "note", "Kırık / hasarlı ambalaj"));
 		}
 	}

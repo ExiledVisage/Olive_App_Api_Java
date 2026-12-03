@@ -62,9 +62,9 @@ class RequestInputRulesIT {
 	@Test
 	void forwardedForHeaderDoesNotOpenANewLoginBucket() {
 		for (int i = 1; i <= 5; i++) {
-			assertThat(login("kullanici@olivamore.com", "yanlis", "203.0.113." + i).status).isEqualTo(422);
+			assertThat(login("kullanici@olivamore.test", "yanlis", "203.0.113." + i).status).isEqualTo(422);
 		}
-		assertThat(login("kullanici@olivamore.com", "yanlis", "203.0.113.99").status).isEqualTo(429);
+		assertThat(login("kullanici@olivamore.test", "yanlis", "203.0.113.99").status).isEqualTo(429);
 	}
 
 	@Test
@@ -105,14 +105,14 @@ class RequestInputRulesIT {
 	void passwordOverSeventyTwoBytesWorks() {
 		String password = "a".repeat(100);
 		Response created = send(HttpMethod.POST, "/api/users", admin(), Map.of("name", "Uzun Sifre",
-			"email", "uzun@olivamore.com", "password", password));
+			"email", "uzun@olivamore.test", "password", password));
 
 		assertThat(created.status).as(created.body).isEqualTo(201);
-		assertThat(login("uzun@olivamore.com", password, null).status).isEqualTo(200);
+		assertThat(login("uzun@olivamore.test", password, null).status).isEqualTo(200);
 	}
 
 	private String admin() {
-		Response r = login("admin@olivamore.com", "123", null);
+		Response r = login("admin@olivamore.test", "123", null);
 		assertThat(r.status).as(r.body).isEqualTo(200);
 		return r.json().get(TestAuth.ACCESS_TOKEN).asString();
 	}

@@ -4,6 +4,7 @@ import com.olivamore.api.shared.tenant.TenantContext;
 import com.olivamore.api.shared.tenant.TenantMigrations;
 import com.olivamore.api.shared.time.Timestamps;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
@@ -16,10 +17,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Bos veritabanina demo fabrika: once sirket acilir (platform kaydi ve kendi semasi, docs/MULTI_TENANCY.md), sonra
- * sirketin semasina tanim verisi ({@code devdata/master-data.sql}) ve bitis gunune kadar bir yillik akis
- * ({@link DemoFactory}) calisan uygulamanin API'si uzerinden. Ayni bitis gunu ve tohum ayni veriyi uretir.
+ * Bos veritabanina demo sirketleri (docs/MULTI_TENANCY.md "Demo veri", {@link DemoCompanies}): her sirket kendi
+ * semasinda acilir; tanim verisi ({@code devdata/master-data.sql}) ayni iskelet, sirketin adlari ve calisanlari
+ * kendi. Her fabrikada hasat basindan (1 Ekim) bitis gunune akis ({@link DemoFactory}) calisan uygulamanin API'si
+ * uzerinden, ardindan yoklama ({@link DemoAttendance}). Ayni bitis gunu ve tohum ayni veriyi uretir.
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class DemoDataSeeder {
@@ -27,15 +30,20 @@ public class DemoDataSeeder {
 	/** Demo verinin varsayilan tohumu. */
 	public static final long SEED = 2026;
 
-	/** Demo sirketi; sema {@code company_olivamore}. */
+	/** Testlerin ilk sirketi (tek fabrikali); sema {@code company_olivamore}. */
 	public static final String COMPANY_SLUG = "olivamore";
-	static final String COMPANY_NAME = "Olivamore";
+	/** Testlerin ikinci sirketi (iki fabrikali: Ayvalik, Akhisar). */
+	public static final String SECOND_COMPANY_SLUG = "anadoluzeytin";
+	/** Sunucunun demo sirketleri (10). */
+	public static final List<String> ALL_COMPANIES = DemoCompanies.ALL.stream().map(DemoCompanies.Profile::slug)
+		.toList();
+	/** Testlerin sirketleri. */
+	public static final List<String> TEST_COMPANIES = DemoCompanies.TESTS.stream()
+		.map(DemoCompanies.Profile::slug).toList();
 
 	/** Demo super admin (hicbir sirkete ait degil), sifre {@code 123}. */
 	public static final String SUPER_ADMIN_EMAIL = "superadmin@olivetrack.app";
 	static final String SUPER_ADMIN_NAME = "Süper Admin";
-	/** Demo kullanicilarinin sifresi {@code 123} (master-data.sql ile ayni ozet). */
-	private static final String PASSWORD_123 = "$2y$12$.1wjegORyxIF82qFmEsE7.rjgzakb4Lv3dY4FwMw0kNwQctzJWvFy";
 
 	/**
 	 * Bos veritabani olcutu: sirket yoksa veritabani bos sayilir (komut satirindan acilmis super admin olabilir).
@@ -50,25 +58,31 @@ public class DemoDataSeeder {
 		return TenantContext.system(() -> Boolean.TRUE.equals(jdbc.queryForObject(EMPTY_CHECK, Boolean.class)));
 	}
 
+	/** Akis hasat basindan (1 Ekim) son gune; son gun Ekim'den onceyse onceki yilin Ekim'i. */
+	static LocalDate firstDay(LocalDate lastDay) {
+		LocalDate october = LocalDate.of(lastDay.getYear(), 10, 1);
+		return october.isAfter(lastDay) ? october.minusYears(1) : october;
+	}
+
 	/**
-	 * @param lastDay akisin son gunu (o gun 15:30'a kadar)
-	 * @param port    calisan uygulamanin HTTP portu
+	 * @param lastDay   akisin son gunu (o gun 15:30'a kadar)
+	 * @param port      calisan uygulamanin HTTP portu
+	 * @param companies sirketlerin kisa adlari ({@link #ALL_COMPANIES}, {@link #TEST_COMPANIES}); sirayla acilir
 	 */
-	public void seed(LocalDate lastDay, long seed, int port) {
-		LocalDate firstDay = lastDay.minusYears(1);
-		TenantContext.Company company = migrations.provision(COMPANY_NAME, COMPANY_SLUG);
+	public void seed(LocalDate lastDay, long seed, int port, List<String> companies) {
+		LocalDate firstDay = firstDay(lastDay);
 		try {
-			// Tanim verisi ve akisin dogrudan SQL'i sirketin semasinda, tablolarin sahibi olarak
-			TenantContext.asOwner(company, () -> {
-				loadMasterData(company, firstDay.atTime(7, 0));
-				new DemoFactory(new DemoApi(port), jdbc, seed, firstDay, lastDay).run();
-			});
+			for (int i = 0; i < companies.size(); i++) {
+				DemoCompanies.Profile profile = DemoCompanies.find(companies.get(i))
+					.orElseThrow(() -> new IllegalArgumentException("Demo sirketi yok"));
+				company(profile, seed + 100L * i, port, firstDay, lastDay);
+			}
 			TenantContext.system(() -> {
 				// Komut satirindan acilmis olabilir
 				jdbc.update("""
 					insert into platform.users (is_super_admin, name, email, password, created_at, updated_at)
 					values (true, ?, ?, ?, ?, ?) on conflict (email) do nothing
-					""", SUPER_ADMIN_NAME, SUPER_ADMIN_EMAIL, PASSWORD_123, firstDay.atTime(7, 0),
+					""", SUPER_ADMIN_NAME, SUPER_ADMIN_EMAIL, DemoStaff.PASSWORD_123, firstDay.atTime(7, 0),
 					firstDay.atTime(7, 0));
 				jdbc.update("delete from platform.refresh_tokens");
 				jdbc.update("delete from platform.auth_sessions");
@@ -80,9 +94,49 @@ public class DemoDataSeeder {
 		}
 	}
 
-	/** Sirketin semasinda (search_path); kullanicilar platform'da bu sirketle. */
-	private void loadMasterData(TenantContext.Company company, LocalDateTime createdAt) {
-		new ResourceDatabasePopulator(new ClassPathResource("devdata/master-data.sql")).execute(dataSource);
+	/**
+	 * Bir sirket: sema, fabrikalar, tanim verisi ve sirketin adlari, calisanlar, ikinci fabrikanin tanimlari
+	 * (tablolarin sahibi olarak); sonra her fabrikada akis (o fabrikanin kapsaminda, API'den) ve yoklama.
+	 */
+	private void company(DemoCompanies.Profile profile, long seed, int port, LocalDate firstDay, LocalDate lastDay) {
+		log.info("Demo sirketi: {} ({} fabrika)", profile.name(), profile.factories().size());
+		TenantContext.Company company = migrations.provision(profile.name(), profile.slug());
+		LocalDateTime createdAt = firstDay.atTime(7, 0);
+		DemoStaff staff = TenantContext.asOwner(company, () -> {
+			List<DemoCompanies.Site> sites = profile.factories();
+			jdbc.update("update factories set name = ?, code = ? where id = 1", sites.getFirst().name(),
+				sites.getFirst().code());
+			for (int f = 1; f < sites.size(); f++) {
+				jdbc.update("insert into factories (id, name, code, is_active) values (?, ?, ?, true)", f + 1L,
+					sites.get(f).name(), sites.get(f).code());
+			}
+			new ResourceDatabasePopulator(new ClassPathResource("devdata/master-data.sql")).execute(dataSource);
+			sequences();
+			new DemoCatalog(jdbc, profile).apply();
+			DemoStaff people = new DemoStaff(jdbc, profile, company.id());
+			people.create();
+			jdbc.update("update quality_documents set owner_user_id = ?", people.person("muhendis").id());
+			for (int f = 1; f < sites.size(); f++) {
+				new FactoryCloner(jdbc).cloneInto(f + 1L);
+			}
+			finish(company, createdAt);
+			return people;
+		});
+		for (int f = 0; f < profile.factories().size(); f++) {
+			long factory = f + 1L;
+			String prefix = f == 0 ? "P" : profile.factories().get(f).code();
+			DemoStaff.Crew crew = staff.crew(f);
+			long factorySeed = seed + f;
+			TenantContext.inCompany(company, factory, () -> {
+				new DemoFactory(new DemoApi(port, factory), jdbc, crew, prefix, factorySeed, firstDay, lastDay).run();
+				return null;
+			});
+		}
+		TenantContext.asOwner(company, () -> new DemoAttendance(jdbc, profile, staff, firstDay, lastDay, seed).run());
+	}
+
+	/** Zaman damgalari simulasyonun ilk gunune; diziler en buyuk id'ye (sirketin semasi ve platform). */
+	private void finish(TenantContext.Company company, LocalDateTime createdAt) {
 		List<String> tables = jdbc.queryForList("""
 			select format('%I.%I', table_schema, table_name) from information_schema.columns
 			where table_schema = current_schema() and column_name in ('created_at', 'updated_at')
@@ -93,6 +147,11 @@ public class DemoDataSeeder {
 		}
 		jdbc.update("update platform.users set created_at = ?, updated_at = ?, email_verified_at = ? "
 			+ "where company_id = ?", createdAt, createdAt, createdAt, company.id());
+		sequences();
+	}
+
+	/** Acik id'li satirlardan sonra diziler en buyuk id'ye. */
+	private void sequences() {
 		jdbc.queryForList("""
 			select format('select setval(%L, (select max(%I) from %I.%I))',
 				pg_get_serial_sequence(format('%I.%I', table_schema, table_name), column_name), column_name,

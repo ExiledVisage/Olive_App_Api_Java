@@ -61,7 +61,8 @@ class ProblemDetailIT {
 	void securityErrorsUseTheSameFormat() {
 		problem(api.as(null).get("/api/orders"), 401, "Unauthorized", "/api/orders");
 		// govdesiz istek: gecersiz govdede dogrulama yetkiden once calisir (422)
-		problem(api.as("operator1@olivamore.com").delete("/api/orders/999999"), 403, "Forbidden", "/api/orders/999999");
+		problem(api.as("operator1@olivamore.test").delete("/api/orders/999999"), 403, "Forbidden",
+			"/api/orders/999999");
 	}
 
 	private static JsonNode problem(Response r, int status, String title, String instance) {

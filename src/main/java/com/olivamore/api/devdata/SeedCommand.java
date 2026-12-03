@@ -17,13 +17,16 @@ import java.net.URI;
 import java.sql.Connection;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Set;
 
 /**
- * Bos veritabanini demo veriyle doldurur ({@link DemoDataSeeder}, bugun biten bir yil), sonra uygulamayi kapatir.
+ * Bos veritabanini demo veriyle doldurur ({@link DemoDataSeeder}: 10 sirket, 1 Ekim - bugun), sonra uygulamayi
+ * kapatir.
  * <pre>
  * ./mvnw spring-boot:run -Dspring-boot.run.arguments=--seed           # veritabani bossa
  * ./mvnw spring-boot:run -Dspring-boot.run.arguments="--seed --fresh" # once her seyi sil
+ * ./mvnw spring-boot:run -Dspring-boot.run.arguments="--seed --companies=olivamore,anadoluzeytin"
  * </pre>
  * Semalar uygulama acilirken kurulmus olur ({@link TenantMigrations}); demo sirketi seed sirasinda acilir, veri
  * calisan uygulamanin API'si uzerinden yazilir.
@@ -48,7 +51,10 @@ class SeedCommand implements ApplicationRunner {
 		}
 		int exitCode = 1;
 		try {
-			exitCode = seed(args.containsOption("fresh"));
+			List<String> companies = args.containsOption("companies")
+				? List.of(String.join(",", args.getOptionValues("companies")).split(","))
+				: DemoDataSeeder.ALL_COMPANIES;
+			exitCode = seed(args.containsOption("fresh"), companies);
 		}
 		finally {
 			int code = exitCode;
@@ -56,7 +62,7 @@ class SeedCommand implements ApplicationRunner {
 		}
 	}
 
-	private int seed(boolean fresh) throws Exception {
+	private int seed(boolean fresh, List<String> companies) throws Exception {
 		String url = jdbcUrl();
 		if (fresh) {
 			if (!isLocal(url)) {
@@ -81,8 +87,10 @@ class SeedCommand implements ApplicationRunner {
 		}
 		long started = System.currentTimeMillis();
 		LocalDate today = LocalDate.now(ZoneOffset.UTC);
-		seeder.seed(today, DemoDataSeeder.SEED, ((WebServerApplicationContext) context).getWebServer().getPort());
-		log.info("Seed tamam: {} ile biten bir yil, {} ms ({})", today, System.currentTimeMillis() - started, url);
+		seeder.seed(today, DemoDataSeeder.SEED, ((WebServerApplicationContext) context).getWebServer().getPort(),
+			companies);
+		log.info("Seed tamam: {} sirket, {} ile biten akis, {} ms ({})", companies.size(), today,
+			System.currentTimeMillis() - started, url);
 		return 0;
 	}
 

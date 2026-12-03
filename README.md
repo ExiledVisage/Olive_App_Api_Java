@@ -66,12 +66,13 @@ Java'yı da konteynerde çalıştırmak için: `docker compose --profile contain
 
 ### Demo veri
 
-Bugün biten bir yıllık demo fabrika (`devdata`): yaklaşık 290 üretim partisi, 480 dolum koşusu,
-335 sipariş, 7 kullanıcı (şifreleri `123`, örn. `admin@olivamore.com`). Tanımlar (ürünler, hatlar,
-tanklar, tarifler, müşteriler) `src/main/resources/devdata/master-data.sql`'den yüklenir; akış
-(partiler, ön dinlendirme ve Boşalt, dolum, depo, sipariş) gün gün, çalışan uygulamanın API'si
-üzerinden yürütülür, bu yüzden her zaman güncel iş kurallarına uyar. Ayrıntı: `DemoFactory`.
-Yükleme birkaç dakika sürer.
+10 demo şirketi, 12 fabrika (`devdata`, docs/MULTI_TENANCY.md "Demo veri"): her fabrikada 1 Ekim'den bugüne
+akış ve yoklama. Kullanıcılar `<iş>@<kısa ad>.test`, şifreleri `123` (örn. `admin@olivamore.test`,
+`uretim.milas@milasyayla.test`); süper admin `superadmin@olivetrack.app`. Tanımlar (ürünler, hatlar, tanklar,
+tarifler, müşteriler) `src/main/resources/devdata/master-data.sql`'den her şirkete aynı iskelet, şirketin adları
+`DemoCatalog`, çalışanları `DemoStaff`; akış (partiler, ön dinlendirme ve Boşalt, dolum, depo, sipariş) gün gün,
+çalışan uygulamanın API'si üzerinden yürütülür, bu yüzden her zaman güncel iş kurallarına uyar. Ayrıntı:
+`DemoFactory`. Yalnız bazı şirketler: `--seed --companies=olivamore,anadoluzeytin`.
 
 ### Migration'lar
 
@@ -97,7 +98,8 @@ dosya değiştirilmez (Flyway checksum'ı tutmaz); geliştirme aşamasında büt
 ```
 
 Integration testleri Testcontainers ile boş bir Postgres 17 açar ve Flyway şemayı kurar. Demo veri
-`--seed` ile aynı yoldan, 2026-11-06'da biten ve sabit tohumlu olarak bir kez üretilir, bellekte tutulur
+`--seed` ile aynı yoldan, iki şirketle (Olivamore; iki fabrikalı Anadolu Zeytin Grubu), 1 Ekim - 2026-11-06 ve
+sabit tohumlu olarak bir kez üretilir, bellekte tutulur
 ve her test sınıfından önce geri yüklenir (`DemoSnapshot`).
 
 ## Kod düzeni

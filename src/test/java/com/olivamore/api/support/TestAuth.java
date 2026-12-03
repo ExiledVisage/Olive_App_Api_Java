@@ -10,7 +10,7 @@ public final class TestAuth {
 	public static final String ACCESS_TOKEN = "access_token";
 	public static final String REFRESH_TOKEN = "refresh_token";
 	public static final String PASSWORD = "123";
-	public static final String ADMIN = "admin@olivamore.com";
+	public static final String ADMIN = "admin@olivamore.test";
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();
 

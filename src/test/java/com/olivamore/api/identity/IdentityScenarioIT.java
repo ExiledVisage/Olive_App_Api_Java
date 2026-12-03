@@ -25,7 +25,7 @@ class IdentityScenarioIT {
 		new ScenarioReplay("identity.json", port, jdbc)
 			.seededUntil("2026-11-06T15:35:11Z")
 			// senaryo once admin, sonra operator1 girisiyle baslar (giris limiti sayaclari)
-			.loginFirst("admin@olivamore.com", "operator1@olivamore.com")
+			.loginFirst("admin@olivamore.test", "operator1@olivamore.test")
 			// access token (JWT) ve refresh token her calismada farkli; senaryoda <jwt> ve <refresh> yer tutucusu
 			.mask("<jwt>|[\\w-]+\\.[\\w-]+\\.[\\w-]+")
 			.mask("<refresh>|[\\w-]{43}")

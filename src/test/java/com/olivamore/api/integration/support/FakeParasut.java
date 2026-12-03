@@ -27,7 +27,7 @@ public final class FakeParasut implements AutoCloseable {
 	public static final String COMPANY = "115";
 	public static final String CLIENT_ID = "olivamore-app";
 	public static final String CLIENT_SECRET = "parasutSecret123";
-	public static final String USERNAME = "muhasebe@olivamore.com";
+	public static final String USERNAME = "muhasebe@olivamore.test";
 	public static final String PASSWORD = "parasutPass123";
 	private static final String TOKEN = "fake-parasut-token";
 

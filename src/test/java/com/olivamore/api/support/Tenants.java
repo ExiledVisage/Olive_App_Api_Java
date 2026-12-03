@@ -6,7 +6,7 @@ import com.olivamore.api.shared.tenant.TenantContext;
 
 /**
  * Servisi istek disinda dogrudan cagiran testler icin sirket kapsami (docs/MULTI_TENANCY.md): demo sirketi
- * (Olivamore) ve Merkez fabrikasi.
+ * (Olivamore) ve fabrikasi (Burhaniye).
  */
 public final class Tenants {
 
@@ -17,7 +17,7 @@ public final class Tenants {
 		return companies.findBySlug(DemoDataSeeder.COMPANY_SLUG).orElseThrow();
 	}
 
-	/** Isi demo sirketinin Merkez fabrikasinda calistirir. */
+	/** Isi demo sirketinin fabrikasinda calistirir. */
 	public static void inMainFactory(CompanyDirectory companies, Runnable work) {
 		TenantContext.inCompany(main(companies), ApiClient.MAIN_FACTORY, () -> {
 			work.run();

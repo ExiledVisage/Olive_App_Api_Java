@@ -93,6 +93,6 @@ Kullanici istegi (2026-12-02), docs/MULTI_TENANCY.md:
 
 - `attendance.scan` (62) okutma ve iceridekiler, `attendance.view` (63) rapor, kayitlar, plan; `attendance.manage`
   (64) elle kayit, iptal, plan degisikligi. Kendi kodu ve kendi mesaisi icin yetki gerekmez.
-- Dev: rol `guard`, kullanici `bekci@olivamore.com` (Kapi Gorevlisi, sifre 123).
+- Dev: rol `guard`, kullanici `bekci@olivamore.test` (Kapi Gorevlisi, sifre 123).
 - QR imza anahtari `ATTENDANCE_CODE_SECRET`; verilmezse JWT anahtarindan turetilir. Saat dilimi `ATTENDANCE_ZONE`
   (varsayilan Europe/Istanbul).

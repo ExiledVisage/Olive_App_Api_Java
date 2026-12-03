@@ -63,9 +63,9 @@ class IdentityAccessIT {
 	@Test
 	void sameAccountIsLimitedToFiveAttempts() {
 		for (int i = 1; i <= 5; i++) {
-			assertThat(attempt("kullanici@olivamore.com", "yanlis").status).as("deneme " + i).isEqualTo(422);
+			assertThat(attempt("kullanici@olivamore.test", "yanlis").status).as("deneme " + i).isEqualTo(422);
 		}
-		Response blocked = attempt("kullanici@olivamore.com", "yanlis");
+		Response blocked = attempt("kullanici@olivamore.test", "yanlis");
 		assertThat(blocked.status).isEqualTo(429);
 		assertThat(blocked.body).contains("\"detail\":\"Too Many Attempts.\"");
 		assertThat(blocked.headers.getFirst("Retry-After")).isNotNull();
@@ -74,45 +74,45 @@ class IdentityAccessIT {
 	@Test
 	void limitedAccountCannotLogInEvenWithTheRightPassword() {
 		for (int i = 0; i < 5; i++) {
-			attempt("admin@olivamore.com", "yanlis");
+			attempt("admin@olivamore.test", "yanlis");
 		}
-		assertThat(attempt("admin@olivamore.com", "123").status).isEqualTo(429);
+		assertThat(attempt("admin@olivamore.test", "123").status).isEqualTo(429);
 	}
 
 	@Test
 	void changingCaseDoesNotBypassTheLimit() {
 		for (int i = 0; i < 5; i++) {
-			attempt("kullanici@olivamore.com", "yanlis");
+			attempt("kullanici@olivamore.test", "yanlis");
 		}
-		assertThat(attempt("KULLANICI@olivamore.com", "yanlis").status).isEqualTo(429);
-		assertThat(attempt("  Kullanici@Olivamore.com  ", "yanlis").status).isEqualTo(429);
+		assertThat(attempt("KULLANICI@olivamore.test", "yanlis").status).isEqualTo(429);
+		assertThat(attempt("  Kullanici@Olivamore.test  ", "yanlis").status).isEqualTo(429);
 	}
 
 	@Test
 	void limitedAccountDoesNotLockOthers() {
 		for (int i = 0; i < 5; i++) {
-			attempt("kullanici@olivamore.com", "yanlis");
+			attempt("kullanici@olivamore.test", "yanlis");
 		}
-		assertThat(attempt("baskasi@olivamore.com", "yanlis").status).isEqualTo(422);
+		assertThat(attempt("baskasi@olivamore.test", "yanlis").status).isEqualTo(422);
 	}
 
 	@Test
 	void spreadingAttemptsOverAccountsIsAlsoStopped() {
 		for (int account = 1; account <= 5; account++) {
 			for (int i = 0; i < 4; i++) {
-				attempt("hesap" + account + "@olivamore.com", "yanlis");
+				attempt("hesap" + account + "@olivamore.test", "yanlis");
 			}
 		}
-		assertThat(attempt("yepyeni@olivamore.com", "yanlis").status).isEqualTo(429);
+		assertThat(attempt("yepyeni@olivamore.test", "yanlis").status).isEqualTo(429);
 	}
 
 	/** Herkese acik kayit yok (docs/MULTI_TENANCY.md): hesabi sirketin admini ya da super admin acar. */
 	@Test
 	void thereIsNoSelfRegistration() {
-		Response r = post("/api/auth/register", null, Map.of("name", "Kullanici", "email", "yeni@olivamore.com",
+		Response r = post("/api/auth/register", null, Map.of("name", "Kullanici", "email", "yeni@olivamore.test",
 			"password", "gizli-sifre-123", "password_confirmation", "gizli-sifre-123"));
 		assertThat(r.status).isEqualTo(401);
-		assertThat(jdbc.queryForObject("select count(*) from users where email = 'yeni@olivamore.com'", Long.class))
+		assertThat(jdbc.queryForObject("select count(*) from users where email = 'yeni@olivamore.test'", Long.class))
 			.isZero();
 	}
 
@@ -128,8 +128,8 @@ class IdentityAccessIT {
 	}
 
 	@ParameterizedTest
-	@CsvSource({"uretim@olivamore.com, production_operator", "depo@olivamore.com, warehouse_operator",
-		"muhendis@olivamore.com, food_engineer"})
+	@CsvSource({"uretim@olivamore.test, production_operator", "depo@olivamore.test, warehouse_operator",
+		"muhendis@olivamore.test, food_engineer"})
 	void factoryAccountsHaveTheirRole(String email, String role) {
 		JsonNode me = JSON.readTree(get("/api/auth/me", login(email)).body);
 		assertThat(me.get("data").get("roles").toString()).isEqualTo("[\"" + role + "\"]");
@@ -139,8 +139,8 @@ class IdentityAccessIT {
 	void userWithoutPermissionsIsForbiddenEverywhere() {
 		jdbc.update("insert into roles (name, created_at, updated_at) values ('yetkisiz', now(), now())");
 		// admin acar, istegin fabrikasina (1) atanir: reddi yetkiden gelsin
-		String token = TestAuth.newUser(http, "Yetkisiz", "yetkisiz@olivamore.com", "gizli-sifre-123");
-		long id = jdbc.queryForObject("select id from users where email = 'yetkisiz@olivamore.com'", Long.class);
+		String token = TestAuth.newUser(http, "Yetkisiz", "yetkisiz@olivamore.test", "gizli-sifre-123");
+		long id = jdbc.queryForObject("select id from users where email = 'yetkisiz@olivamore.test'", Long.class);
 		jdbc.update("insert into user_roles (user_id, role_id) select ?, id from roles where name = 'yetkisiz'", id);
 
 		for (String path : List.of("/api/users", "/api/roles", "/api/permissions", "/api/users/1")) {
@@ -156,21 +156,21 @@ class IdentityAccessIT {
 	@Test
 	void adminPassesEveryPermissionCheck() {
 		// Admin rolu, role_permissions kaydi olmasa da her izne sahiptir
-		assertThat(get("/api/test/needs-unknown-permission", login("admin@olivamore.com")).status).isEqualTo(200);
-		assertThat(get("/api/test/needs-unknown-permission", login("planner@olivamore.com")).status).isEqualTo(403);
+		assertThat(get("/api/test/needs-unknown-permission", login("admin@olivamore.test")).status).isEqualTo(200);
+		assertThat(get("/api/test/needs-unknown-permission", login("planner@olivamore.test")).status).isEqualTo(403);
 	}
 
 	@Test
 	void permissionViaRoleIsEnough() {
 		// food_engineer rolu customer.view iznine sahip (gida muhendisi musteri tarafini gorur)
-		assertThat(get("/api/test/needs-customer-view", login("muhendis@olivamore.com")).status).isEqualTo(200);
+		assertThat(get("/api/test/needs-customer-view", login("muhendis@olivamore.test")).status).isEqualTo(200);
 	}
 
 	@Test
 	void unknownRouteIs404OnlyForAuthenticatedRequests() {
 		// Giris yapmamis istemci route listesini yoklayamaz
 		assertThat(get("/api/yok-boyle-bir-yer", null).status).isEqualTo(401);
-		assertThat(get("/api/yok-boyle-bir-yer", login("admin@olivamore.com")).status).isEqualTo(404);
+		assertThat(get("/api/yok-boyle-bir-yer", login("admin@olivamore.test")).status).isEqualTo(404);
 		assertThat(get("/api/users", null).status).isEqualTo(401);
 	}
 

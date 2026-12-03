@@ -154,10 +154,10 @@ class MachineApiIT {
 
 	@Test
 	void onlyMachineManagersChangeMachines() {
-		Response planner = api.as("planner@olivamore.com").get("/api/machines");
-		Response plannerCreate = api.as("planner@olivamore.com").post("/api/machines",
+		Response planner = api.as("planner@olivamore.test").get("/api/machines");
+		Response plannerCreate = api.as("planner@olivamore.test").post("/api/machines",
 			Map.of("machine_type_id", MALAXER, "code", "MLK-X", "name", "X"));
-		Response warehouse = api.as("depo@olivamore.com").get("/api/machine-types");
+		Response warehouse = api.as("depo@olivamore.test").get("/api/machine-types");
 
 		assertThat(planner.status()).isEqualTo(200);
 		assertThat(plannerCreate.status()).isEqualTo(403);

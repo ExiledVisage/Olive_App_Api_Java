@@ -284,7 +284,7 @@ class FinalTankRulesIT {
 		long mix = materialOf(open(tank, GEMLIK, "100", null));
 		long run = jdbc.queryForObject("select id from finished_product_runs order by id limit 1", Long.class);
 
-		// servis dogrudan cagriliyor: istegin fabrikasi yerine Merkez
+		// servis dogrudan cagriliyor: istegin fabrikasi yerine ilk fabrika
 		Tenants.inMainFactory(companies,
 			() -> stock.outboundForRun(tank, mix, new BigDecimal("40"), "Dolum", run));
 
@@ -342,13 +342,13 @@ class FinalTankRulesIT {
 		long mix = materialOf(open(tank, GEMLIK, "100", "0.3"));
 		long planner = jdbc.queryForObject("select id from roles where name = 'planner'", Long.class);
 
-		Response denied = api.as("planner@olivamore.com").post("/api/storage-units/" + tank + "/measurements",
+		Response denied = api.as("planner@olivamore.test").post("/api/storage-units/" + tank + "/measurements",
 			Map.of("material_id", mix, "attributes", List.of(Map.of("production_product_attribute_definition_id",
 				ACIDITY, "value", new BigDecimal("0.4")))));
 		jdbc.update("insert into role_permissions (role_id, permission_id) select ?, id from permissions"
 			+ " where name = 'storage_unit.measure'", planner);
 		try {
-			Response allowed = api.as("planner@olivamore.com").post("/api/storage-units/" + tank + "/measurements",
+			Response allowed = api.as("planner@olivamore.test").post("/api/storage-units/" + tank + "/measurements",
 				Map.of("material_id", mix, "attributes", List.of(Map.of("production_product_attribute_definition_id",
 					ACIDITY, "value", new BigDecimal("0.4")))));
 

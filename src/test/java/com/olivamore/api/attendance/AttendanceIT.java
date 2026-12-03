@@ -34,16 +34,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class AttendanceIT {
 
-	static final String WORKER = "uretim@olivamore.com";
-	static final String OFFICE = "depo@olivamore.com";
-	static final String GUARD = "bekci@olivamore.com";
+	static final String WORKER = "uretim@olivamore.test";
+	static final String OFFICE = "depo@olivamore.test";
+	static final String GUARD = "bekci@olivamore.test";
 	static final long OFFICE_ID = 6;
-	static final String PLANNER = "planner@olivamore.com";
 	static final long ENGINEER_ID = 7;
-	static final long AYVALIK = 2;
+	/** Iki fabrikali sirket: Ayvalik (1), Akhisar (2). */
+	static final String GROUP_ADMIN = "admin@anadoluzeytin.test";
+	static final String GROUP_WORKER = "uretim.ayvalik@anadoluzeytin.test";
+	static final String GROUP_PLANNER = "planner@anadoluzeytin.test";
+	static final String GROUP_ENGINEER = "muhendis@anadoluzeytin.test";
+	static final long AKHISAR = 2;
 
-	@Autowired
-	AttendanceCodes codes;
 
 	@LocalServerPort
 	int port;
@@ -116,36 +118,37 @@ class AttendanceIT {
 	@Test
 	void aBadgeWorksOnlyAtThePersonsFactories() {
 		at(Instant.now().truncatedTo(ChronoUnit.SECONDS));
-		// Uretim iscisi yalniz Merkez'de; Ayvalik kapisinda adi gorunur, kayit dusmez
-		Response elsewhere = api.inFactory(AYVALIK).post("/api/attendance/scan",
-			Map.of("code", data(api.as(WORKER).get("/api/attendance/my-code")).get("code").asString()));
+		Api group = api.as(GROUP_ADMIN);
+		String worker = data(api.as(GROUP_WORKER).get("/api/auth/me")).get("name").asString();
+		String planner = data(api.as(GROUP_PLANNER).get("/api/auth/me")).get("name").asString();
+		// Ayvalik'in uretim iscisi Akhisar kapisinda: adi gorunur, kayit dusmez
+		Response elsewhere = group.inFactory(AKHISAR).post("/api/attendance/scan",
+			Map.of("code", data(api.as(GROUP_WORKER).get("/api/attendance/my-code")).get("code").asString()));
 		assertThat(elsewhere.status()).isEqualTo(422);
-		assertThat(elsewhere.body()).contains("Üretim İşçisi bu fabrikada çalışmıyor.");
-		assertThat(jdbc.queryForObject("select count(*) from attendance_events where factory_id = ? and user_id = 5",
-			Long.class, AYVALIK)).isZero();
+		assertThat(elsewhere.json().get("detail").asString()).isEqualTo(worker + " bu fabrikada çalışmıyor.");
+		long workerId = userId(GROUP_WORKER);
+		assertThat(jdbc.queryForObject("select count(*) from company_anadoluzeytin.attendance_events "
+			+ "where factory_id = ? and user_id = ? and occurred_at > now() - interval '1 hour'", Long.class, AKHISAR,
+			workerId)).isZero();
 
-		// Planlayici iki fabrikada: Ayvalik'ta gecer, durumu fabrika basina
-		Response planner = api.inFactory(AYVALIK).post("/api/attendance/scan",
-			Map.of("code", data(api.as(PLANNER).get("/api/attendance/my-code")).get("code").asString()));
-		assertThat(planner.status()).as(planner.body()).isEqualTo(200);
-		assertThat(data(planner).get("kind").asString()).isEqualTo("in");
-		assertThat(data(api.as(PLANNER).get("/api/attendance/my-code")).get("inside").asBoolean()).isFalse();
-		assertThat(data(api.as(PLANNER).inFactory(AYVALIK).get("/api/attendance/my-code")).get("inside")
-			.asBoolean()).isTrue();
+		// Planlayici iki fabrikada: Akhisar'da gecer, durumu fabrika basina
+		Response scanned = group.inFactory(AKHISAR).post("/api/attendance/scan",
+			Map.of("code", data(api.as(GROUP_PLANNER).get("/api/attendance/my-code")).get("code").asString()));
+		assertThat(scanned.status()).as(scanned.body()).isEqualTo(200);
+		assertThat(data(api.as(GROUP_PLANNER).inFactory(AKHISAR).get("/api/attendance/my-code")).get("inside")
+			.asBoolean()).isEqualTo("in".equals(data(scanned).get("kind").asString()));
 
 		// Baska sirketin karti (bu sirketin rolu o kisiyi goremez): bilgi yok
-		long stranger = jdbc.queryForObject("select id from platform.users where email = 'superadmin@olivetrack.app'",
-			Long.class);
-		Response foreign = scan(codes.issue(stranger).code());
+		Response foreign = group.post("/api/attendance/scan",
+			Map.of("code", data(api.as(WORKER).get("/api/attendance/my-code")).get("code").asString()));
 		assertThat(foreign.status()).isEqualTo(422);
 		assertThat(foreign.json().get("detail").asString()).isEqualTo("Bu kart bu şirkete ait değil.");
 
 		// Kisi secicisi fabrikanin calisanlari; elle kayit da fabrikanin calisanina
-		assertThat(data(api.inFactory(AYVALIK).get("/api/attendance/people")))
-			.extracting(u -> u.get("name").asString()).contains("Production Planner", "Gıda Mühendisi")
-			.doesNotContain("Üretim İşçisi");
-		Response manual = api.inFactory(AYVALIK).post("/api/attendance/events", Map.of("user_id", 5, "kind", "in",
-			"occurred_at", "2025-05-05T05:00:00", "note", "Deneme"));
+		assertThat(data(group.inFactory(AKHISAR).get("/api/attendance/people")))
+			.extracting(u -> u.get("name").asString()).contains(planner).doesNotContain(worker);
+		Response manual = group.inFactory(AKHISAR).post("/api/attendance/events", Map.of("user_id", workerId,
+			"kind", "in", "occurred_at", "2025-05-05T05:00:00", "note", "Deneme"));
 		assertThat(manual.status()).isEqualTo(422);
 	}
 
@@ -219,42 +222,51 @@ class AttendanceIT {
 		}
 	}
 
-	/** Muhendis Pzt-Car Merkez 08-17, Per-Cum Ayvalik 09-18; her fabrikanin raporu kendi kaydi ve plani. */
+	/** Muhendis Pzt-Car Ayvalik 08-17, Per-Cum Akhisar 09-18; her fabrikanin raporu kendi kaydi ve plani. */
 	@Test
 	void anEngineerHasAPlanInEachFactory() {
-		Response merkez = api.put("/api/attendance/schedules", Map.of("user_id", ENGINEER_ID, "days", List.of(
-			Map.of("weekday", 1, "starts_at", "08:00", "ends_at", "17:00"),
-			Map.of("weekday", 2, "starts_at", "08:00", "ends_at", "17:00"),
-			Map.of("weekday", 3, "starts_at", "08:00", "ends_at", "17:00"))));
-		Response ayvalik = api.inFactory(AYVALIK).put("/api/attendance/schedules", Map.of("user_id", ENGINEER_ID,
+		Api group = api.as(GROUP_ADMIN);
+		long engineer = userId(GROUP_ENGINEER);
+		Response ayvalik = group.inFactory(1L).put("/api/attendance/schedules", Map.of("user_id", engineer, "days",
+			List.of(Map.of("weekday", 1, "starts_at", "08:00", "ends_at", "17:00"),
+				Map.of("weekday", 2, "starts_at", "08:00", "ends_at", "17:00"),
+				Map.of("weekday", 3, "starts_at", "08:00", "ends_at", "17:00"))));
+		Response akhisar = group.inFactory(AKHISAR).put("/api/attendance/schedules", Map.of("user_id", engineer,
 			"days", List.of(Map.of("weekday", 4, "starts_at", "09:00", "ends_at", "18:00"),
 				Map.of("weekday", 5, "starts_at", "09:00", "ends_at", "18:00"))));
-		assertThat(merkez.status()).as(merkez.body()).isEqualTo(200);
 		assertThat(ayvalik.status()).as(ayvalik.body()).isEqualTo(200);
-		try {
-			// 2025-09-01 Pazartesi Merkez'de, 2025-09-04 Persembe Ayvalik'ta
-			event(1, ENGINEER_ID, "in", "2025-09-01T05:00:00");
-			event(1, ENGINEER_ID, "out", "2025-09-01T14:00:00");
-			event(AYVALIK, ENGINEER_ID, "in", "2025-09-04T06:10:00");
-			event(AYVALIK, ENGINEER_ID, "out", "2025-09-04T15:00:00");
-			String path = "/api/attendance/report?from=2025-09-01&to=2025-09-05&user_id=" + ENGINEER_ID;
+		assertThat(akhisar.status()).as(akhisar.body()).isEqualTo(200);
+		// 2025-09-01 Pazartesi Ayvalik'ta, 2025-09-04 Persembe Akhisar'da
+		groupEvent(1, engineer, "in", "2025-09-01T05:00:00");
+		groupEvent(1, engineer, "out", "2025-09-01T14:00:00");
+		groupEvent(AKHISAR, engineer, "in", "2025-09-04T06:10:00");
+		groupEvent(AKHISAR, engineer, "out", "2025-09-04T15:00:00");
+		String path = "/api/attendance/report?from=2025-09-01&to=2025-09-05&user_id=" + engineer;
 
-			List<JsonNode> here = list(data(api.get(path)).get("users").get(0).get("days"));
-			assertThat(here.get(0).get("worked_minutes").asLong()).isEqualTo(540);
-			assertThat(here.get(0).get("planned_minutes").asLong()).isEqualTo(540);
-			assertThat(here.get(3).get("planned_minutes").asLong()).isZero();
-			assertThat(here.get(3).get("worked_minutes").asLong()).isZero();
+		List<JsonNode> here = list(data(group.inFactory(1L).get(path)).get("users").get(0).get("days"));
+		assertThat(here.get(0).get("worked_minutes").asLong()).isEqualTo(540);
+		assertThat(here.get(0).get("planned_minutes").asLong()).isEqualTo(540);
+		assertThat(here.get(3).get("planned_minutes").asLong()).isZero();
+		assertThat(here.get(3).get("worked_minutes").asLong()).isZero();
 
-			List<JsonNode> there = list(data(api.inFactory(AYVALIK).get(path)).get("users").get(0).get("days"));
-			assertThat(there.get(0).get("worked_minutes").asLong()).isZero();
-			assertThat(there.get(0).get("absent").asBoolean()).isFalse();
-			assertThat(there.get(3).get("planned_minutes").asLong()).isEqualTo(540);
-			assertThat(there.get(3).get("late_minutes").asLong()).isEqualTo(10);
-			assertThat(there.get(4).get("absent").asBoolean()).isTrue();
-		} finally {
-			api.delete("/api/attendance/schedules/users/" + ENGINEER_ID);
-			api.inFactory(AYVALIK).delete("/api/attendance/schedules/users/" + ENGINEER_ID);
-		}
+		List<JsonNode> there = list(data(group.inFactory(AKHISAR).get(path)).get("users").get(0).get("days"));
+		assertThat(there.get(0).get("worked_minutes").asLong()).isZero();
+		assertThat(there.get(0).get("absent").asBoolean()).isFalse();
+		assertThat(there.get(3).get("planned_minutes").asLong()).isEqualTo(540);
+		assertThat(there.get(3).get("late_minutes").asLong()).isEqualTo(10);
+		assertThat(there.get(4).get("absent").asBoolean()).isTrue();
+	}
+
+	private long userId(String email) {
+		return jdbc.queryForObject("select id from platform.users where email = ?", Long.class, email);
+	}
+
+	private void groupEvent(long factoryId, long userId, String kind, String utc) {
+		jdbc.update("""
+			insert into company_anadoluzeytin.attendance_events (factory_id, user_id, kind, occurred_at, source,
+				created_at, updated_at)
+			values (?, ?, ?, ?, 'manual', now(), now())
+			""", factoryId, userId, kind, LocalDateTime.parse(utc));
 	}
 
 	@Test

@@ -46,7 +46,7 @@ class AuthTokenIT {
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();
 	private static final String UNAUTHENTICATED = "Unauthenticated.";
-	private static final String ADMIN = "admin@olivamore.com";
+	private static final String ADMIN = "admin@olivamore.test";
 
 	@LocalServerPort
 	int port;
@@ -223,7 +223,7 @@ class AuthTokenIT {
 
 	@Test
 	void roleChangesApplyToAnAlreadyIssuedToken() {
-		String email = "rol-" + UUID.randomUUID() + "@olivamore.com";
+		String email = "rol-" + UUID.randomUUID() + "@olivamore.test";
 		String access = TestAuth.newUser(http, "Rol", email, "gizli-sifre-123");
 		long id = jdbc.queryForObject("select id from users where email = ?", Long.class, email);
 		assertThat(ApiClient.call(http, "GET", "/api/roles", access, null).status()).isEqualTo(403);
@@ -237,7 +237,7 @@ class AuthTokenIT {
 
 	@Test
 	void deletedUsersTokenStopsWorking() {
-		String email = "silinen-" + UUID.randomUUID() + "@olivamore.com";
+		String email = "silinen-" + UUID.randomUUID() + "@olivamore.test";
 		String access = TestAuth.newUser(http, "Silinen", email, "gizli-sifre-123");
 		assertThat(me(access).status()).isEqualTo(200);
 

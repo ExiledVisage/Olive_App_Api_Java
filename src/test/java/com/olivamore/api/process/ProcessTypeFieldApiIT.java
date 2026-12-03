@@ -39,7 +39,7 @@ class ProcessTypeFieldApiIT {
 		http = ApiClient.http(port);
 		rateLimiter.clear();
 		admin = send(HttpMethod.POST, "/api/auth/login",
-			"{\"email\":\"admin@olivamore.com\",\"password\":\"123\"}").json().get(TestAuth.ACCESS_TOKEN).asString();
+			"{\"email\":\"admin@olivamore.test\",\"password\":\"123\"}").json().get(TestAuth.ACCESS_TOKEN).asString();
 	}
 
 	@Test

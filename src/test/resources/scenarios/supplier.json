@@ -398,8 +398,8 @@
         "is_active" : false,
         "delivery_count" : 0,
         "fields" : [ ],
-        "created_at" : "2026-11-12T22:41:41Z",
-        "updated_at" : "2026-11-12T22:41:41Z"
+        "created_at" : "2026-12-03T00:25:43Z",
+        "updated_at" : "2026-12-03T00:25:43Z"
       }, {
         "id" : 9,
         "name" : "Hatice Özdemir",
@@ -419,8 +419,8 @@
           "note" : null,
           "is_active" : true
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 28,
         "name" : "Test Tedarikci 2",
@@ -448,8 +448,8 @@
           "note" : null,
           "is_active" : true
         } ],
-        "created_at" : "2026-11-12T22:41:41Z",
-        "updated_at" : "2026-11-12T22:41:41Z"
+        "created_at" : "2026-12-03T00:25:43Z",
+        "updated_at" : "2026-12-03T00:25:43Z"
       } ]
     },
     "save" : null
@@ -483,7 +483,7 @@
     "body" : null,
     "status" : 422,
     "response" : {
-      "detail" : "'Ahmet Kaya' tedarikçisi silinemez; kullanıldığı yerler: 18 üretim partisi. Pasife alabilirsiniz.",
+      "detail" : "'Ahmet Kaya' tedarikçisi silinemez; kullanıldığı yerler: 8 üretim partisi. Pasife alabilirsiniz.",
       "instance" : "/api/suppliers/10",
       "status" : 422,
       "title" : "Unprocessable Content"

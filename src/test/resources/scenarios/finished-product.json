@@ -36,8 +36,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 6,
         "name" : "Portakallı Zeytinyağı",
@@ -63,8 +63,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 5,
         "name" : "Klasik Blend 0.5",
@@ -90,8 +90,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 4,
         "name" : "Naturel Sızma Ayvalık 0.9",
@@ -112,8 +112,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 3,
         "name" : "Naturel Sızma Ayvalık 0.4",
@@ -134,8 +134,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 2,
         "name" : "Naturel Sızma Gemlik 0.8",
@@ -156,8 +156,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 1,
         "name" : "Naturel Sızma Gemlik 0.3",
@@ -178,8 +178,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       } ]
     },
     "save" : null
@@ -210,8 +210,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 1,
         "name" : "Naturel Sızma Gemlik 0.3",
@@ -232,8 +232,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       } ]
     },
     "save" : null
@@ -274,8 +274,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 6,
         "name" : "Portakallı Zeytinyağı",
@@ -301,8 +301,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 5,
         "name" : "Klasik Blend 0.5",
@@ -328,8 +328,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 4,
         "name" : "Naturel Sızma Ayvalık 0.9",
@@ -350,8 +350,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 3,
         "name" : "Naturel Sızma Ayvalık 0.4",
@@ -372,8 +372,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 2,
         "name" : "Naturel Sızma Gemlik 0.8",
@@ -394,8 +394,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 1,
         "name" : "Naturel Sızma Gemlik 0.3",
@@ -416,8 +416,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       } ]
     },
     "save" : null
@@ -458,8 +458,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 6,
         "name" : "Portakallı Zeytinyağı",
@@ -485,8 +485,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 5,
         "name" : "Klasik Blend 0.5",
@@ -512,8 +512,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 4,
         "name" : "Naturel Sızma Ayvalık 0.9",
@@ -534,8 +534,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 3,
         "name" : "Naturel Sızma Ayvalık 0.4",
@@ -556,8 +556,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 2,
         "name" : "Naturel Sızma Gemlik 0.8",
@@ -578,8 +578,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 1,
         "name" : "Naturel Sızma Gemlik 0.3",
@@ -600,8 +600,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       } ]
     },
     "save" : null
@@ -642,8 +642,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 6,
         "name" : "Portakallı Zeytinyağı",
@@ -669,8 +669,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       } ]
     },
     "save" : null
@@ -701,8 +701,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }
     },
     "save" : null
@@ -738,8 +738,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }
     },
     "save" : null
@@ -780,8 +780,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }
     },
     "save" : null
@@ -825,8 +825,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       } ]
     },
     "save" : null
@@ -857,12 +857,12 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       } ]
     },
     "save" : null,
-    "as" : "uretim@olivamore.com"
+    "as" : "uretim@olivamore.test"
   }, {
     "name" : "tarif liste izinsiz",
     "method" : "GET",
@@ -876,7 +876,7 @@
       "instance" : "/api/finished-product-recipes"
     },
     "save" : null,
-    "as" : "uretim@olivamore.com"
+    "as" : "uretim@olivamore.test"
   }, {
     "name" : "tarif ekle bos",
     "method" : "POST",
@@ -1182,7 +1182,7 @@
       }
     },
     "save" : [ "R3", "data.id" ],
-    "as" : "muhendis@olivamore.com"
+    "as" : "muhendis@olivamore.test"
   }, {
     "name" : "tarif ekle planlamaci",
     "method" : "POST",
@@ -1202,7 +1202,7 @@
       "instance" : "/api/finished-product-recipes"
     },
     "save" : null,
-    "as" : "planner@olivamore.com"
+    "as" : "planner@olivamore.test"
   }, {
     "name" : "tarif guncelle aciklama",
     "method" : "PATCH",
@@ -1571,8 +1571,8 @@
         "id" : 15,
         "name" : "Klasik Blend 0.5 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 8,
-        "stored_stock" : 8,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -1621,15 +1621,9 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 16,
-          "slot_name" : "K3",
-          "quantity" : 8
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-07T12:00:01Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-07T12:00:02Z"
       }
     },
     "save" : null
@@ -1665,8 +1659,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2026-11-07T12:00:01Z",
-        "updated_at" : "2026-11-07T12:00:01Z"
+        "created_at" : "2026-11-07T12:00:02Z",
+        "updated_at" : "2026-11-07T12:00:02Z"
       }, {
         "id" : 14,
         "name" : "Test Blend Yeni",
@@ -1695,8 +1689,8 @@
           "ratio" : 1.0
         } ],
         "attribute_rules" : [ ],
-        "created_at" : "2026-11-07T12:00:00Z",
-        "updated_at" : "2026-11-07T12:00:00Z"
+        "created_at" : "2026-11-07T12:00:01Z",
+        "updated_at" : "2026-11-07T12:00:01Z"
       }, {
         "id" : 9,
         "name" : "Ucte Bir",
@@ -1720,8 +1714,8 @@
           "ratio" : 0.3334
         } ],
         "attribute_rules" : [ ],
-        "created_at" : "2026-11-07T12:00:00Z",
-        "updated_at" : "2026-11-07T12:00:00Z"
+        "created_at" : "2026-11-07T12:00:01Z",
+        "updated_at" : "2026-11-07T12:00:01Z"
       }, {
         "id" : 7,
         "name" : "Portakallı Ayvalık Blend",
@@ -1752,8 +1746,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 6,
         "name" : "Portakallı Zeytinyağı",
@@ -1779,8 +1773,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 4,
         "name" : "Naturel Sızma Ayvalık 0.9",
@@ -1801,8 +1795,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 3,
         "name" : "Naturel Sızma Ayvalık 0.4",
@@ -1823,8 +1817,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 2,
         "name" : "Naturel Sızma Gemlik 0.8",
@@ -1845,8 +1839,8 @@
           "min_deviation" : 0.1,
           "max_deviation" : null
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 1,
         "name" : "Naturel Sızma Gemlik 0.3",
@@ -1867,8 +1861,8 @@
           "min_deviation" : 0.05,
           "max_deviation" : 0.05
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       } ]
     },
     "save" : null
@@ -1982,8 +1976,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 21,
         "name" : "Portakallı Ayvalık Blend 250ml",
@@ -2028,8 +2022,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 20,
         "name" : "Portakallı Zeytinyağı 750ml",
@@ -2074,8 +2068,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 19,
         "name" : "Portakallı Zeytinyağı 500ml",
@@ -2120,8 +2114,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 18,
         "name" : "Portakallı Zeytinyağı 250ml",
@@ -2166,14 +2160,14 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 17,
         "name" : "Klasik Blend 0.5 1L",
         "volume_litre" : 1.0,
-        "total_stock" : 3,
-        "stored_stock" : 3,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -2211,21 +2205,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 23,
-          "slot_name" : "L2",
-          "quantity" : 3
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-07T12:00:01Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-07T12:00:02Z"
       }, {
         "id" : 16,
         "name" : "Klasik Blend 0.5 500ml",
         "volume_litre" : 0.5,
-        "total_stock" : 6,
-        "stored_stock" : 6,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -2263,21 +2251,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 5,
-          "slot_name" : "B2",
-          "quantity" : 6
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-07T12:00:01Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-07T12:00:02Z"
       }, {
         "id" : 15,
         "name" : "Klasik Blend 0.5 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 8,
-        "stored_stock" : 8,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -2315,15 +2297,9 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 16,
-          "slot_name" : "K3",
-          "quantity" : 8
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-07T12:00:01Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-07T12:00:02Z"
       }, {
         "id" : 14,
         "name" : "Naturel Sızma Ayvalık 0.9 500ml",
@@ -2368,8 +2344,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 13,
         "name" : "Naturel Sızma Ayvalık 0.9 250ml",
@@ -2414,14 +2390,14 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 12,
         "name" : "Naturel Sızma Ayvalık 0.4 1L",
         "volume_litre" : 1.0,
-        "total_stock" : 1339,
-        "stored_stock" : 1339,
+        "total_stock" : 398,
+        "stored_stock" : 398,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -2460,32 +2436,20 @@
           "quantity" : 1
         } ],
         "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 7,
-          "slot_name" : "D1",
-          "quantity" : 160
-        }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 22,
           "slot_name" : "L1",
-          "quantity" : 582
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 23,
-          "slot_name" : "L2",
-          "quantity" : 597
+          "quantity" : 398
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-06T08:17:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-31T08:57:00Z"
       }, {
         "id" : 11,
         "name" : "Naturel Sızma Ayvalık 0.4 750ml",
         "volume_litre" : 0.75,
-        "total_stock" : 16,
-        "stored_stock" : 16,
+        "total_stock" : 336,
+        "stored_stock" : 336,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -2528,22 +2492,22 @@
           "storage_name" : "Ana Depo",
           "slot_id" : 6,
           "slot_name" : "C1",
-          "quantity" : 6
+          "quantity" : 136
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 20,
           "slot_name" : "B1",
-          "quantity" : 10
+          "quantity" : 200
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-28T08:28:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-06T10:05:00Z"
       }, {
         "id" : 10,
         "name" : "Naturel Sızma Ayvalık 0.4 500ml",
         "volume_litre" : 0.5,
-        "total_stock" : 1711,
-        "stored_stock" : 1711,
+        "total_stock" : 1095,
+        "stored_stock" : 1095,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -2582,33 +2546,27 @@
           "quantity" : 1
         } ],
         "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 17,
-          "slot_name" : "Y1",
-          "quantity" : 976
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 18,
-          "slot_name" : "Y2",
-          "quantity" : 620
-        }, {
-          "storage_id" : 2,
-          "storage_name" : "Soğuk Depo",
-          "slot_id" : 12,
+          "storage_id" : 1,
+          "storage_name" : "Ana Depo",
+          "slot_id" : 5,
           "slot_name" : "B2",
-          "quantity" : 115
+          "quantity" : 183
+        }, {
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 19,
+          "slot_name" : "Y3",
+          "quantity" : 912
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-28T08:28:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-06T09:08:00Z"
       }, {
         "id" : 9,
         "name" : "Naturel Sızma Ayvalık 0.4 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 3701,
-        "stored_stock" : 3701,
-        "awaiting_shipment_stock" : null,
+        "total_stock" : 2386,
+        "stored_stock" : 814,
+        "awaiting_shipment_stock" : 1572,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000090",
@@ -2648,39 +2606,9 @@
         "locations" : [ {
           "storage_id" : 1,
           "storage_name" : "Ana Depo",
-          "slot_id" : 1,
-          "slot_name" : "A1",
-          "quantity" : 500
-        }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 2,
-          "slot_name" : "A2",
-          "quantity" : 302
-        }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
           "slot_id" : 3,
           "slot_name" : "A3",
-          "quantity" : 150
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 14,
-          "slot_name" : "K1",
-          "quantity" : 1480
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 15,
-          "slot_name" : "K2",
-          "quantity" : 496
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 16,
-          "slot_name" : "K3",
-          "quantity" : 190
+          "quantity" : 290
         }, {
           "storage_id" : 2,
           "storage_name" : "Soğuk Depo",
@@ -2692,16 +2620,16 @@
           "storage_name" : "Soğuk Depo",
           "slot_id" : 10,
           "slot_name" : "A2",
-          "quantity" : 283
+          "quantity" : 224
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-25T15:31:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-03T08:58:00Z"
       }, {
         "id" : 8,
         "name" : "Naturel Sızma Gemlik 0.8 1L",
         "volume_litre" : 1.0,
-        "total_stock" : 22,
-        "stored_stock" : 22,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -2739,27 +2667,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 7,
-          "slot_name" : "D1",
-          "quantity" : 4
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 22,
-          "slot_name" : "L1",
-          "quantity" : 18
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-09T08:11:00Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 7,
         "name" : "Naturel Sızma Gemlik 0.8 500ml",
         "volume_litre" : 0.5,
-        "total_stock" : 2,
-        "stored_stock" : 2,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -2797,21 +2713,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 5,
-          "slot_name" : "B2",
-          "quantity" : 2
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-01T09:26:00Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 6,
         "name" : "Naturel Sızma Gemlik 0.8 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 20,
-        "stored_stock" : 20,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -2849,21 +2759,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 14,
-          "slot_name" : "K1",
-          "quantity" : 20
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-09T08:50:00Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 5,
         "name" : "Naturel Sızma Gemlik 0.3 5L",
         "volume_litre" : 5.0,
-        "total_stock" : 400,
-        "stored_stock" : 400,
+        "total_stock" : 58,
+        "stored_stock" : 58,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -2896,23 +2800,11 @@
           "quantity" : 1
         } ],
         "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 8,
-          "slot_name" : "E1",
-          "quantity" : 50
-        }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 24,
           "slot_name" : "T1",
-          "quantity" : 150
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 25,
-          "slot_name" : "T2",
-          "quantity" : 150
+          "quantity" : 8
         }, {
           "storage_id" : 2,
           "storage_name" : "Soğuk Depo",
@@ -2920,15 +2812,15 @@
           "slot_name" : "E1",
           "quantity" : 50
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-01T12:18:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-06T10:05:00Z"
       }, {
         "id" : 4,
         "name" : "Naturel Sızma Gemlik 0.3 1L",
         "volume_litre" : 1.0,
-        "total_stock" : 36,
-        "stored_stock" : 6,
-        "awaiting_shipment_stock" : 30,
+        "total_stock" : 486,
+        "stored_stock" : 414,
+        "awaiting_shipment_stock" : 72,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000045",
@@ -2970,17 +2862,23 @@
           "storage_name" : "Ana Depo",
           "slot_id" : 7,
           "slot_name" : "D1",
-          "quantity" : 6
+          "quantity" : 200
+        }, {
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 23,
+          "slot_name" : "L2",
+          "quantity" : 214
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-05T08:12:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-06T10:05:00Z"
       }, {
         "id" : 3,
         "name" : "Naturel Sızma Gemlik 0.3 750ml",
         "volume_litre" : 0.75,
-        "total_stock" : 1350,
-        "stored_stock" : 1320,
-        "awaiting_shipment_stock" : 30,
+        "total_stock" : 400,
+        "stored_stock" : 400,
+        "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000038",
@@ -3018,32 +2916,20 @@
           "quantity" : 1
         } ],
         "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 6,
-          "slot_name" : "C1",
-          "quantity" : 160
-        }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 20,
           "slot_name" : "B1",
-          "quantity" : 590
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 21,
-          "slot_name" : "B2",
-          "quantity" : 570
+          "quantity" : 400
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-28T08:28:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-02T11:33:00Z"
       }, {
         "id" : 2,
         "name" : "Naturel Sızma Gemlik 0.3 500ml",
         "volume_litre" : 0.5,
-        "total_stock" : 2281,
-        "stored_stock" : 2281,
+        "total_stock" : 1657,
+        "stored_stock" : 1657,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -3086,53 +2972,35 @@
           "storage_name" : "Ana Depo",
           "slot_id" : 4,
           "slot_name" : "B1",
-          "quantity" : 300
-        }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 5,
-          "slot_name" : "B2",
-          "quantity" : 292
+          "quantity" : 151
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 17,
           "slot_name" : "Y1",
-          "quantity" : 24
+          "quantity" : 918
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 18,
           "slot_name" : "Y2",
-          "quantity" : 380
+          "quantity" : 500
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 19,
           "slot_name" : "Y3",
-          "quantity" : 1000
-        }, {
-          "storage_id" : 2,
-          "storage_name" : "Soğuk Depo",
-          "slot_id" : 11,
-          "slot_name" : "B1",
-          "quantity" : 200
-        }, {
-          "storage_id" : 2,
-          "storage_name" : "Soğuk Depo",
-          "slot_id" : 12,
-          "slot_name" : "B2",
-          "quantity" : 85
+          "quantity" : 88
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-06T08:17:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-01T08:35:00Z"
       }, {
         "id" : 1,
         "name" : "Naturel Sızma Gemlik 0.3 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 2871,
-        "stored_stock" : 987,
-        "awaiting_shipment_stock" : 1884,
+        "total_stock" : 4138,
+        "stored_stock" : 4138,
+        "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000014",
@@ -3172,30 +3040,36 @@
         "locations" : [ {
           "storage_id" : 1,
           "storage_name" : "Ana Depo",
-          "slot_id" : 2,
-          "slot_name" : "A2",
-          "quantity" : 198
+          "slot_id" : 1,
+          "slot_name" : "A1",
+          "quantity" : 424
         }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 3,
-          "slot_name" : "A3",
-          "quantity" : 350
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 14,
+          "slot_name" : "K1",
+          "quantity" : 1500
+        }, {
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 15,
+          "slot_name" : "K2",
+          "quantity" : 1500
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 16,
           "slot_name" : "K3",
-          "quantity" : 422
+          "quantity" : 638
         }, {
           "storage_id" : 2,
           "storage_name" : "Soğuk Depo",
           "slot_id" : 10,
           "slot_name" : "A2",
-          "quantity" : 17
+          "quantity" : 76
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-25T08:18:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-04T16:01:00Z"
       } ]
     },
     "save" : null
@@ -3250,8 +3124,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 21,
         "name" : "Portakallı Ayvalık Blend 250ml",
@@ -3296,8 +3170,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 20,
         "name" : "Portakallı Zeytinyağı 750ml",
@@ -3342,8 +3216,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 19,
         "name" : "Portakallı Zeytinyağı 500ml",
@@ -3388,8 +3262,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 18,
         "name" : "Portakallı Zeytinyağı 250ml",
@@ -3434,14 +3308,14 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 17,
         "name" : "Klasik Blend 0.5 1L",
         "volume_litre" : 1.0,
-        "total_stock" : 3,
-        "stored_stock" : 3,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -3479,21 +3353,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 23,
-          "slot_name" : "L2",
-          "quantity" : 3
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-07T12:00:01Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-07T12:00:02Z"
       }, {
         "id" : 16,
         "name" : "Klasik Blend 0.5 500ml",
         "volume_litre" : 0.5,
-        "total_stock" : 6,
-        "stored_stock" : 6,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -3531,21 +3399,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 5,
-          "slot_name" : "B2",
-          "quantity" : 6
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-07T12:00:01Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-07T12:00:02Z"
       }, {
         "id" : 15,
         "name" : "Klasik Blend 0.5 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 8,
-        "stored_stock" : 8,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -3583,15 +3445,9 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 16,
-          "slot_name" : "K3",
-          "quantity" : 8
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-07T12:00:01Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-07T12:00:02Z"
       }, {
         "id" : 14,
         "name" : "Naturel Sızma Ayvalık 0.9 500ml",
@@ -3636,8 +3492,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 13,
         "name" : "Naturel Sızma Ayvalık 0.9 250ml",
@@ -3682,14 +3538,14 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 12,
         "name" : "Naturel Sızma Ayvalık 0.4 1L",
         "volume_litre" : 1.0,
-        "total_stock" : 1339,
-        "stored_stock" : 1339,
+        "total_stock" : 398,
+        "stored_stock" : 398,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -3728,32 +3584,20 @@
           "quantity" : 1
         } ],
         "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 7,
-          "slot_name" : "D1",
-          "quantity" : 160
-        }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 22,
           "slot_name" : "L1",
-          "quantity" : 582
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 23,
-          "slot_name" : "L2",
-          "quantity" : 597
+          "quantity" : 398
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-06T08:17:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-31T08:57:00Z"
       }, {
         "id" : 11,
         "name" : "Naturel Sızma Ayvalık 0.4 750ml",
         "volume_litre" : 0.75,
-        "total_stock" : 16,
-        "stored_stock" : 16,
+        "total_stock" : 336,
+        "stored_stock" : 336,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -3796,22 +3640,22 @@
           "storage_name" : "Ana Depo",
           "slot_id" : 6,
           "slot_name" : "C1",
-          "quantity" : 6
+          "quantity" : 136
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 20,
           "slot_name" : "B1",
-          "quantity" : 10
+          "quantity" : 200
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-28T08:28:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-06T10:05:00Z"
       }, {
         "id" : 10,
         "name" : "Naturel Sızma Ayvalık 0.4 500ml",
         "volume_litre" : 0.5,
-        "total_stock" : 1711,
-        "stored_stock" : 1711,
+        "total_stock" : 1095,
+        "stored_stock" : 1095,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -3850,33 +3694,27 @@
           "quantity" : 1
         } ],
         "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 17,
-          "slot_name" : "Y1",
-          "quantity" : 976
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 18,
-          "slot_name" : "Y2",
-          "quantity" : 620
-        }, {
-          "storage_id" : 2,
-          "storage_name" : "Soğuk Depo",
-          "slot_id" : 12,
+          "storage_id" : 1,
+          "storage_name" : "Ana Depo",
+          "slot_id" : 5,
           "slot_name" : "B2",
-          "quantity" : 115
+          "quantity" : 183
+        }, {
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 19,
+          "slot_name" : "Y3",
+          "quantity" : 912
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-28T08:28:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-06T09:08:00Z"
       }, {
         "id" : 9,
         "name" : "Naturel Sızma Ayvalık 0.4 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 3701,
-        "stored_stock" : 3701,
-        "awaiting_shipment_stock" : null,
+        "total_stock" : 2386,
+        "stored_stock" : 814,
+        "awaiting_shipment_stock" : 1572,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000090",
@@ -3916,39 +3754,9 @@
         "locations" : [ {
           "storage_id" : 1,
           "storage_name" : "Ana Depo",
-          "slot_id" : 1,
-          "slot_name" : "A1",
-          "quantity" : 500
-        }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 2,
-          "slot_name" : "A2",
-          "quantity" : 302
-        }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
           "slot_id" : 3,
           "slot_name" : "A3",
-          "quantity" : 150
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 14,
-          "slot_name" : "K1",
-          "quantity" : 1480
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 15,
-          "slot_name" : "K2",
-          "quantity" : 496
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 16,
-          "slot_name" : "K3",
-          "quantity" : 190
+          "quantity" : 290
         }, {
           "storage_id" : 2,
           "storage_name" : "Soğuk Depo",
@@ -3960,16 +3768,16 @@
           "storage_name" : "Soğuk Depo",
           "slot_id" : 10,
           "slot_name" : "A2",
-          "quantity" : 283
+          "quantity" : 224
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-25T15:31:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-03T08:58:00Z"
       }, {
         "id" : 8,
         "name" : "Naturel Sızma Gemlik 0.8 1L",
         "volume_litre" : 1.0,
-        "total_stock" : 22,
-        "stored_stock" : 22,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -4007,27 +3815,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 7,
-          "slot_name" : "D1",
-          "quantity" : 4
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 22,
-          "slot_name" : "L1",
-          "quantity" : 18
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-09T08:11:00Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 7,
         "name" : "Naturel Sızma Gemlik 0.8 500ml",
         "volume_litre" : 0.5,
-        "total_stock" : 2,
-        "stored_stock" : 2,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -4065,21 +3861,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 5,
-          "slot_name" : "B2",
-          "quantity" : 2
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-01T09:26:00Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 6,
         "name" : "Naturel Sızma Gemlik 0.8 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 20,
-        "stored_stock" : 20,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -4117,21 +3907,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 14,
-          "slot_name" : "K1",
-          "quantity" : 20
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-09T08:50:00Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 5,
         "name" : "Naturel Sızma Gemlik 0.3 5L",
         "volume_litre" : 5.0,
-        "total_stock" : 400,
-        "stored_stock" : 400,
+        "total_stock" : 58,
+        "stored_stock" : 58,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -4164,23 +3948,11 @@
           "quantity" : 1
         } ],
         "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 8,
-          "slot_name" : "E1",
-          "quantity" : 50
-        }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 24,
           "slot_name" : "T1",
-          "quantity" : 150
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 25,
-          "slot_name" : "T2",
-          "quantity" : 150
+          "quantity" : 8
         }, {
           "storage_id" : 2,
           "storage_name" : "Soğuk Depo",
@@ -4188,15 +3960,15 @@
           "slot_name" : "E1",
           "quantity" : 50
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-01T12:18:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-06T10:05:00Z"
       }, {
         "id" : 4,
         "name" : "Naturel Sızma Gemlik 0.3 1L",
         "volume_litre" : 1.0,
-        "total_stock" : 36,
-        "stored_stock" : 6,
-        "awaiting_shipment_stock" : 30,
+        "total_stock" : 486,
+        "stored_stock" : 414,
+        "awaiting_shipment_stock" : 72,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000045",
@@ -4238,17 +4010,23 @@
           "storage_name" : "Ana Depo",
           "slot_id" : 7,
           "slot_name" : "D1",
-          "quantity" : 6
+          "quantity" : 200
+        }, {
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 23,
+          "slot_name" : "L2",
+          "quantity" : 214
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-05T08:12:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-06T10:05:00Z"
       }, {
         "id" : 3,
         "name" : "Naturel Sızma Gemlik 0.3 750ml",
         "volume_litre" : 0.75,
-        "total_stock" : 1350,
-        "stored_stock" : 1320,
-        "awaiting_shipment_stock" : 30,
+        "total_stock" : 400,
+        "stored_stock" : 400,
+        "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000038",
@@ -4286,32 +4064,20 @@
           "quantity" : 1
         } ],
         "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 6,
-          "slot_name" : "C1",
-          "quantity" : 160
-        }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 20,
           "slot_name" : "B1",
-          "quantity" : 590
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 21,
-          "slot_name" : "B2",
-          "quantity" : 570
+          "quantity" : 400
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-28T08:28:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-02T11:33:00Z"
       }, {
         "id" : 2,
         "name" : "Naturel Sızma Gemlik 0.3 500ml",
         "volume_litre" : 0.5,
-        "total_stock" : 2281,
-        "stored_stock" : 2281,
+        "total_stock" : 1657,
+        "stored_stock" : 1657,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -4354,53 +4120,35 @@
           "storage_name" : "Ana Depo",
           "slot_id" : 4,
           "slot_name" : "B1",
-          "quantity" : 300
-        }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 5,
-          "slot_name" : "B2",
-          "quantity" : 292
+          "quantity" : 151
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 17,
           "slot_name" : "Y1",
-          "quantity" : 24
+          "quantity" : 918
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 18,
           "slot_name" : "Y2",
-          "quantity" : 380
+          "quantity" : 500
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 19,
           "slot_name" : "Y3",
-          "quantity" : 1000
-        }, {
-          "storage_id" : 2,
-          "storage_name" : "Soğuk Depo",
-          "slot_id" : 11,
-          "slot_name" : "B1",
-          "quantity" : 200
-        }, {
-          "storage_id" : 2,
-          "storage_name" : "Soğuk Depo",
-          "slot_id" : 12,
-          "slot_name" : "B2",
-          "quantity" : 85
+          "quantity" : 88
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-06T08:17:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-01T08:35:00Z"
       }, {
         "id" : 1,
         "name" : "Naturel Sızma Gemlik 0.3 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 2871,
-        "stored_stock" : 987,
-        "awaiting_shipment_stock" : 1884,
+        "total_stock" : 4138,
+        "stored_stock" : 4138,
+        "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000014",
@@ -4440,30 +4188,36 @@
         "locations" : [ {
           "storage_id" : 1,
           "storage_name" : "Ana Depo",
-          "slot_id" : 2,
-          "slot_name" : "A2",
-          "quantity" : 198
+          "slot_id" : 1,
+          "slot_name" : "A1",
+          "quantity" : 424
         }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 3,
-          "slot_name" : "A3",
-          "quantity" : 350
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 14,
+          "slot_name" : "K1",
+          "quantity" : 1500
+        }, {
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 15,
+          "slot_name" : "K2",
+          "quantity" : 1500
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 16,
           "slot_name" : "K3",
-          "quantity" : 422
+          "quantity" : 638
         }, {
           "storage_id" : 2,
           "storage_name" : "Soğuk Depo",
           "slot_id" : 10,
           "slot_name" : "A2",
-          "quantity" : 17
+          "quantity" : 76
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-25T08:18:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-04T16:01:00Z"
       } ]
     },
     "save" : null
@@ -4488,9 +4242,9 @@
         "id" : 1,
         "name" : "Naturel Sızma Gemlik 0.3 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 2871,
-        "stored_stock" : 987,
-        "awaiting_shipment_stock" : 1884,
+        "total_stock" : 4138,
+        "stored_stock" : 4138,
+        "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000014",
@@ -4536,30 +4290,36 @@
         "locations" : [ {
           "storage_id" : 1,
           "storage_name" : "Ana Depo",
-          "slot_id" : 2,
-          "slot_name" : "A2",
-          "quantity" : 198
+          "slot_id" : 1,
+          "slot_name" : "A1",
+          "quantity" : 424
         }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 3,
-          "slot_name" : "A3",
-          "quantity" : 350
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 14,
+          "slot_name" : "K1",
+          "quantity" : 1500
+        }, {
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 15,
+          "slot_name" : "K2",
+          "quantity" : 1500
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 16,
           "slot_name" : "K3",
-          "quantity" : 422
+          "quantity" : 638
         }, {
           "storage_id" : 2,
           "storage_name" : "Soğuk Depo",
           "slot_id" : 10,
           "slot_name" : "A2",
-          "quantity" : 17
+          "quantity" : 76
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-25T08:18:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-04T16:01:00Z"
       }
     },
     "save" : null
@@ -4574,9 +4334,9 @@
         "id" : 9,
         "name" : "Naturel Sızma Ayvalık 0.4 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 3701,
-        "stored_stock" : 3701,
-        "awaiting_shipment_stock" : null,
+        "total_stock" : 2386,
+        "stored_stock" : 814,
+        "awaiting_shipment_stock" : 1572,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000090",
@@ -4622,39 +4382,9 @@
         "locations" : [ {
           "storage_id" : 1,
           "storage_name" : "Ana Depo",
-          "slot_id" : 1,
-          "slot_name" : "A1",
-          "quantity" : 500
-        }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 2,
-          "slot_name" : "A2",
-          "quantity" : 302
-        }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
           "slot_id" : 3,
           "slot_name" : "A3",
-          "quantity" : 150
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 14,
-          "slot_name" : "K1",
-          "quantity" : 1480
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 15,
-          "slot_name" : "K2",
-          "quantity" : 496
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 16,
-          "slot_name" : "K3",
-          "quantity" : 190
+          "quantity" : 290
         }, {
           "storage_id" : 2,
           "storage_name" : "Soğuk Depo",
@@ -4666,10 +4396,10 @@
           "storage_name" : "Soğuk Depo",
           "slot_id" : 10,
           "slot_name" : "A2",
-          "quantity" : 283
+          "quantity" : 224
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-25T15:31:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-03T08:58:00Z"
       }
     },
     "save" : null
@@ -4684,8 +4414,8 @@
         "id" : 10,
         "name" : "Naturel Sızma Ayvalık 0.4 500ml",
         "volume_litre" : 0.5,
-        "total_stock" : 1711,
-        "stored_stock" : 1711,
+        "total_stock" : 1095,
+        "stored_stock" : 1095,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -4730,26 +4460,20 @@
           "quantity" : 1
         } ],
         "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 17,
-          "slot_name" : "Y1",
-          "quantity" : 976
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 18,
-          "slot_name" : "Y2",
-          "quantity" : 620
-        }, {
-          "storage_id" : 2,
-          "storage_name" : "Soğuk Depo",
-          "slot_id" : 12,
+          "storage_id" : 1,
+          "storage_name" : "Ana Depo",
+          "slot_id" : 5,
           "slot_name" : "B2",
-          "quantity" : 115
+          "quantity" : 183
+        }, {
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 19,
+          "slot_name" : "Y3",
+          "quantity" : 912
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-28T08:28:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-06T09:08:00Z"
       }
     },
     "save" : null
@@ -4815,8 +4539,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }
     },
     "save" : null
@@ -4882,8 +4606,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }
     },
     "save" : null
@@ -4951,8 +4675,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 21,
         "name" : "Portakallı Ayvalık Blend 250ml",
@@ -4997,8 +4721,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 20,
         "name" : "Portakallı Zeytinyağı 750ml",
@@ -5043,8 +4767,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 19,
         "name" : "Portakallı Zeytinyağı 500ml",
@@ -5089,8 +4813,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 18,
         "name" : "Portakallı Zeytinyağı 250ml",
@@ -5135,14 +4859,14 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 17,
         "name" : "Klasik Blend 0.5 1L",
         "volume_litre" : 1.0,
-        "total_stock" : 3,
-        "stored_stock" : 3,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -5180,21 +4904,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 23,
-          "slot_name" : "L2",
-          "quantity" : 3
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-07T12:00:01Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-07T12:00:02Z"
       }, {
         "id" : 16,
         "name" : "Klasik Blend 0.5 500ml",
         "volume_litre" : 0.5,
-        "total_stock" : 6,
-        "stored_stock" : 6,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -5232,21 +4950,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 5,
-          "slot_name" : "B2",
-          "quantity" : 6
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-07T12:00:01Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-07T12:00:02Z"
       }, {
         "id" : 15,
         "name" : "Klasik Blend 0.5 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 8,
-        "stored_stock" : 8,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -5284,15 +4996,9 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 16,
-          "slot_name" : "K3",
-          "quantity" : 8
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-07T12:00:01Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-07T12:00:02Z"
       }, {
         "id" : 14,
         "name" : "Naturel Sızma Ayvalık 0.9 500ml",
@@ -5337,8 +5043,8 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 13,
         "name" : "Naturel Sızma Ayvalık 0.9 250ml",
@@ -5383,14 +5089,14 @@
           "quantity" : 1
         } ],
         "locations" : [ ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2025-11-06T07:00:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 12,
         "name" : "Naturel Sızma Ayvalık 0.4 1L",
         "volume_litre" : 1.0,
-        "total_stock" : 1339,
-        "stored_stock" : 1339,
+        "total_stock" : 398,
+        "stored_stock" : 398,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -5429,32 +5135,20 @@
           "quantity" : 1
         } ],
         "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 7,
-          "slot_name" : "D1",
-          "quantity" : 160
-        }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 22,
           "slot_name" : "L1",
-          "quantity" : 582
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 23,
-          "slot_name" : "L2",
-          "quantity" : 597
+          "quantity" : 398
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-06T08:17:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-31T08:57:00Z"
       }, {
         "id" : 11,
         "name" : "Naturel Sızma Ayvalık 0.4 750ml",
         "volume_litre" : 0.75,
-        "total_stock" : 16,
-        "stored_stock" : 16,
+        "total_stock" : 336,
+        "stored_stock" : 336,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -5497,22 +5191,22 @@
           "storage_name" : "Ana Depo",
           "slot_id" : 6,
           "slot_name" : "C1",
-          "quantity" : 6
+          "quantity" : 136
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 20,
           "slot_name" : "B1",
-          "quantity" : 10
+          "quantity" : 200
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-28T08:28:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-06T10:05:00Z"
       }, {
         "id" : 10,
         "name" : "Naturel Sızma Ayvalık 0.4 500ml",
         "volume_litre" : 0.5,
-        "total_stock" : 1711,
-        "stored_stock" : 1711,
+        "total_stock" : 1095,
+        "stored_stock" : 1095,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -5551,33 +5245,27 @@
           "quantity" : 1
         } ],
         "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 17,
-          "slot_name" : "Y1",
-          "quantity" : 976
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 18,
-          "slot_name" : "Y2",
-          "quantity" : 620
-        }, {
-          "storage_id" : 2,
-          "storage_name" : "Soğuk Depo",
-          "slot_id" : 12,
+          "storage_id" : 1,
+          "storage_name" : "Ana Depo",
+          "slot_id" : 5,
           "slot_name" : "B2",
-          "quantity" : 115
+          "quantity" : 183
+        }, {
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 19,
+          "slot_name" : "Y3",
+          "quantity" : 912
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-28T08:28:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-06T09:08:00Z"
       }, {
         "id" : 9,
         "name" : "Naturel Sızma Ayvalık 0.4 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 3701,
-        "stored_stock" : 3701,
-        "awaiting_shipment_stock" : null,
+        "total_stock" : 2386,
+        "stored_stock" : 814,
+        "awaiting_shipment_stock" : 1572,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000090",
@@ -5617,39 +5305,9 @@
         "locations" : [ {
           "storage_id" : 1,
           "storage_name" : "Ana Depo",
-          "slot_id" : 1,
-          "slot_name" : "A1",
-          "quantity" : 500
-        }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 2,
-          "slot_name" : "A2",
-          "quantity" : 302
-        }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
           "slot_id" : 3,
           "slot_name" : "A3",
-          "quantity" : 150
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 14,
-          "slot_name" : "K1",
-          "quantity" : 1480
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 15,
-          "slot_name" : "K2",
-          "quantity" : 496
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 16,
-          "slot_name" : "K3",
-          "quantity" : 190
+          "quantity" : 290
         }, {
           "storage_id" : 2,
           "storage_name" : "Soğuk Depo",
@@ -5661,16 +5319,16 @@
           "storage_name" : "Soğuk Depo",
           "slot_id" : 10,
           "slot_name" : "A2",
-          "quantity" : 283
+          "quantity" : 224
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-25T15:31:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-03T08:58:00Z"
       }, {
         "id" : 8,
         "name" : "Naturel Sızma Gemlik 0.8 1L",
         "volume_litre" : 1.0,
-        "total_stock" : 22,
-        "stored_stock" : 22,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -5708,27 +5366,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 7,
-          "slot_name" : "D1",
-          "quantity" : 4
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 22,
-          "slot_name" : "L1",
-          "quantity" : 18
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-09T08:11:00Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 7,
         "name" : "Naturel Sızma Gemlik 0.8 500ml",
         "volume_litre" : 0.5,
-        "total_stock" : 2,
-        "stored_stock" : 2,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -5766,21 +5412,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 5,
-          "slot_name" : "B2",
-          "quantity" : 2
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-01T09:26:00Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 6,
         "name" : "Naturel Sızma Gemlik 0.8 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 20,
-        "stored_stock" : 20,
+        "total_stock" : 0,
+        "stored_stock" : 0,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -5818,21 +5458,15 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "locations" : [ {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 14,
-          "slot_name" : "K1",
-          "quantity" : 20
-        } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-09T08:50:00Z"
+        "locations" : [ ],
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-10-01T07:00:00Z"
       }, {
         "id" : 5,
         "name" : "Naturel Sızma Gemlik 0.3 5L",
         "volume_litre" : 5.0,
-        "total_stock" : 400,
-        "stored_stock" : 400,
+        "total_stock" : 58,
+        "stored_stock" : 58,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -5865,23 +5499,11 @@
           "quantity" : 1
         } ],
         "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 8,
-          "slot_name" : "E1",
-          "quantity" : 50
-        }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 24,
           "slot_name" : "T1",
-          "quantity" : 150
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 25,
-          "slot_name" : "T2",
-          "quantity" : 150
+          "quantity" : 8
         }, {
           "storage_id" : 2,
           "storage_name" : "Soğuk Depo",
@@ -5889,15 +5511,15 @@
           "slot_name" : "E1",
           "quantity" : 50
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-01T12:18:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-06T10:05:00Z"
       }, {
         "id" : 4,
         "name" : "Naturel Sızma Gemlik 0.3 1L",
         "volume_litre" : 1.0,
-        "total_stock" : 36,
-        "stored_stock" : 6,
-        "awaiting_shipment_stock" : 30,
+        "total_stock" : 486,
+        "stored_stock" : 414,
+        "awaiting_shipment_stock" : 72,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000045",
@@ -5939,17 +5561,23 @@
           "storage_name" : "Ana Depo",
           "slot_id" : 7,
           "slot_name" : "D1",
-          "quantity" : 6
+          "quantity" : 200
+        }, {
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 23,
+          "slot_name" : "L2",
+          "quantity" : 214
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-05T08:12:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-06T10:05:00Z"
       }, {
         "id" : 3,
         "name" : "Naturel Sızma Gemlik 0.3 750ml",
         "volume_litre" : 0.75,
-        "total_stock" : 1350,
-        "stored_stock" : 1320,
-        "awaiting_shipment_stock" : 30,
+        "total_stock" : 400,
+        "stored_stock" : 400,
+        "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000038",
@@ -5987,32 +5615,20 @@
           "quantity" : 1
         } ],
         "locations" : [ {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 6,
-          "slot_name" : "C1",
-          "quantity" : 160
-        }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 20,
           "slot_name" : "B1",
-          "quantity" : 590
-        }, {
-          "storage_id" : 3,
-          "storage_name" : "Sevkiyat Deposu",
-          "slot_id" : 21,
-          "slot_name" : "B2",
-          "quantity" : 570
+          "quantity" : 400
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-28T08:28:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-02T11:33:00Z"
       }, {
         "id" : 2,
         "name" : "Naturel Sızma Gemlik 0.3 500ml",
         "volume_litre" : 0.5,
-        "total_stock" : 2281,
-        "stored_stock" : 2281,
+        "total_stock" : 1657,
+        "stored_stock" : 1657,
         "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
@@ -6055,53 +5671,35 @@
           "storage_name" : "Ana Depo",
           "slot_id" : 4,
           "slot_name" : "B1",
-          "quantity" : 300
-        }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 5,
-          "slot_name" : "B2",
-          "quantity" : 292
+          "quantity" : 151
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 17,
           "slot_name" : "Y1",
-          "quantity" : 24
+          "quantity" : 918
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 18,
           "slot_name" : "Y2",
-          "quantity" : 380
+          "quantity" : 500
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 19,
           "slot_name" : "Y3",
-          "quantity" : 1000
-        }, {
-          "storage_id" : 2,
-          "storage_name" : "Soğuk Depo",
-          "slot_id" : 11,
-          "slot_name" : "B1",
-          "quantity" : 200
-        }, {
-          "storage_id" : 2,
-          "storage_name" : "Soğuk Depo",
-          "slot_id" : 12,
-          "slot_name" : "B2",
-          "quantity" : 85
+          "quantity" : 88
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-06T08:17:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-01T08:35:00Z"
       }, {
         "id" : 1,
         "name" : "Naturel Sızma Gemlik 0.3 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 2871,
-        "stored_stock" : 987,
-        "awaiting_shipment_stock" : 1884,
+        "total_stock" : 4138,
+        "stored_stock" : 4138,
+        "awaiting_shipment_stock" : null,
         "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000014",
@@ -6141,34 +5739,40 @@
         "locations" : [ {
           "storage_id" : 1,
           "storage_name" : "Ana Depo",
-          "slot_id" : 2,
-          "slot_name" : "A2",
-          "quantity" : 198
+          "slot_id" : 1,
+          "slot_name" : "A1",
+          "quantity" : 424
         }, {
-          "storage_id" : 1,
-          "storage_name" : "Ana Depo",
-          "slot_id" : 3,
-          "slot_name" : "A3",
-          "quantity" : 350
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 14,
+          "slot_name" : "K1",
+          "quantity" : 1500
+        }, {
+          "storage_id" : 3,
+          "storage_name" : "Sevkiyat Deposu",
+          "slot_id" : 15,
+          "slot_name" : "K2",
+          "quantity" : 1500
         }, {
           "storage_id" : 3,
           "storage_name" : "Sevkiyat Deposu",
           "slot_id" : 16,
           "slot_name" : "K3",
-          "quantity" : 422
+          "quantity" : 638
         }, {
           "storage_id" : 2,
           "storage_name" : "Soğuk Depo",
           "slot_id" : 10,
           "slot_name" : "A2",
-          "quantity" : 17
+          "quantity" : 76
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-25T08:18:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-04T16:01:00Z"
       } ]
     },
     "save" : null,
-    "as" : "depo@olivamore.com"
+    "as" : "depo@olivamore.test"
   }, {
     "name" : "urun ekle bos",
     "method" : "POST",
@@ -6436,7 +6040,7 @@
       "instance" : "/api/finished-products"
     },
     "save" : null,
-    "as" : "planner@olivamore.com"
+    "as" : "planner@olivamore.test"
   }, {
     "name" : "urun guncelle",
     "method" : "PATCH",
@@ -6577,10 +6181,10 @@
         "id" : 1,
         "name" : "Naturel Sızma Gemlik 0.3 250ml",
         "volume_litre" : 0.25,
-        "total_stock" : 2871,
-        "stored_stock" : 987,
+        "total_stock" : 4138,
+        "stored_stock" : 4138,
         "awaiting_shipment_stock" : null,
-        "unstored_stock" : 1884,
+        "unstored_stock" : 0,
         "is_active" : true,
         "barcode" : "8691234000014",
         "sku" : "OLV-0001",
@@ -6616,8 +6220,8 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-10-25T08:18:00Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-04T16:01:00Z"
       }
     },
     "save" : null
@@ -6631,7 +6235,7 @@
     },
     "status" : 422,
     "response" : {
-      "detail" : "'Naturel Sızma Gemlik 0.3 250ml' ürününün fabrikada 2871 şişesi var; hacmi değiştirilemez. Farklı hacim için yeni ürün tanımlayın.",
+      "detail" : "'Naturel Sızma Gemlik 0.3 250ml' ürününün fabrikada 4138 şişesi var; hacmi değiştirilemez. Farklı hacim için yeni ürün tanımlayın.",
       "instance" : "/api/finished-products/1",
       "status" : 422,
       "title" : "Unprocessable Content"
@@ -6689,8 +6293,8 @@
           "packaging_item_type" : "LABEL",
           "quantity" : 1
         } ],
-        "created_at" : "2025-11-06T07:00:00Z",
-        "updated_at" : "2026-11-07T12:00:01Z"
+        "created_at" : "2026-10-01T07:00:00Z",
+        "updated_at" : "2026-11-07T12:00:03Z"
       }
     },
     "save" : null
@@ -6734,7 +6338,7 @@
       }
     },
     "save" : null,
-    "as" : "muhendis@olivamore.com"
+    "as" : "muhendis@olivamore.test"
   }, {
     "name" : "urun guncelle hatali",
     "method" : "PATCH",
