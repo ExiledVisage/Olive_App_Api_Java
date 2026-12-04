@@ -53,12 +53,20 @@ class QualityIT {
 		assertThat(extra.get("grade").asString()).isEqualTo("extra_virgin");
 		assertThat(extra.get("failures")).isEmpty();
 		assertThat(extra.get("missing")).extracting(m -> m.get("key").asString()).containsExactly("faee");
+		assertThat(extra.get("checks")).hasSize(7);
+		JsonNode acidity = extra.get("checks").get(0);
+		assertThat(acidity.get("key").asString()).isEqualTo("acidity");
+		assertThat(acidity.get("unit").asString()).isEqualTo("% oleik");
+		assertThat(acidity.get("max").decimalValue()).isEqualByComparingTo("0.8");
+		assertThat(acidity.get("passes").asBoolean()).isTrue();
+		assertThat(extra.get("checks").get(5).get("max").isNull()).isTrue();
 
 		JsonNode virgin = grade(Map.of("acidity", 0.5, "k232", 2.55));
 		assertThat(virgin.get("grade").asString()).isEqualTo("virgin");
 		assertThat(virgin.get("label").asString()).isEqualTo("Natürel birinci");
 		assertThat(virgin.get("failures").get(0).get("key").asString()).isEqualTo("k232");
 		assertThat(virgin.get("failures").get(0).get("limit").asString()).isEqualTo("≤ 2,50");
+		assertThat(virgin.get("checks").get(1).get("passes").asBoolean()).isFalse();
 
 		assertThat(grade(Map.of("acidity", 2.4)).get("grade").asString()).isEqualTo("lampante");
 		assertThat(grade(Map.of("acidity", 0.3, "defect_median", 4)).get("grade").asString()).isEqualTo("lampante");

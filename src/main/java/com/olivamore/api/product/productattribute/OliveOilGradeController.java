@@ -22,8 +22,12 @@ class OliveOilGradeController {
 	record Failure(String key, String label, BigDecimal value, String limit, String blocks) {
 	}
 
-	/** @param grade asitlik yoksa null */
-	record GradeResponse(String grade, String label, List<Failure> failures, List<OliveOilGrade.Missing> missing) {
+	/**
+	 * @param grade asitlik yoksa null
+	 * @param checks girilen degerlerin sizma sinirina gore durumu
+	 */
+	record GradeResponse(String grade, String label, List<Failure> failures, List<OliveOilGrade.Missing> missing,
+		List<OliveOilGrade.Check> checks) {
 	}
 
 	@PostMapping("/api/olive-oil-grade")
@@ -41,7 +45,7 @@ class OliveOilGradeController {
 		OliveOilGrade.Grade grade = result.grade();
 		return DataResponse.of(new GradeResponse(grade == null ? null : grade.key(),
 			grade == null ? null : grade.label(), result.failures().stream().map(f -> new Failure(f.key(), f.label(),
-				f.value(), f.limit(), f.blocks().key())).toList(), result.missing()));
+				f.value(), f.limit(), f.blocks().key())).toList(), result.missing(), OliveOilGrade.checks(values)));
 	}
 
 }

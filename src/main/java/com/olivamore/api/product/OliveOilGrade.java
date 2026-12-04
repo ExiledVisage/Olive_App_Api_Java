@@ -54,20 +54,33 @@ public final class OliveOilGrade {
 	public record Result(Grade grade, List<Failure> failures, List<Missing> missing) {
 	}
 
-	private record Rule(String key, String label, String limit, Predicate<BigDecimal> passes) {
+	/**
+	 * Girilen bir degerin sizma sinirina gore durumu (analiz ozeti cubugu icin).
+	 *
+	 * @param max ust sinir; "= 0" ve "> 0" kurallarinda null
+	 */
+	public record Check(String key, String label, String unit, BigDecimal value, String limit, BigDecimal max,
+		boolean passes) {
 	}
+
+	private record Rule(String key, String label, String limit, BigDecimal max, Predicate<BigDecimal> passes) {
+	}
+
+	/** Kodeksin olcu birimleri; birimsiz olcumler (K232, medyanlar) yok. */
+	private static final Map<String, String> UNITS = Map.of(ACIDITY, "% oleik", "peroxide", "meq O₂/kg", "faee",
+		"mg/kg");
 
 	/** Olculen degerlerin sirasi ve etiketleri. */
 	public static final Map<String, String> LABELS = labels();
 
 	private static final List<Rule> EXTRA_VIRGIN = List.of(
 		max(ACIDITY, "0,8"), max("peroxide", "20"), max("k232", "2,50"), max("k270", "0,22"), max("delta_k", "0,01"),
-		max("faee", "35"), new Rule("defect_median", label("defect_median"), "= 0", v -> v.signum() == 0),
-		new Rule("fruity_median", label("fruity_median"), "> 0", v -> v.signum() > 0));
+		max("faee", "35"), new Rule("defect_median", label("defect_median"), "= 0", null, v -> v.signum() == 0),
+		new Rule("fruity_median", label("fruity_median"), "> 0", null, v -> v.signum() > 0));
 
 	private static final List<Rule> VIRGIN = List.of(
 		max(ACIDITY, "2,0"), max("peroxide", "20"), max("k232", "2,60"), max("k270", "0,25"), max("delta_k", "0,01"),
-		max("defect_median", "3,5"), new Rule("fruity_median", label("fruity_median"), "> 0", v -> v.signum() > 0));
+		max("defect_median", "3,5"), new Rule("fruity_median", label("fruity_median"), "> 0", null, v -> v.signum() > 0));
 
 	private OliveOilGrade() {
 	}
@@ -87,6 +100,19 @@ public final class OliveOilGrade {
 			return new Result(Grade.VIRGIN, extraVirgin, missing);
 		}
 		return new Result(Grade.LAMPANTE, virgin, missing);
+	}
+
+	/** Girilen her degerin sizma sinirina gore durumu, kodeks sirasiyla. */
+	public static List<Check> checks(Map<String, BigDecimal> values) {
+		List<Check> out = new ArrayList<>();
+		for (Rule rule : EXTRA_VIRGIN) {
+			BigDecimal value = values.get(rule.key());
+			if (value != null) {
+				out.add(new Check(rule.key(), rule.label(), UNITS.get(rule.key()), value, rule.limit(), rule.max(),
+					rule.passes().test(value)));
+			}
+		}
+		return out;
 	}
 
 	public static Grade grade(String key) {
@@ -111,7 +137,7 @@ public final class OliveOilGrade {
 
 	private static Rule max(String key, String limit) {
 		BigDecimal bound = new BigDecimal(limit.replace(',', '.'));
-		return new Rule(key, label(key), "≤ " + limit, v -> v.compareTo(bound) <= 0);
+		return new Rule(key, label(key), "≤ " + limit, bound, v -> v.compareTo(bound) <= 0);
 	}
 
 	private static String label(String key) {
