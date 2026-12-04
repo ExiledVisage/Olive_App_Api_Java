@@ -40,7 +40,17 @@ public record BatchProcessResponse(
 	LocalDateTime createdAt,
 	LocalDateTime updatedAt) {
 
-	public record Detail(UserName submittedBy, UserName approvedBy, List<ReviewResponse> reviews) {
+	/** @param settling on dinlendirme tankina girdiyse tank ve giris-cikis zamani; degilse null */
+	public record Detail(UserName submittedBy, UserName approvedBy, List<ReviewResponse> reviews,
+		Settling settling) {
+	}
+
+	/**
+	 * On dinlendirme tankinda gecen sure: giris tanka giris hareketinden, cikis asama tamamlaninca (tank
+	 * bosaltildi). Dinlenmedeyken {@code leftAt} null.
+	 */
+	public record Settling(Long storageUnitId, String storageUnitName, String storageUnitCode,
+		LocalDateTime enteredAt, LocalDateTime leftAt) {
 	}
 
 	public record UserName(Long id, String name) {

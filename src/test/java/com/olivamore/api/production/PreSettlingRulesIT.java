@@ -73,6 +73,10 @@ class PreSettlingRulesIT {
 		assertThat(batchStatus(batch)).isEqualTo("in_progress");
 		assertThat(quantity(oil)).isEqualByComparingTo("400.25");
 		assertThat(tankMaterials(tank)).hasSize(1);
+		JsonNode settling = settling(batch);
+		assertThat(settling.get("storage_unit_id").asLong()).isEqualTo(tank);
+		assertThat(settling.get("entered_at").isNull()).isFalse();
+		assertThat(settling.get("left_at").isNull()).isTrue();
 		assertRule(api.patch(flow.process(batch, 10), Map.of("status", "in_progress")),
 			"'Filtreleme' aşamasına geçilemez; önceki aşamalar tamamlanmadı: Ön Dinlenme.");
 		assertRule(api.patch(flow.process(batch, 9), Map.of("status", "completed")),
@@ -82,6 +86,7 @@ class PreSettlingRulesIT {
 		Response cancelled = api.patch(flow.process(batch, 9), Map.of("status", "waiting"));
 
 		assertThat(data(cancelled).get("status").asString()).isEqualTo("waiting");
+		assertThat(settling(batch).isNull()).isTrue();
 		assertThat(tankMaterials(tank)).isEmpty();
 		assertThat(quantity(oil)).isEqualByComparingTo(BatchFlow.OIL);
 		assertThat(activeOil(batch)).containsExactly(oil);
@@ -134,6 +139,7 @@ class PreSettlingRulesIT {
 		assertThat(withdrawn(tank, oilA)).isEqualByComparingTo("850");
 		for (long batch : List.of(a, b)) {
 			assertThat(stageStatus(batch, 9)).isEqualTo("completed");
+			assertThat(settling(batch).get("left_at").isNull()).isFalse();
 			// 50.25 L x 0.916 kg/L
 			assertThat(residueKg(batch)).isEqualByComparingTo("46.029");
 			Map<String, Object> residue = jdbc.queryForMap("select m.quantity, m.unit, m.parent_material_id,"
@@ -332,6 +338,11 @@ class PreSettlingRulesIT {
 	private long processId(long batch, int stage) {
 		return jdbc.queryForObject("select id from batch_processes where production_batch_id = ? and"
 			+ " production_stage_id = ?", Long.class, batch, stage);
+	}
+
+	/** Proses detayindaki on dinlendirme bilgisi (tank, giris, cikis). */
+	private JsonNode settling(long batch) {
+		return data(api.get(flow.process(batch, 9))).get("settling");
 	}
 
 	private String stageStatus(long batch, int stage) {

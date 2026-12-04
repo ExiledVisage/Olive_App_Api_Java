@@ -11,6 +11,7 @@ import com.olivamore.api.production.batchprocess.BatchProcessResponse.FieldSumma
 import com.olivamore.api.production.batchprocess.BatchProcessResponse.FieldValueResponse;
 import com.olivamore.api.production.batchprocess.BatchProcessResponse.ProcessTypeSummary;
 import com.olivamore.api.production.batchprocess.BatchProcessResponse.ReviewResponse;
+import com.olivamore.api.production.batchprocess.BatchProcessResponse.Settling;
 import com.olivamore.api.production.batchprocess.BatchProcessResponse.StageSummary;
 import com.olivamore.api.production.batchprocess.BatchProcessResponse.UserName;
 import com.olivamore.api.production.batchprocess.BatchProcessResponse.UserSummary;
@@ -88,6 +89,7 @@ public class BatchProcessResponses {
 		Map<Long, List<ReviewResponse>> reviewRows = detail ? reviews(ids) : Map.of();
 		Map<Long, UserSummary> reviewers = detail ? queries.users(present(rows.stream()
 			.flatMap(p -> Stream.of(p.getSubmittedByUserId(), p.getApprovedByUserId())))) : Map.of();
+		Map<Long, Settling> settlings = detail ? queries.settlings(ids) : Map.of();
 		Map<Long, List<Long>> createdIds = queries.materialsCreatedBy(ids);
 		Map<Long, List<Long>> closedIds = queries.materialsClosedBy(ids);
 		Map<Long, MaterialResponse> materialById = materialsById(createdIds, closedIds, load);
@@ -101,7 +103,8 @@ public class BatchProcessResponses {
 				p.getMachineFinishedAt(), p.getNote(), p.getOperationData(), requiresApproval,
 				p.getSubmittedAt(), p.getApprovedAt(),
 				!detail ? null : new Detail(name(reviewers.get(p.getSubmittedByUserId())),
-					name(reviewers.get(p.getApprovedByUserId())), reviewRows.getOrDefault(p.getId(), List.of())),
+					name(reviewers.get(p.getApprovedByUserId())), reviewRows.getOrDefault(p.getId(), List.of()),
+					settling(p, settlings.get(p.getId()))),
 				batches.get(p.getProductionBatchId()), operators.get(p.getOperatorId()),
 				new StageSummary(stage.id(), stage.name(), stage.stageOrder(), stage.isRequired()),
 				type == null ? null : new ProcessTypeSummary(type.id(), type.name(), type.description(), type.category()),
@@ -113,6 +116,19 @@ public class BatchProcessResponses {
 				p.getCreatedAt(), p.getUpdatedAt()));
 		}
 		return out;
+	}
+
+	/** Dinlenmede: cikis yok; tamamlandiysa cikis asamanin bitisi (Bosalt). Iptal edilmis giris gosterilmez. */
+	private static Settling settling(BatchProcess p, Settling entry) {
+		if (entry == null) {
+			return null;
+		}
+		return switch (p.getStatus()) {
+			case RESTING -> entry;
+			case COMPLETED -> new Settling(entry.storageUnitId(), entry.storageUnitName(), entry.storageUnitCode(),
+				entry.enteredAt(), p.getCompletedAt());
+			default -> null;
+		};
 	}
 
 	private static List<Long> present(Stream<Long> ids) {
