@@ -38,7 +38,14 @@ Yeni attribute'lar (zeytinyagi):
   - Analiz kaydedilirken istekte `oil_class` yoksa materyalin guncel degerlerinden hesaplanip yazilir; istekte
     varsa elle verilen kalir (sorumlu degistirir).
   - On izleme: `POST /api/olive-oil-grade` (degerler -> sinif, sinifi dusuren degerler ve sinirlari, eksikler);
-    form canli gosterir.
+    form canli gosterir. Cevaptaki `checks`: kodeksin her olcumu sizma sinirina gore (birim, sinir, `max`,
+    `passes`); girilmeyenin `value` ve `passes` alani bos. Biten analizin ozeti bununla cizilir.
+  - Duzeltme (2026-12-04): biten analizde deger duzeltme ya da eksik girme,
+    `POST /api/batch-processes/{id}/analysis-corrections` (`attributes`, `note`), yetki `analysis.edit` (71).
+    Yalniz tamamlanmis analiz asamasi. Analiz edilen materyal (asama verisinde yoksa partide bu olcumlerden
+    birine sahip ilk materyal) ve ayni urunden bolunen parcalari guncellenir, sinif elle verilmediyse yeniden
+    hesaplanir, asamanin verisindeki satir degisir; asamanin gecmisine `corrected` karari (kim, ne zaman, not)
+    yazilir. Baska urune donusenler (tortu) ve son tanklarda karisan yag degismez.
 - Karsilastirma ve analiz: uretim ozelliklerine peroksit, K232 ve sizma orani.
 
 ## 2. Dolum kontrolu (GreenOps OLV-TLM-DA-01-F01 karsiligi)
@@ -86,14 +93,15 @@ Dolum kosusuna bagli; imza yerine kaydi giren kullanici.
 
 - Yeni modul `quality` (`com.olivamore.api.quality`), tablolar `db/migration/quality`. Diger modullerin tablolarini
   yalnizca okur (analiz gibi). Yag sinifi hesabi `product` modulunde (uretim ve kalite kullanir).
-- Yetkiler: `quality.view` (59), `quality.manage` (60; dokuman, geri cagirma), `filling_check.record` (61).
-  Gida muhendisi hepsi, depo operatoru 61, planlamaci 59.
+- Yetkiler: `quality.view` (59), `quality.manage` (60; dokuman, geri cagirma), `filling_check.record` (61),
+  `analysis.edit` (71; biten analizi duzeltme). Gida muhendisi hepsi, depo operatoru 61, planlamaci 59.
 
 ## API
 
 | Uc | Yetki |
 |---|---|
 | `POST /api/olive-oil-grade` (`values`) | `batch_process.view` |
+| `POST /api/batch-processes/{id}/analysis-corrections` (`attributes`, `note`) | `analysis.edit` |
 | `GET /api/finished-product-runs/{id}/filling-checks` | kosu gorme, `filling_check.record` ya da `quality.view` |
 | `PUT /api/finished-product-runs/{id}/filling-setup`, `POST .../filling-checks` | `filling_check.record` |
 | `DELETE /api/filling-checks/{id}` | `quality.manage` |
@@ -112,6 +120,8 @@ Test: `QualityIT`.
 
 - Analiz asamasi formunda zeytinyagi icin sinif on izlemesi (`oil_grade_preview.dart`), yag sinifi secimi
   (Otomatik / elle), "Butun olcumleri ekle".
+- Biten analizin ozeti (`lab_review_card.dart`): sinif karti, sizma siniri cubuklari, Md/Mf kutulari; girilmeyen
+  olcum "girilmedi" satiri. `analysis.edit` yetkisiyle satira ya da kalem simgesine dokununca duzeltme sayfasi.
 - Dolum kosusu sayfasinda hat hazirligi ve saatlik kontroller (`filling_check_section.dart`); silme uzun basma.
 - Menu > Raporlar > "Kalite" (`quality_page.dart`): Hazirlik, Geri cagirma (olustur, iz, siparis satirlari,
   tamamla), Dokumanlar (ekle, duzenle, gozden gecirildi).

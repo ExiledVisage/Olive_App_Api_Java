@@ -561,6 +561,26 @@ class BatchProcessService {
 		return find(id);
 	}
 
+	/**
+	 * Tamamlanmis analiz asamasinda deger duzeltme ya da eksik girme. Analiz edilen materyal ve ondan bolunen parcalar
+	 * guncellenir, yag sinifi yeniden hesaplanir; degisiklik asamanin gecmisine {@code corrected} olarak yazilir.
+	 */
+	@Transactional
+	void correctAnalysis(long id, List<JsonNode> attributes, CurrentUser user, String note) {
+		BatchProcess process = find(id);
+		if (process.getStatus() != ProcessStatus.COMPLETED) {
+			throw new BusinessRuleException("'" + stageLabel(process) + "' aşaması tamamlanmadı; değerler aşamanın "
+				+ "formundan girilir.");
+		}
+		List<Extension> extensions = extensions(process);
+		if (!StageExtensions.analyzes(extensions)) {
+			throw new BusinessRuleException("'" + stageLabel(process) + "' bir analiz aşaması değil.");
+		}
+		process.correct(handlers.correctAnalysis(context(process), extensions, process.getOperationData(),
+			attributes.stream().map(OperationData::new).toList()));
+		recordReview(process, "corrected", user, note);
+	}
+
 	@Transactional
 	void approve(long id, CurrentUser reviewer, String note) {
 		BatchProcess process = find(id);

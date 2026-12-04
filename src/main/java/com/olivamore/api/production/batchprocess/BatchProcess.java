@@ -164,6 +164,11 @@ public class BatchProcess extends AuditedEntity {
 		completedAt = null;
 	}
 
+	/** Biten analizin duzeltilmis verisi; durum ve zamanlar degismez. */
+	void correct(JsonNode data) {
+		operationData = data;
+	}
+
 	void skip(LocalDateTime now) {
 		markStarted(now);
 		close(ProcessStatus.SKIPPED, now);

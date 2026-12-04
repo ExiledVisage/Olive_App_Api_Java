@@ -98,6 +98,15 @@ class BatchProcessController {
 		return detail(id);
 	}
 
+	/** Biten analizin degerlerini duzeltir ya da eksigini girer; sinif yeniden hesaplanir, gecmise yazilir. */
+	@PostMapping("/api/batch-processes/{id}/analysis-corrections")
+	@PreAuthorize("hasAuthority('analysis.edit')")
+	DataResponse<BatchProcessResponse> correctAnalysis(@PathVariable long id,
+		@Valid @RequestBody CorrectAnalysisRequest request, @AuthenticationPrincipal CurrentUser user) {
+		processes.correctAnalysis(id, request.attributes(), user, request.note());
+		return detail(id);
+	}
+
 	/** Gerekce zorunlu; asama gonderilen veriyle isciye (in_progress) doner. */
 	@PostMapping("/api/batch-processes/{id}/reject")
 	@PreAuthorize("hasAuthority('batch_process.approve')")

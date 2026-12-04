@@ -10,8 +10,12 @@ import com.olivamore.api.shared.error.BusinessRuleException;
 import com.olivamore.api.shared.error.ModelNotFoundException;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -58,6 +62,86 @@ class AnalysisBatchProcessService extends StageBatchProcessService {
 			if (grade != null) {
 				stock.recordAttribute(material.id(), classMapping, new AttributeValue(null, null, null, grade.key(), null));
 			}
+		}
+	}
+
+	/**
+	 * Biten analizde deger duzeltme ya da eksik girme. Analiz edilen materyal (asamanin verisindeki ya da partide bu
+	 * olcumlerden birine sahip ilk materyal) ve ayni urunden bolunen parcalari guncellenir; zeytinyaginda sinif elle
+	 * verilmediyse yeniden hesaplanir. Doner: duzeltilmis degerleri iceren asama verisi.
+	 */
+	JsonNode correct(StageProcess process, List<Extension> extensions, JsonNode stored, List<OperationData> attributes) {
+		Extension extension = require(extensions, "analysis", "Analysis extension bulunamadı.");
+		OperationData data = new OperationData(stored);
+		List<OperationData> submitted = data.items("attributes");
+		Material material = analyzedMaterial(process, extension, data, submitted);
+		long productId = queries.productType(material.productionProductTypeId()).orElseThrow().productionProductId();
+		List<Long> lineage = queries.sameProductLineage(material.id());
+		ObjectNode out = stored instanceof ObjectNode object ? object.deepCopy() : JsonNodeFactory.instance.objectNode();
+		ArrayNode rows = out.withArray("attributes");
+		for (OperationData attribute : attributes) {
+			AttributeDefinition definition = definition(productId, attribute);
+			AttributeValue value = value(definition, attribute);
+			for (long id : lineage) {
+				stock.recordAttribute(id, definition.id(), value);
+			}
+			replaceRow(rows, productId, definition, attribute);
+		}
+		Long classMapping = queries.definitionByKey(productId, OliveOilGrade.CLASS_KEY).map(AttributeDefinition::id)
+			.orElse(null);
+		boolean manualClass = submitted.stream().anyMatch(a -> {
+			AttributeDefinition d = definitionOrNull(productId, a);
+			return d != null && d.id().equals(classMapping) && a.isTruthy("value");
+		});
+		if (classMapping != null && !manualClass && OLIVE_OIL.equals(queries.productKey(productId).orElse(null))) {
+			OliveOilGrade.Grade grade = OliveOilGrade.of(queries.decimalAttributes(material.id())).grade();
+			if (grade != null) {
+				for (long id : lineage) {
+					stock.recordAttribute(id, classMapping, new AttributeValue(null, null, null, grade.key(), null));
+				}
+			}
+		}
+		return out;
+	}
+
+	private Material analyzedMaterial(StageProcess process, Extension extension, OperationData data,
+		List<OperationData> submitted) {
+		Long selected = data.id("material_id");
+		if (selected != null) {
+			return queries.material(selected).orElseThrow(() -> new ModelNotFoundException("Material", selected));
+		}
+		List<Long> mappings = new ArrayList<>();
+		for (Long productId : extension.inputProductIds()) {
+			for (OperationData attribute : submitted) {
+				AttributeDefinition definition = definitionOrNull(productId, attribute);
+				if (definition != null) {
+					mappings.add(definition.id());
+				}
+			}
+		}
+		long id = queries.firstMaterialWithAttributes(process.productionBatchId(), extension.inputProductIds(), mappings)
+			.orElseThrow(() -> new BusinessRuleException("Analiz edilen materyal bulunamadı."));
+		return queries.material(id).orElseThrow(() -> new ModelNotFoundException("Material", id));
+	}
+
+	/** Ayni olcumun satiri varsa yenisiyle degisir, yoksa eklenir. */
+	private void replaceRow(ArrayNode rows, long productId, AttributeDefinition definition, OperationData attribute) {
+		for (int i = 0; i < rows.size(); i++) {
+			AttributeDefinition existing = definitionOrNull(productId, new OperationData(rows.get(i)));
+			if (existing != null && existing.id().equals(definition.id())) {
+				rows.remove(i);
+				break;
+			}
+		}
+		rows.add(attribute.root().deepCopy());
+	}
+
+	private AttributeDefinition definitionOrNull(long productId, OperationData attribute) {
+		try {
+			return definition(productId, attribute);
+		}
+		catch (BusinessRuleException | ModelNotFoundException e) {
+			return null;
 		}
 	}
 

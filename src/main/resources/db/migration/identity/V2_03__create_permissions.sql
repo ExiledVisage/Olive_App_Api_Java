@@ -96,4 +96,5 @@ insert into permissions (id, name) values
 	(67, 'invoice.view'),
 	(68, 'invoice.manage'),
 	(69, 'factory.all'),
-	(70, 'factory.manage');
+	(70, 'factory.manage'),
+	(71, 'analysis.edit');

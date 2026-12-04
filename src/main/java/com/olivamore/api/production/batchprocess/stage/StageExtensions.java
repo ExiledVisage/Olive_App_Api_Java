@@ -57,6 +57,10 @@ public class StageExtensions {
 		return keys(extensions).contains("timer");
 	}
 
+	public static boolean analyzes(List<Extension> extensions) {
+		return keys(extensions).contains("analysis");
+	}
+
 	/** On dinlendirme uzantisi varsa asama tamamlanmaz, tank bosaltilana kadar dinlenmede bekler. */
 	public static boolean rests(List<Extension> extensions) {
 		return keys(extensions).contains("pre_settling");
@@ -108,6 +112,12 @@ public class StageExtensions {
 				}
 			}
 		}
+	}
+
+	/** Biten analizde deger duzeltme; doner: asamanin yeni verisi. */
+	public JsonNode correctAnalysis(StageProcess process, List<Extension> extensions, JsonNode stored,
+		List<OperationData> attributes) {
+		return analysis.correct(process, extensions, stored, attributes);
 	}
 
 	/** Teslimatin kantar tartimi geri alinir: yarattigi materyal silinir. */

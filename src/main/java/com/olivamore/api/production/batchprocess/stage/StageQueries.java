@@ -241,6 +241,46 @@ public class StageQueries {
 			.map(ProductDirectory.Product::key);
 	}
 
+	/**
+	 * Partide verilen urunlerden, verilen attribute tanimlarindan birine degeri olan ilk materyal: biten analizin
+	 * materyali (asamanin verisinde materyal yoksa).
+	 */
+	public Optional<Long> firstMaterialWithAttributes(long batchId, Collection<Long> productIds,
+		Collection<Long> mappingIds) {
+		if (productIds.isEmpty() || mappingIds.isEmpty()) {
+			return Optional.empty();
+		}
+		return jdbc.sql("""
+			select m.id from materials m
+			join production_product_types t on t.id = m.production_product_type_id
+			where m.production_batch_id = :batch and t.production_product_id in (:products)
+				and exists (select 1 from material_attribute_values v where v.material_id = m.id
+					and v.production_product_attribute_definition_id in (:mappings))
+			order by m.id limit 1
+			""").param("batch", batchId).param("products", productIds).param("mappings", mappingIds)
+			.query(Long.class).optional();
+	}
+
+	/**
+	 * Materyal ve ayni urunden torunlari (bolunen parcalar): analiz degerleri bolunurken kopyalanir, duzeltme de
+	 * hepsine yazilir. Tortu gibi baska urune donusenler disarida.
+	 */
+	public List<Long> sameProductLineage(long materialId) {
+		return jdbc.sql("""
+			with recursive tree as (
+				select m.id, t.production_product_id from materials m
+				join production_product_types t on t.id = m.production_product_type_id
+				where m.id = :material
+				union all
+				select c.id, ct.production_product_id from materials c
+				join production_product_types ct on ct.id = c.production_product_type_id
+				join tree on c.parent_material_id = tree.id
+				where ct.production_product_id = tree.production_product_id
+			)
+			select id from tree order by id
+			""").param("material", materialId).query(Long.class).list();
+	}
+
 	/** Materyalin decimal attribute degerleri, attribute anahtariyla. */
 	public Map<String, BigDecimal> decimalAttributes(long materialId) {
 		List<MaterialDirectory.DecimalValue> rows = materials.decimalValues(List.of(materialId));

@@ -53,20 +53,23 @@ class QualityIT {
 		assertThat(extra.get("grade").asString()).isEqualTo("extra_virgin");
 		assertThat(extra.get("failures")).isEmpty();
 		assertThat(extra.get("missing")).extracting(m -> m.get("key").asString()).containsExactly("faee");
-		assertThat(extra.get("checks")).hasSize(7);
+		assertThat(extra.get("checks")).hasSize(8);
 		JsonNode acidity = extra.get("checks").get(0);
 		assertThat(acidity.get("key").asString()).isEqualTo("acidity");
 		assertThat(acidity.get("unit").asString()).isEqualTo("% oleik");
 		assertThat(acidity.get("max").decimalValue()).isEqualByComparingTo("0.8");
 		assertThat(acidity.get("passes").asBoolean()).isTrue();
-		assertThat(extra.get("checks").get(5).get("max").isNull()).isTrue();
+		assertThat(extra.get("checks").get(5).get("key").asString()).isEqualTo("faee");
+		assertThat(extra.get("checks").get(5).get("value").isNull()).isTrue();
+		assertThat(extra.get("checks").get(5).get("passes").isNull()).isTrue();
+		assertThat(extra.get("checks").get(6).get("max").isNull()).isTrue();
 
 		JsonNode virgin = grade(Map.of("acidity", 0.5, "k232", 2.55));
 		assertThat(virgin.get("grade").asString()).isEqualTo("virgin");
 		assertThat(virgin.get("label").asString()).isEqualTo("Natürel birinci");
 		assertThat(virgin.get("failures").get(0).get("key").asString()).isEqualTo("k232");
 		assertThat(virgin.get("failures").get(0).get("limit").asString()).isEqualTo("≤ 2,50");
-		assertThat(virgin.get("checks").get(1).get("passes").asBoolean()).isFalse();
+		assertThat(virgin.get("checks").get(2).get("passes").asBoolean()).isFalse();
 
 		assertThat(grade(Map.of("acidity", 2.4)).get("grade").asString()).isEqualTo("lampante");
 		assertThat(grade(Map.of("acidity", 0.3, "defect_median", 4)).get("grade").asString()).isEqualTo("lampante");
@@ -90,6 +93,41 @@ class QualityIT {
 			Map.of("attribute_key", "oil_class", "value", "lampante"))));
 		assertThat(r.status()).as(r.body()).isEqualTo(200);
 		assertThat(oilClass(manual)).isEqualTo("lampante");
+	}
+
+	@Test
+	void finishedAnalysisCanBeCorrectedWithThePermission() {
+		long batch = flow.batch("KAL-" + System.nanoTime());
+		flow.completeUpTo(batch, 5);
+		String path = flow.process(batch, 8) + "/analysis-corrections";
+		Map<String, Object> acidity = Map.of("attributes", List.of(Map.of("attribute_key", "acidity", "value", "0.3")));
+		assertThat(api.post(path, acidity).status()).isEqualTo(422);
+
+		Response r = flow.complete(batch, 8, Map.of("attributes", List.of(
+			Map.of("attribute_key", "k232", "value", "2.05"), Map.of("attribute_key", "oil_class", "value", ""))));
+		assertThat(r.status()).as(r.body()).isEqualTo(200);
+		assertThat(jdbc.queryForObject("select count(*) from material_attribute_values v join materials m on m.id ="
+			+ " v.material_id where m.production_batch_id = ? and v.value_text in ('extra_virgin', 'virgin', 'lampante')",
+			Long.class, batch)).isZero();
+		assertThat(api.as("operator1@olivamore.test").post(path, acidity).status()).isEqualTo(403);
+
+		Response corrected = api.post(path, Map.of("attributes", List.of(Map.of("attribute_key", "acidity", "value",
+			"0.3")), "note", "Asitlik sonradan geldi"));
+		assertThat(corrected.status()).as(corrected.body()).isEqualTo(200);
+		assertThat(oilClass(batch)).isEqualTo("extra_virgin");
+		JsonNode process = data(corrected);
+		assertThat(process.get("status").asString()).isEqualTo("completed");
+		assertThat(process.get("operation_data").get("attributes")).extracting(a -> a.get("attribute_key").asString())
+			.contains("k232", "acidity");
+		JsonNode review = process.get("reviews").get(process.get("reviews").size() - 1);
+		assertThat(review.get("decision").asString()).isEqualTo("corrected");
+		assertThat(review.get("note").asString()).isEqualTo("Asitlik sonradan geldi");
+
+		r = api.post(path, Map.of("attributes", List.of(Map.of("attribute_key", "k232", "value", "2.55"))));
+		assertThat(r.status()).as(r.body()).isEqualTo(200);
+		assertThat(oilClass(batch)).isEqualTo("virgin");
+		assertThat(data(r).get("operation_data").get("attributes")).extracting(a -> a.get("attribute_key").asString())
+			.containsOnlyOnce("k232");
 	}
 
 	@Test

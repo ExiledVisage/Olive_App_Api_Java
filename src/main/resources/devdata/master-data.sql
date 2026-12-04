@@ -86,6 +86,7 @@ insert into role_permissions (role_id, permission_id) values
 	(1, 68),
 	(1, 69),
 	(1, 70),
+	(1, 71),
 	(2, 1),
 	(2, 4),
 	(2, 6),
@@ -197,6 +198,7 @@ insert into role_permissions (role_id, permission_id) values
 	(6, 60),
 	(6, 61),
 	(6, 69),
+	(6, 71),
 	(7, 62);
 
 insert into attribute_definitions (id, attribute_key, label, data_type, unit, description) values

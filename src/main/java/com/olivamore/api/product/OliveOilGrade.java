@@ -55,12 +55,14 @@ public final class OliveOilGrade {
 	}
 
 	/**
-	 * Girilen bir degerin sizma sinirina gore durumu (analiz ozeti cubugu icin).
+	 * Bir olcumun sizma sinirina gore durumu (analiz ozeti cubugu icin).
 	 *
+	 * @param value girilmediyse null
 	 * @param max ust sinir; "= 0" ve "> 0" kurallarinda null
+	 * @param passes girilmediyse null
 	 */
 	public record Check(String key, String label, String unit, BigDecimal value, String limit, BigDecimal max,
-		boolean passes) {
+		Boolean passes) {
 	}
 
 	private record Rule(String key, String label, String limit, BigDecimal max, Predicate<BigDecimal> passes) {
@@ -102,15 +104,13 @@ public final class OliveOilGrade {
 		return new Result(Grade.LAMPANTE, virgin, missing);
 	}
 
-	/** Girilen her degerin sizma sinirina gore durumu, kodeks sirasiyla. */
+	/** Kodeksin her olcumu sizma sinirina gore, kodeks sirasiyla; girilmeyenin degeri ve sonucu bos. */
 	public static List<Check> checks(Map<String, BigDecimal> values) {
 		List<Check> out = new ArrayList<>();
 		for (Rule rule : EXTRA_VIRGIN) {
 			BigDecimal value = values.get(rule.key());
-			if (value != null) {
-				out.add(new Check(rule.key(), rule.label(), UNITS.get(rule.key()), value, rule.limit(), rule.max(),
-					rule.passes().test(value)));
-			}
+			out.add(new Check(rule.key(), rule.label(), UNITS.get(rule.key()), value, rule.limit(), rule.max(),
+				value == null ? null : rule.passes().test(value)));
 		}
 		return out;
 	}
