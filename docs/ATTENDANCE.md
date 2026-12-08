@@ -25,6 +25,45 @@ degisir; ekran goruntusu bir dakika icinde gecersiz olur.
    kamera QR'i kendisi algilar, kimse dokunmaz. Ayni uc kullanilir. IP kamerada QR cozen donanim entegrasyonu
    uzak hedef (docs/INTEGRATIONS.md).
 
+## Kapi kilidi (2026-12-08)
+
+Kullanici istegi: isci ad ve sifreyle girince uygulama acilmasin, kendi QR'i ciksin; bekci ya da kapi tableti
+okutunca uygulama o kisiye acilsin.
+
+- **Kimler:** rol ayari `roles.requires_gate` ("Kapida okutma gerekli", rol duzenleme sayfasi). Demo: operator,
+  production_operator, warehouse_operator acik (seed sonunda; akis API'den bu hesaplarla yazilir). Admin, sirkete
+  girmis super admin ve `attendance.scan` sahibi (bekci) hic kilitlenmez; yoksa okutacak kimse kalmaz.
+- **Ne zaman acik:** kisi istegin fabrikasinda iceriyken (son gecerli kaydi giris, unutulmus sayilmayacak kadar
+  yeni). Cikis okutulunca kapanir. Fabrika secilmemisse kapali.
+- **Sunucuda:** `AttendanceGateFilter` (fabrika filtresinden sonra) kapaliyken 423 `{"code": "gate_closed"}` doner.
+  Acik kalan uclar: `/api/auth/`, `/api/me/` (fabrika listesi), `/api/app/`, `/api/attendance/my-code`,
+  `/api/attendance/me`, `/api/attendance/gate`, `/api/leave/me`.
+- `GET /api/attendance/gate` -> `{required, open, factory_id, since}`. Uygulama giristen sonra bakar; kapaliysa
+  QR ekrani acilir ve acilana kadar bekler. Herhangi bir istekte 423 gelirse QR ekranina doner.
+- `olive.attendance.gate-enabled` (varsayilan true; testlerde kapali, `AttendanceGateIT` acar).
+
+## Izinler (2026-12-08)
+
+Kullanicinin karari: talep ve onay.
+
+- Turler: yillik (`annual`), hastalik (`sick`), mazeret (`excuse`), ucretsiz (`unpaid`).
+- Isci talep eder (tarih araligi, not). Gun sayisi araliktaki is gunleri: kisinin bu fabrikadaki sabit planinin
+  calisma gunleri, plani yoksa ya da esnek/ziyaretse Pazartesi-Cuma. Is gunu yoksa, baska bir bekleyen/onayli
+  izinle cakisiyorsa ya da yillik izinde (kalan - bekleyen) yetmiyorsa reddedilir. Tek talep en fazla 60 gun.
+- `leave.manage` (72; demoda yalniz admin) onaylar ya da reddeder (not istege bagli); yillik izin onayinda hak
+  yeniden denetlenir. Isci bekleyen ya da henuz baslamamis onayli talebini geri ceker.
+- Yillik hak yil yil (`leave_allowances`), yoksa `olive.attendance.annual-leave-days` (14). Kullanilan: onayli
+  yillik izin gunleri, izin baslangicinin yilina.
+- Mesai raporunda onayli izin gunu planli sayilmaz (devamsiz, eksik, gec yok), gunde `leave` turu, toplamda
+  `leave_days`. Esnek duzende izin gunu haftalik hedeften duser.
+- Sirket geneli: izin kisinin, fabrikanin degil.
+- Uclar: `GET /api/leave/me?year` (hak, kullanilan, bekleyen, kalan, ture gore, talepler),
+  `POST /api/leave/me/requests` {kind, start_date, end_date, note}, `POST /api/leave/me/requests/{id}/cancel`,
+  `GET /api/leave/me/workdays?from&to`; `leave.manage`: `GET /api/leave/requests?status&year&user_id`,
+  `POST /api/leave/requests/{id}/approve|reject` {note}, `GET /api/leave/balances?year`,
+  `PUT /api/leave/allowances` {user_id, year, days}.
+- Demo: gecmiste onayli yillik ve hastalik izinleri (o gunlerin kayitlari yok), ileride bekleyen talepler.
+
 ## Mesai ve fazla mesai
 
 Kullanicinin kararlari (2026-11-27):
@@ -91,6 +130,7 @@ Kullanici istegi (2026-12-02), docs/MULTI_TENANCY.md:
 
 ## Yetkiler ve dev verisi
 
+- `leave.manage` (72) izin onayi ve haklari.
 - `attendance.scan` (62) okutma ve iceridekiler, `attendance.view` (63) rapor, kayitlar, plan; `attendance.manage`
   (64) elle kayit, iptal, plan degisikligi. Kendi kodu ve kendi mesaisi icin yetki gerekmez.
 - Dev: rol `guard`, kullanici `bekci@olivamore.test` (Kapi Gorevlisi, sifre 123).

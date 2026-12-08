@@ -123,6 +123,12 @@ class Attendance {
 		return new ScanResult(user, kind, now, false);
 	}
 
+	/** Istegin fabrikasinda iceride ise son giris zamani (kapi kilidi). */
+	@Transactional(readOnly = true)
+	Optional<LocalDateTime> insideSince(long userId) {
+		return openEntry(userId, Timestamps.now()).map(Last::occurredAt);
+	}
+
 	/** Su an iceride olanlar: son gecerli kaydi giris ve unutulmus sayilmayacak kadar yeni. */
 	@Transactional(readOnly = true)
 	List<Inside> inside() {

@@ -30,19 +30,20 @@ import java.util.TreeMap;
  * Kisinin duzenine gore ({@link WorkSchedules}): sabit saatlide yukaridaki gibi gun gun. Esnekte gun gun plan, gec
  * kalma, devamsizlik ve eksik yok; hafta hafta (Pazartesi-Pazar, araliga dusen gunler oraninda) hedefi asan fazla
  * mesai, biten haftada eksik. Ziyarette yalniz ziyaret gunleri ve sureleri, ay ay beklenen ziyaret sayisi.
- * Rapor istegin fabrikasinin kayitlari ve planlariyla.
+ * Rapor istegin fabrikasinin kayitlari ve planlariyla. Onayli izin gunu ({@link Leaves}) planli sayilmaz: devamsiz ve
+ * eksik olmaz, gunde izin turu yazilir.
  */
 @Service
 class AttendanceReport {
 
 	record Day(LocalDate date, LocalDateTime firstIn, LocalDateTime lastOut, long presentMinutes,
 		long breakMinutes, long workedMinutes, long plannedMinutes, long overtimeMinutes, long missingMinutes,
-		long lateMinutes, boolean missingCheckout, boolean absent, boolean inside) {
+		long lateMinutes, boolean missingCheckout, boolean absent, boolean inside, String leave) {
 	}
 
 	/** @param expectedVisits ziyarette araliga dusen beklenen ziyaret; obur duzenlerde bos */
 	record Totals(long workedMinutes, long plannedMinutes, long overtimeMinutes, long missingMinutes,
-		int workedDays, int absentDays, int missingCheckouts, Integer expectedVisits) {
+		int workedDays, int absentDays, int missingCheckouts, Integer expectedVisits, int leaveDays) {
 	}
 
 	/** Esnek duzende hafta (araliga dusen kismi); hedef gun orani kadar. */
@@ -70,11 +71,13 @@ class AttendanceReport {
 	private final JdbcClient jdbc;
 	private final WorkSchedules schedules;
 	private final AttendanceSettings settings;
+	private final Leaves leaves;
 
-	AttendanceReport(JdbcClient jdbc, WorkSchedules schedules, AttendanceSettings settings) {
+	AttendanceReport(JdbcClient jdbc, WorkSchedules schedules, AttendanceSettings settings, Leaves leaves) {
 		this.jdbc = jdbc;
 		this.schedules = schedules;
 		this.settings = settings;
+		this.leaves = leaves;
 	}
 
 	/**
@@ -113,6 +116,7 @@ class AttendanceReport {
 		}
 		Map<Long, Map<Integer, WorkSchedules.Day>> plans = schedules.effective(users.keySet());
 		Map<Long, WorkSchedules.Arrangement> arrangements = schedules.arrangements(users.keySet());
+		Map<Long, Map<LocalDate, String>> leaveDays = leaves.approvedDays(users.keySet(), from, to);
 		LocalDate today = settings.local(Timestamps.now()).toLocalDate();
 
 		List<UserReport> result = new ArrayList<>();
@@ -120,7 +124,7 @@ class AttendanceReport {
 			WorkSchedules.Arrangement arrangement = arrangements.get(user.id());
 			boolean fixed = WorkSchedules.FIXED.equals(arrangement.kind());
 			List<Day> days = days(byUser.getOrDefault(user.id(), List.of()), fixed ? plans.get(user.id()) : null,
-				fixed, from, to);
+				fixed, from, to, leaveDays.getOrDefault(user.id(), Map.of()));
 			List<Week> weeks = WorkSchedules.FLEXIBLE.equals(arrangement.kind())
 				? weeks(days, arrangement.weeklyTargetMinutes(), today) : List.of();
 			Integer expected = WorkSchedules.VISIT.equals(arrangement.kind())
@@ -134,7 +138,7 @@ class AttendanceReport {
 
 	/** @param fixed sabit saatli; degilse gunluk plan, fazla mesai, gec kalma ve devamsizlik yok */
 	private List<Day> days(List<EventLine> rows, Map<Integer, WorkSchedules.Day> plan, boolean fixed, LocalDate from,
-		LocalDate to) {
+		LocalDate to, Map<LocalDate, String> leaveDays) {
 		LocalDateTime now = Timestamps.now();
 		LocalDate today = settings.local(now).toLocalDate();
 		Map<LocalDate, List<Interval>> byDay = new TreeMap<>();
@@ -161,8 +165,9 @@ class AttendanceReport {
 
 		List<Day> days = new ArrayList<>();
 		for (LocalDate date = from; !date.isAfter(to); date = date.plusDays(1)) {
-			WorkSchedules.Day planned = plan == null ? null : schedules.dayOf(plan, date);
-			days.add(day(date, byDay.getOrDefault(date, List.of()), planned, fixed, date.isBefore(today)));
+			String leave = leaveDays.get(date);
+			WorkSchedules.Day planned = plan == null || leave != null ? null : schedules.dayOf(plan, date);
+			days.add(day(date, byDay.getOrDefault(date, List.of()), planned, fixed, date.isBefore(today), leave));
 		}
 		return days;
 	}
@@ -171,11 +176,14 @@ class AttendanceReport {
 		byDay.computeIfAbsent(settings.local(interval.in()).toLocalDate(), d -> new ArrayList<>()).add(interval);
 	}
 
-	private Day day(LocalDate date, List<Interval> intervals, WorkSchedules.Day plan, boolean fixed, boolean past) {
+	/** @param leave onayli izin turu; izin gununde plan yok (devamsiz, eksik, gec yok) */
+	private Day day(LocalDate date, List<Interval> intervals, WorkSchedules.Day plan, boolean fixed, boolean past,
+		String leave) {
 		long planned = plan == null ? 0 : plan.plannedMinutes();
 		if (intervals.isEmpty()) {
 			boolean absent = past && planned > 0;
-			return new Day(date, null, null, 0, 0, 0, planned, 0, absent ? planned : 0, 0, false, absent, false);
+			return new Day(date, null, null, 0, 0, 0, planned, 0, absent ? planned : 0, 0, false, absent, false,
+				leave);
 		}
 		long present = 0;
 		long gaps = 0;
@@ -210,7 +218,7 @@ class AttendanceReport {
 		long late = plan == null ? 0
 			: Math.max(0, Duration.between(date.atTime(plan.startsAt()), settings.local(firstIn)).toMinutes());
 		return new Day(date, firstIn, lastOut, present, gaps + deducted, worked, planned, overtime, missing, late,
-			missingCheckout, false, inside);
+			missingCheckout, false, inside, leave);
 	}
 
 	/** Pazartesi-Pazar haftalar, araliga dusen gunlerle; hedef gun orani kadar. */
@@ -225,7 +233,8 @@ class AttendanceReport {
 			do {
 				worked += days.get(i).workedMinutes();
 				end = days.get(i).date();
-				count++;
+				// Izin gunu hedeften duser
+				count += days.get(i).leave() == null ? 1 : 0;
 				i++;
 			} while (i < days.size() && days.get(i).date().getDayOfWeek() != DayOfWeek.MONDAY);
 			long target = (long) weeklyTarget * count / 7;
@@ -262,7 +271,9 @@ class AttendanceReport {
 		int workedDays = 0;
 		int absent = 0;
 		int missingCheckouts = 0;
+		int leaveDays = 0;
 		for (Day day : days) {
+			leaveDays += day.leave() == null ? 0 : 1;
 			worked += day.workedMinutes();
 			planned += day.plannedMinutes();
 			overtime += day.overtimeMinutes();
@@ -276,7 +287,8 @@ class AttendanceReport {
 			overtime = weeks.stream().mapToLong(Week::overtimeMinutes).sum();
 			missing = weeks.stream().mapToLong(Week::missingMinutes).sum();
 		}
-		return new Totals(worked, planned, overtime, missing, workedDays, absent, missingCheckouts, expectedVisits);
+		return new Totals(worked, planned, overtime, missing, workedDays, absent, missingCheckouts, expectedVisits,
+			leaveDays);
 	}
 
 }

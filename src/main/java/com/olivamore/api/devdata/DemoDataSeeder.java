@@ -132,7 +132,12 @@ public class DemoDataSeeder {
 				return null;
 			});
 		}
-		TenantContext.asOwner(company, () -> new DemoAttendance(jdbc, profile, staff, firstDay, lastDay, seed).run());
+		TenantContext.asOwner(company, () -> {
+			new DemoAttendance(jdbc, profile, staff, firstDay, lastDay, seed).run();
+			// Kapi kilidi en son: akis bu rollerin hesaplariyla API'den yazildi (docs/ATTENDANCE.md)
+			jdbc.update("update roles set requires_gate = true where name in (?, ?, ?)", "operator",
+				"production_operator", "warehouse_operator");
+		});
 	}
 
 	/** Zaman damgalari simulasyonun ilk gunune; diziler en buyuk id'ye (sirketin semasi ve platform). */

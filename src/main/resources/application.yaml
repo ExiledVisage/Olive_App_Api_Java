@@ -89,6 +89,10 @@ olive:
     code-secret: ${ATTENDANCE_CODE_SECRET:${JWT_PRIVATE_KEY:}}
     code-ttl: ${ATTENDANCE_CODE_TTL:60s}
     rounding-minutes: ${ATTENDANCE_ROUNDING_MINUTES:15}
+    # Kapi kilidi: rolu "kapida okutma gerekli" olana uygulama yalniz iceriyken acik
+    gate-enabled: ${ATTENDANCE_GATE_ENABLED:true}
+    # Yillik izin hakki (gun); kisiye ve yila ozel hak verilmemisse
+    annual-leave-days: ${ATTENDANCE_ANNUAL_LEAVE_DAYS:14}
   # Site ve pazar yeri entegrasyonlari (docs/INTEGRATIONS.md); erisim bilgisi anahtari verilmezse JWT anahtarindan
   integration:
     secret: ${INTEGRATION_SECRET:${JWT_PRIVATE_KEY:}}

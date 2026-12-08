@@ -1,8 +1,10 @@
--- roles: roller; admin rolu kodda tanimli (Role.ADMIN), her izne sahiptir
+-- roles: roller; admin rolu kodda tanimli (Role.ADMIN), her izne sahiptir. requires_gate: bu roldeki kisiye
+-- uygulama yalniz fabrikada iceriyken acilir (kapida QR okutulunca; docs/ATTENDANCE.md)
 
 CREATE TABLE roles (
     id bigint NOT NULL,
     name character varying(255) NOT NULL,
+    requires_gate boolean DEFAULT false NOT NULL,
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone
 );

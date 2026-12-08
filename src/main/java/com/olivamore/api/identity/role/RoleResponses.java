@@ -13,7 +13,8 @@ class RoleResponses {
 	}
 
 	RoleResponse of(Role role) {
-		return new RoleResponse(role.getId(), role.getName(), assignments.rolePermissionNames(role.getId()));
+		return new RoleResponse(role.getId(), role.getName(), role.isRequiresGate(),
+			assignments.rolePermissionNames(role.getId()));
 	}
 
 }

@@ -12,7 +12,9 @@ record CreateRoleRequest(
 	@Size(max = 255, message = MessageKeys.SIZE_MAX)
 	String name,
 
-	List<String> permissions) {
+	List<String> permissions,
+	/** Kapida okutma gerekli; verilmezse olusturmada hayir, guncellemede degismez. */
+	Boolean requiresGate) {
 
 	CreateRoleRequest {
 		name = Texts.trim(name);

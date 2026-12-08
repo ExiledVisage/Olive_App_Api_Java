@@ -22,6 +22,7 @@ import java.util.Set;
  * fabrikada"): fabrika basina varsayilan plan, bekcinin vardiyasi, muhendisin esnek ya da iki fabrikaya bolunmus
  * plani, danismanin ziyaretleri. Kayitlar ilk gunden son gune: gec kalma, erken gelme, fazla mesai, okutarak mola,
  * hasat cumartesileri, unutulan cikis ve devamsizlik. Son gun yalniz kesme saatine kadarki girisler (iceridekiler).
+ * Izinler: gecmiste onayli yillik ve hastalik izinleri (o gunlerin kayitlari silinir), ileride bekleyen talepler.
  * Tablolarin sahibi olarak, kayitlarin fabrikasi acikca yazilir.
  */
 final class DemoAttendance {
@@ -43,6 +44,8 @@ final class DemoAttendance {
 	private final LocalDate firstDay;
 	private final LocalDate lastDay;
 	private final Random random;
+	/** Izinler ayri dizi: giris-cikislarin rastgele sirasi degismez. */
+	private final Random leaveRandom;
 	private final List<Event> events = new ArrayList<>();
 
 	DemoAttendance(JdbcTemplate jdbc, DemoCompanies.Profile profile, DemoStaff staff, LocalDate firstDay,
@@ -53,12 +56,15 @@ final class DemoAttendance {
 		this.firstDay = firstDay;
 		this.lastDay = lastDay;
 		this.random = new Random(seed);
+		this.leaveRandom = new Random(seed * 31 + 7);
 	}
 
 	void run() {
 		for (int f = 0; f < profile.factories().size(); f++) {
 			factory(f);
 		}
+		Map<Long, Set<LocalDate>> onLeave = leaves();
+		events.removeIf(e -> onLeave.getOrDefault(e.user(), Set.of()).contains(e.at().toLocalDate()));
 		jdbc.batchUpdate("""
 			insert into attendance_events (factory_id, user_id, kind, occurred_at, source, recorded_by_user_id,
 				device_label, created_at, updated_at)
@@ -259,6 +265,75 @@ final class DemoAttendance {
 			return;
 		}
 		add(factory, user, "out", out, guard);
+	}
+
+	/** Izin talepleri; onayli izin gunleri kisi kisi (o gunlerin giris-cikislari yazilmaz). */
+	private Map<Long, Set<LocalDate>> leaves() {
+		Map<Long, Set<LocalDate>> onLeave = new HashMap<>();
+		long admin = staff.person("admin").id();
+		for (DemoStaff.Person person : staff.people()) {
+			String key = person.key();
+			if (key.equals("admin") || key.equals("gm") || key.equals("danisman") || key.startsWith("bekci")) {
+				continue;
+			}
+			Set<LocalDate> taken = onLeave.computeIfAbsent(person.id(), id -> new HashSet<>());
+			if (leaveRandom.nextInt(100) < 45) {
+				leave(person.id(), admin, "annual", "approved", pastWorkday(), 1 + leaveRandom.nextInt(3), taken);
+			}
+			if (leaveRandom.nextInt(100) < 20) {
+				leave(person.id(), admin, "sick", "approved", pastWorkday(), 1 + leaveRandom.nextInt(2), taken);
+			}
+			if (leaveRandom.nextInt(100) < 25) {
+				LocalDate start = workdayFrom(lastDay.plusDays(7 + leaveRandom.nextInt(24)));
+				leave(person.id(), admin, "annual", "pending", start, 2 + leaveRandom.nextInt(4), new HashSet<>());
+			}
+		}
+		return onLeave;
+	}
+
+	private LocalDate pastWorkday() {
+		long span = Math.max(1, Duration.between(firstDay.atStartOfDay(), lastDay.minusDays(7).atStartOfDay())
+			.toDays());
+		return workdayFrom(firstDay.plusDays(leaveRandom.nextLong(span)));
+	}
+
+	private static LocalDate workdayFrom(LocalDate day) {
+		LocalDate d = day;
+		while (d.getDayOfWeek().getValue() > DayOfWeek.FRIDAY.getValue()) {
+			d = d.plusDays(1);
+		}
+		return d;
+	}
+
+	/** @param workdays Pazartesi-Cuma gun sayisi; onayli ise gunleri {@code taken}'a eklenir, cakisan atlanir */
+	private void leave(long user, long admin, String kind, String status, LocalDate start, int workdays,
+		Set<LocalDate> taken) {
+		int count = 0;
+		LocalDate end = start;
+		for (LocalDate d = start; count < workdays; d = d.plusDays(1)) {
+			if (d.getDayOfWeek().getValue() <= DayOfWeek.FRIDAY.getValue()) {
+				count++;
+			}
+			end = d;
+		}
+		for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
+			if (taken.contains(d)) {
+				return;
+			}
+		}
+		boolean approved = status.equals("approved");
+		LocalDateTime created = start.minusDays(6).atTime(9, 30);
+		jdbc.update("""
+			insert into leave_requests (user_id, kind, start_date, end_date, days, status, decided_by_user_id,
+				decided_at, created_at, updated_at)
+			values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			""", user, kind, start, end, count, status, approved ? admin : null,
+			approved ? created.plusDays(1) : null, created, approved ? created.plusDays(1) : created);
+		if (approved) {
+			for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
+				taken.add(d);
+			}
+		}
 	}
 
 	/** Son gun kesme saatinden sonrasi yazilmaz. */

@@ -37,6 +37,10 @@ public class Role {
 	@Column(nullable = false)
 	private String name;
 
+	/** Bu roldeki kisiye uygulama yalniz fabrikada iceriyken acilir (docs/ATTENDANCE.md, kapi kilidi). */
+	@Column(name = "requires_gate", nullable = false)
+	private boolean requiresGate;
+
 	@Column(name = "created_at")
 	private LocalDateTime createdAt;
 

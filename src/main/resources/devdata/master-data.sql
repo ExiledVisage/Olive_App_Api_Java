@@ -7,6 +7,8 @@
 
 select set_config('app.factory_id', '1', false);
 
+-- Kapida okutma (requires_gate) operator rollerinde seed sonunda acilir (DemoDataSeeder): akis API'den o
+-- rollerin hesaplariyla yazilir
 insert into roles (id, name) values
 	(2, 'operator'),
 	(3, 'planner'),
@@ -87,6 +89,7 @@ insert into role_permissions (role_id, permission_id) values
 	(1, 69),
 	(1, 70),
 	(1, 71),
+	(1, 72),
 	(2, 1),
 	(2, 4),
 	(2, 6),

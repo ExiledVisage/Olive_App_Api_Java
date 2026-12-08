@@ -50,6 +50,7 @@ class RoleService {
 		errors.throwIfAny();
 		Role role = new Role();
 		role.setName(request.name());
+		role.setRequiresGate(Boolean.TRUE.equals(request.requiresGate()));
 		role.setCreatedAt(Timestamps.now());
 		role.setUpdatedAt(role.getCreatedAt());
 		role.replacePermissions(permissions.findByNameIn(names));
@@ -72,6 +73,10 @@ class RoleService {
 		}
 		if (!Objects.equals(role.getName(), request.name())) {
 			role.setName(request.name());
+			role.setUpdatedAt(Timestamps.now());
+		}
+		if (request.requiresGate() != null && request.requiresGate() != role.isRequiresGate()) {
+			role.setRequiresGate(request.requiresGate());
 			role.setUpdatedAt(Timestamps.now());
 		}
 		role.replacePermissions(permissions.findByNameIn(names));

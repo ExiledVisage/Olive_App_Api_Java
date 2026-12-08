@@ -6,6 +6,7 @@ import com.olivamore.api.shared.web.ListResponse;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,17 +26,27 @@ class AttendanceController {
 	private final Attendance attendance;
 	private final AttendanceReport reports;
 	private final WorkSchedules schedules;
+	private final AttendanceGate gate;
 
-	AttendanceController(Attendance attendance, AttendanceReport reports, WorkSchedules schedules) {
+	AttendanceController(Attendance attendance, AttendanceReport reports, WorkSchedules schedules,
+		AttendanceGate gate) {
 		this.attendance = attendance;
 		this.reports = reports;
 		this.schedules = schedules;
+		this.gate = gate;
 	}
 
 	/** Giris kartim: kisinin kisa omurlu QR kodu ve iceride mi. */
 	@GetMapping("/api/attendance/my-code")
 	DataResponse<Attendance.MyCode> myCode(@AuthenticationPrincipal CurrentUser user) {
 		return DataResponse.of(attendance.myCode(user.id()));
+	}
+
+	/** Kapi kilidi: kisi kilide tabi mi, uygulama acik mi (giris karti sayfasi bununla bekler). */
+	@GetMapping("/api/attendance/gate")
+	DataResponse<AttendanceGate.Status> gate(@AuthenticationPrincipal CurrentUser user,
+		Authentication authentication) {
+		return DataResponse.of(gate.status(user, authentication));
 	}
 
 	/** Kendi mesaim: {@code from}-{@code to} yerel gunler. */
