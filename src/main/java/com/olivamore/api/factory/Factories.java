@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -22,13 +23,27 @@ import java.util.Set;
 @Service
 class Factories {
 
-	/** @param userCount fabrikaya atanmis kullanici sayisi */
+	/**
+	 * @param userCount fabrikaya atanmis kullanici sayisi
+	 * @param kinds     fabrikanin turleri (docs/FACTORY_NETWORK.md 1)
+	 */
 	record Factory(long id, String name, String code, boolean isActive, int userCount,
+		LocalDateTime createdAt, List<FactoryMenus.KindRef> kinds) {
+	}
+
+	/**
+	 * Kullanicinin girebildigi fabrika (secim ekrani).
+	 *
+	 * @param menuKeys fabrikada gorunen menuler; {@code null} ise hepsi (turu yok)
+	 */
+	record Choice(long id, String name, String code, List<FactoryMenus.KindRef> kinds, List<String> menuKeys) {
+	}
+
+	private record FactoryRow(long id, String name, String code, boolean isActive, int userCount,
 		LocalDateTime createdAt) {
 	}
 
-	/** Kullanicinin girebildigi fabrika (secim ekrani). */
-	record Choice(long id, String name, String code) {
+	private record ChoiceRow(long id, String name, String code) {
 	}
 
 	record SaveRequest(String name, String code, Boolean isActive) {
@@ -47,20 +62,37 @@ class Factories {
 		""";
 
 	private final JdbcClient jdbc;
+	private final FactoryMenus menus;
 
-	Factories(JdbcClient jdbc) {
+	Factories(JdbcClient jdbc, FactoryMenus menus) {
 		this.jdbc = jdbc;
+		this.menus = menus;
 	}
 
 	/** Girebildigi aktif fabrikalar, ada gore. */
 	@Transactional(readOnly = true)
 	List<Choice> choices(long userId, boolean allAccess) {
+		List<ChoiceRow> rows = choiceRows(userId, allAccess);
+		List<Long> ids = rows.stream().map(ChoiceRow::id).toList();
+		Map<Long, List<FactoryMenus.KindRef>> kinds = menus.kinds(ids);
+		Map<Long, List<String>> visible = menus.visibleMenus(ids);
+		return rows.stream().map(row -> new Choice(row.id(), row.name(), row.code(),
+			kinds.getOrDefault(row.id(), List.of()), visible.get(row.id()))).toList();
+	}
+
+	/** Girebildigi aktif fabrikalarin id'leri (fabrika suzgeci; turler ve menuler olmadan). */
+	@Transactional(readOnly = true)
+	List<Long> enterable(long userId, boolean allAccess) {
+		return choiceRows(userId, allAccess).stream().map(ChoiceRow::id).toList();
+	}
+
+	private List<ChoiceRow> choiceRows(long userId, boolean allAccess) {
 		return jdbc.sql("""
 			select f.id, f.name, f.code from factories f
 			where f.is_active and (:all or exists (
 				select 1 from user_factories u where u.factory_id = f.id and u.user_id = :user))
 			order by f.name, f.id
-			""").param("all", allAccess).param("user", userId).query(Choice.class).list();
+			""").param("all", allAccess).param("user", userId).query(ChoiceRow.class).list();
 	}
 
 	/** Bu aktif fabrikaya girebilir mi. */
@@ -75,13 +107,20 @@ class Factories {
 
 	@Transactional(readOnly = true)
 	List<Factory> all() {
-		return jdbc.sql(SELECT + " order by f.name, f.id").query(Factory.class).list();
+		return withKinds(jdbc.sql(SELECT + " order by f.name, f.id").query(FactoryRow.class).list());
 	}
 
 	@Transactional(readOnly = true)
 	Factory get(long id) {
-		return jdbc.sql(SELECT + " where f.id = :id").param("id", id).query(Factory.class).optional()
+		FactoryRow row = jdbc.sql(SELECT + " where f.id = :id").param("id", id).query(FactoryRow.class).optional()
 			.orElseThrow(() -> new ModelNotFoundException("Factory", id));
+		return withKinds(List.of(row)).getFirst();
+	}
+
+	private List<Factory> withKinds(List<FactoryRow> rows) {
+		Map<Long, List<FactoryMenus.KindRef>> kinds = menus.kinds(rows.stream().map(FactoryRow::id).toList());
+		return rows.stream().map(row -> new Factory(row.id(), row.name(), row.code(), row.isActive(),
+			row.userCount(), row.createdAt(), kinds.getOrDefault(row.id(), List.of()))).toList();
 	}
 
 	/** Yeni fabrika istegin sirketinin semasina acilir. */

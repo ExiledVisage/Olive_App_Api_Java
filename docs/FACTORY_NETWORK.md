@@ -1,0 +1,297 @@
+# Fabrika agi: fabrika turleri, firmalar, araclar, sevkiyat, GPS
+
+Durum: plan onaylandi (2026-12-17). Asama 1 yazildi (commit yok).
+
+Kullanici kararlari (2026-12-17):
+- Fabrika turleri menuleri de gizler (secenek B).
+- Sevkiyat stoga bagli (secenek B): cikista tanktan/raftan duser, varista alan fabrikanin tankina/rafina girer,
+  soy agaci fabrika sinirinda kopmaz.
+- Yuk esnek: dokme (tanktan), hazir urun (raf: 5 L teneke, sise, koli), diger.
+- Sevkiyat kendi fabrikasina da, baska sirkete de olabilir. Baska sirketler icin musteri/tedarikci gibi ayri bir
+  liste (Firmalar).
+- Araclarin aidiyeti farkli olabilir (fabrika, sirket, nakliyeci firma, kiralik).
+- GPS kayitlarini adminler ve soforun kendisi gorur. Ayri izin olarak acilir, admin bu izne sahip olur.
+
+Kullanici yorumlari (2026-12-17, ikinci tur):
+- Ambalaj lotlari ve pirina da stokta izleniyor; sevkiyatta kaydi tutulmali (diger turu yalniz gercekten stoksuz
+  seyler icin).
+- Baska sirketin fabrikasina gonderim satistir: siparislerde islenir, para varsa fatura kesilir; sipariste
+  "satis mi" sorulur.
+- Alan taraf gonderenin soy agacini gormez (saticiya ozel). Satici isterse QR ile paylasir; okununca gelis
+  gorulur.
+- Fire siniri + uyari: kabul.
+- Hesabi olmayan sofor: kargo takibi; ad, telefon, firma yazilir; SMS ile takip izni istenir, onaylarsa konumu
+  izlenir, siparis bitince baglanti kesilir (fizibilite asagida).
+- Menu eslemesi kodda sabit olmasin: preset; super admin fabrikanin menulerini degistirebilir.
+
+Kantar ve sensorler bu planin disinda (asagida "Sonraki" bolumu).
+
+## Bugun ne var
+
+- `factories`: ad, kod, aktiflik. Tur yok.
+- Fabrika ayrimi RLS ile: tanklar, materyaller, stok hareketleri, raflar, siparisler fabrikaya ait. Urun tanimlari,
+  tedarikciler, musteriler, `finished_products.total_stock` sirket geneli.
+- Bir istek (ve transaction) tek fabrikada calisir; fabrika transaction ortasinda degismez.
+- Tanka giren yag tankin karisimina (tank mix) katilir; ozellikler agirlikli ortalama olur. Kaynak baglantisi
+  `storage_movements.source_material_id` ile tutulur (soy agaci, geri cagirma bunu izler).
+- Raflar: rafa ancak rafa konmamis stok konur (`stockIn` kurali); raf hareket turleri stock_in/out, transfer,
+  order_pick/return.
+- Admin rolu her izne kendiliginden sahip (`SecurityConfig`): yeni izin acilinca admin otomatik alir, baska
+  rollere ayrica verilir.
+
+## Kavramlar
+
+| Kavram | Ne | Kimin |
+|---|---|---|
+| Fabrika turu | sikim, pirina, paketleme, dagitim; bir fabrikada birden fazla | sirket |
+| Firma | baska sirket: alici, gonderici, nakliyeci; tesisleri (adresleri) | sirket |
+| Arac | plaka, tur, kapasite, aidiyet, QR | sirket |
+| Binis | sofor araci QR ile alir, birakir | sirket |
+| Sevkiyat | nereden, nereye, arac, sofor, yuk satirlari, tartimlar, durum | iki ucun fabrikasi |
+| Konum | seferdeki soforun telefonundan gelen noktalar | sirket |
+
+## 1. Fabrika turleri ve menuler
+
+- `factory_kinds` (seed): sikim, pirina, paketleme, dagitim. `factory_factory_kinds` fabrika-tur eslemesi.
+- Fabrika duzenleme ekraninda turler secilir (izin `factory.manage`). Fabrika secim ekraninda ve ust cubukta
+  turler yazar.
+- Menu eslemesi kodda degil, **preset**:
+  - Platform duzeyinde tur presetleri (tur -> menuler); super admin platform ekraninda duzenler.
+  - Fabrikaya tur verilince presetlerden fabrikanin kendi menu listesi olusur (`factory_menus`). Yalniz super admin
+    (sirkete girerek) o fabrikanin listesini tek tek acip kapatabilir; "presete don" ile sifirlanir.
+  - Preset sonradan degisirse var olan fabrikalarin listesi kendiliginden degismez (bilerek yeniden uygulanir).
+- Turu olmayan fabrika butun menuleri gorur (bugunku davranis). Izinler yine ayrica gecerli.
+- Gizleme yalniz menu; API kapanmaz (bildirimden ya da baglantidan gelinen sayfa acilir).
+
+Baslangic preseti (kullanici "mantikli" dedi):
+
+| Menu | Sikim | Pirina | Paketleme | Dagitim |
+|---|---|---|---|---|
+| Takvim, Gunluk partiler | x | x | | |
+| Tedarikciler | x | x | | |
+| Uretim hatlari, Makineler | x | x | x | |
+| Depo yonetimi (tanklar), Materyaller | x | x | x | |
+| Formuller, Dolum kosulari, Ambalaj, Urun tedarikcileri | | | x | |
+| Bitmis urunler, Urun depolari | | | x | x |
+| Siparisler, Musteriler | | | x | x |
+| Her fabrikada: Urunler, Analiz, Kalite, Bildirimler, Mesai, Yonetim, Sevkiyatlar, Araclar, Firmalar | | | | |
+
+## 2. Firmalar
+
+Tedarikci/tarla duzeninde: firma (ad, kod, vergi no, telefon, e-posta, adres, not, aktif) ve tesisleri (ad, adres,
+il/ilce, enlem/boylam). Firmanin rolleri isaretlenir: alici, gonderici, nakliyeci. Izinler `partner.view`,
+`partner.manage`.
+
+## 3. Araclar ve binis
+
+- Arac: plaka (tekil), tur (seed: tanker, kamyon, kamyonet, traktor + romork, binek), kapasite (kg ve/veya litre),
+  aidiyet: **fabrika** (hangi fabrika), **sirket** (ortak), **firma** (nakliyeci), **kiralik** (kimden, bitis
+  tarihi). Muayene ve sigorta bitis tarihleri (istege bagli, yaklasinca bildirim ileride). Aktif/pasif.
+- Arac QR'i: aracin kabinine yapistirilan sabit, imzali kod (yoklama kodu gibi imzali; arac pasiflesince
+  gecersiz, istenirse yenilenir).
+- Binis: sofor QR'i okutur -> o araci alir. Bir arac ayni anda tek soforde, bir sofor ayni anda tek aracta.
+  Birak dugmesiyle ya da baska sofor alinca (yonetici onayi gerekmez, kayit tutulur) biter. Binis gecmisi tutulur.
+- Izinler `vehicle.view`, `vehicle.manage`, `shipment.drive` (sofor: araca binme, kendi seferleri, konum gonderme).
+- Firmanin (nakliyecinin) soforunun uygulama hesabi olmayabilir: sevkiyatta sofor adi + telefonu yazi olarak.
+
+## 4. Sevkiyat
+
+**Uclar**: nereden ve nereye; her biri ya bu sirketin fabrikasi ya da bir firmanin tesisi. En az bir ucu bizim
+fabrikamiz. Uc tur:
+- Fabrika -> fabrika (ayni sirket): iki taraf da uygulamada; cikis bir fabrikada, kabul digerinde.
+- Fabrika -> firma: yalniz cikis bizde; teslimi sofor ya da gonderen isaretler (teslim alan adi, imza/fotograf).
+- Firma -> fabrika: yalniz kabul bizde (zeytin disi alimlar, baska sirketten yag ya da pirina).
+
+**Durum**: hazirlaniyor -> yolda -> teslim edildi (fark varsa "farkli teslim") / iptal. Iptal yalniz yola
+cikmadan.
+
+**Yuk satirlari** (bir sevkiyatta birden fazla, karisik olabilir):
+- **Dokme / materyal**: kaynak tank ya da partide duran cikti (pirina partinin ciktisi olarak materyaldir) +
+  urun turu + miktar (kg/litre).
+- **Hazir urun**: urun (5 L teneke, 1 L sise...) + raf/goz + adet.
+- **Ambalaj**: ambalaj lotu + adet. Cikista lottan duser; alan fabrikada ayni lot kodu ve tedarikciyle yeni lot
+  acilir (lot izi korunur).
+- **Diger**: yalniz stokta izlenmeyen seyler (makine parcasi, numune...): aciklama + miktar + birim.
+
+**Satis**: baska sirkete giden sevkiyat bir siparisten cikar (asagida "Siparisler").
+
+**Tartim**: cikista dolu/bos arac (brut/dara) -> net; varista ayni. Satir miktarlari ile net arasindaki fark ve
+cikis-varis farki (fire) sevkiyatta gorunur. Kantar elle; otomatik kantar sonra.
+
+**Gorunurluk**: sevkiyat tablosu iki ucun fabrikasina da gorunur (RLS: gonderen ya da alan fabrika secili).
+Izinler `shipment.view`, `shipment.create` (hazirla, yola cikar), `shipment.receive` (teslim al).
+
+Numara: `SVK-yyyyMMdd-NNN`.
+
+## 5. Stok baglantisi
+
+### Dokme (tank)
+
+Yola cikista (gonderen fabrikada, tek transaction):
+1. Kaynak tanktan miktar karisima orantili cekilir (bugunku cikis kurali).
+2. Cekilen yag "yoldaki materyal" olur: gonderen fabrikada, konumu sevkiyat, yeni kaynak turu `SHIPMENT`.
+3. Ozellik degerleri sevkiyat satirina da kopyalanir (alan fabrika gonderenin tablolarini goremedigi icin).
+
+Kabulde (alan fabrikada, tek transaction):
+1. Alan kisi her dokme satir icin hedef tank ve gelen miktari (tartimdan) secer.
+2. Alan fabrikada yeni materyal acilir: ebeveyni yoldaki materyal, ozellikleri satirdaki kopyadan.
+3. Bugunku tank girisi kurallari aynen gecerli (izinli urun, olculmemis ozellik, karisim kurallari, kapasite).
+4. Yoldaki materyal kapanir. Fark (fire) tank defterinde "sevkiyat firesi" olarak gorunur.
+
+Firmaya giden: 1-2 ayni, teslimde yoldaki materyal "teslim edildi" ile kapanir. Firmadan gelen: kabul, bugunku
+"disaridan giris" gibi; kaynak firma ve sevkiyat no materyalde.
+
+### Hazir urun (raf)
+
+- Cikista raftan duser (yeni hareket turu `shipment_out`). Kendi fabrikamiza gidiyorsa sirket geneli
+  `total_stock` degismez (urun hala bizde); firmaya gidiyorsa duser (satis gibi).
+- Kabulde alan fabrika raf/goz secer, `shipment_in` ile girer. Bugunku "yalniz rafa konmamis stok" kurali bu yola
+  uygulanmaz.
+- Dolum kosusu baglantisi satirda tasinir (geri cagirmada siseden kosuya, oradan tanka ulasmak icin).
+
+### Ambalaj
+
+Cikista lottan `shipment_out`; kabulde alan fabrikada yeni lot (ayni lot kodu, tedarikci, kaynak lot baglantisi).
+
+### Soy agaci, gizlilik ve QR ile paylasim
+
+- Kayit zinciri her zaman kopmaz: alan taraftaki materyalin ebeveyni yoldaki materyal. Bizim geri cagirma
+  izlememiz (kalite) iki fabrikayi da dolasir.
+- Gorme kurali: ayni sirketin fabrikalari arasinda tam zincir gorunur (soy agaci, tank defteri, geri cagirma
+  fabrika sinirini gecer). Baska sirkete giden yukte alici yalniz bizim paylastigimizi gorur.
+- Paylasim: gonderen isterse sevkiyat icin paylasim QR'i/baglantisi uretir (dolum kosusunun halka acik izleme
+  sayfasi gibi). Okutulunca gelis yolu (hangi tanklar, partiler, tarlalar; ne kadarini gosterecegini gonderen
+  secer) gorunur. Gonderen kapatinca baglanti calismaz.
+- Alan sirket de OleOS kullaniyorsa, kabulde QR okutulur; baglanti materyale eklenir, kendi soy agacinda
+  "gelis" olarak acilir. Sirket verisi paylasilmaz, yalniz gonderenin actigi sayfa okunur.
+
+## 5b. Siparisler: baska sirkete satis
+
+- Baska sirkete gonderim siparisten baslar. Sipariste "satis mi?" sorulur:
+  - **Satis**: fiyatli, bugunku gibi faturalanir (Parasut vb.).
+  - **Satis degil**: bedelsiz (numune, emanet, fason islem icin gonderim...); fatura yok, neden yazilir.
+- Siparis kalemleri genisler: bugun yalniz hazir urun; eklenecek: dokme/materyal (urun turu + miktar), ambalaj.
+  Hangi tanktan/lottan cikacagi sevkiyatta secilir.
+- Siparisin sevkiyati: "Hazir" olunca sevkiyat acilir (arac, sofor), yola cikinca siparis "Gonderildi", teslimde
+  "Teslim edildi". Bir sipariste birden fazla sevkiyat olabilir (parca parca).
+- Alici: musteri kaydi. Firma kaydi "alici" isaretliyse musteriyle baglanir (fatura bilgisi musteriden).
+- Kendi fabrikalarimiz arasi sevkiyat siparissiz.
+- Baska sirketten gelen (alim) sevkiyat: kabulde kaynak firma ve istenirse alis fiyati; fatura bu planin disinda.
+
+## 6. Sofor ekrani ve GPS
+
+- Sofor ekrani: aracim (QR ile al/birak), bugunku seferlerim, "Yola ciktim", "Teslim ettim" (teslim alan adi,
+  fotograf), varista tartim girisi.
+- Konum yalniz sevkiyat "yolda" iken: telefon arka planda (Android'de kalici bildirimli on plan servisi)
+  belli araliklarla konum alir, toplu gonderir; baglanti yoksa biriktirir.
+- Tablo `vehicle_positions` (sevkiyat, arac, sofor, enlem, boylam, hiz, dogruluk, zaman).
+- Harita OpenStreetMap ile: canli harita (yoldaki araclarin son konumu) ve sevkiyatin rotasi.
+- Yeni izin `vehicle.track` (Konumlari gorme): butun araclarin konumu ve rotalari. Admin kendiliginden sahip;
+  baska role verilebilir. Sofor yalniz kendi seferlerinin rotasini gorur.
+- Aralik ve saklama: Acik sorular > karara baglananlar (canli, 5-10 sn; ham noktalar varsayilan 1 yil).
+- KVKK: soforlere aydinlatma metni; konum yalniz sefer suresince.
+
+### Hesabi olmayan sofor (nakliyeci, kargo)
+
+- Sevkiyatta: sofor adi, telefonu, firmasi, plaka; kargoysa kargo firmasi + takip no (kargo firmasinin takip
+  sayfasina baglanti; kargo API entegrasyonu sonra).
+- SMS ile takip izni (mumkun, sartlari var):
+  - Soforun telefonuna SMS gider: tek kullanimlik baglanti. Baglanti tarayicida acilir, aydinlatma metni ve
+    "Konumumu paylas" onayi; onay ve zamani kaydedilir (KVKK acik riza).
+  - Tarayici konumu yalniz sayfa acik ve ekran acikken gonderir (ozellikle iPhone arka planda durdurur). Kesintisiz
+    takip icin ayni baglantidan uygulamayi "misafir sofor" olarak acma secenegi (giris yok, yalniz bu sevkiyat).
+  - Sevkiyat teslim edilince ya da iptal olunca baglanti kendiliginden kapanir; sofor istedigi an durdurabilir.
+  - SMS gondermek icin ucretli bir SMS saglayicisi (ornek: Netgsm, Iletimerkezi) ve onayli gonderici basligi
+    gerekir; sirket kendi hesabini baglar (entegrasyon ayari). Saglayici yoksa baglanti WhatsApp/elle iletilir.
+
+## 7. Zeytin toplama seferi (oneri, kullanici yorumu bekleniyor)
+
+Bugun parti (zeytin grubu) acilirken plaka, kantar fisi vb. yaziliyor: bu, zeytini tedarikcinin kendisinin
+getirdigi durum. Fabrika kendi aracini (ya da tuttugu nakliyeciyi) tarlaya gonderirse:
+
+- Parti acma formunun ustunde iki sekme: **Kendisi getirdi** (bugunku form) ve **Biz aliyoruz** (arac + sofor ya da
+  hesapsiz sofor; tedarikci ve tarla(lar); planlanan cikis).
+- "Biz aliyoruz" ile acilan parti yeni bir **durumla** baslar: `yolda`. Yol bir uretim asamasi DEGIL:
+  - Asamalar fabrika icindeki hat islemleri (operator doldurur, onaylar, analizde sureleri olculur); yol fabrika
+    disinda, soforun isi, GPS ile izlenir, varmadan iptal edilebilir.
+  - `yolda` partide asama baslatilamaz; takvimde ve gunluk listede "yolda" olarak gorunur; analiz ve raporlar
+    saymaz.
+  - Varis = kantar tartimi: parti `bekliyor` (bugunku pending) olur, gerisi bugunku akis (grup bolme dahil).
+  - Sefer iptal olursa partisi de iptal (silinir).
+- Bir sefer birden fazla tarlaya ugrayabilir: her durak kendi partisi (tedarikci/tarla izi korunur), hepsi ayni
+  sefere bagli.
+- Sofor hesapsizsa WhatsApp/SMS baglantisiyla takip (6).
+- Tasima maliyeti (`transport_cost`) bugunku gibi partide; kendi aracimizsa ileride arac maliyetinden.
+
+**Ayni tedarikcinin birden fazla tarlasi** (oneri, 2026-12-17): ayni mantik, durak = tarla = parti. Parti bugun
+tek tarlaya bagli (`supplier_field_id`); tarla basina ayri parti tarla izini, tarla bazli verim/IAS
+karsilastirmasini ve tarla basina farkli fiyati korur. Sefer ekraninda ayni tedarikcinin duraklari birlikte
+gosterilir. Tarlalarin zeytini ayni kasaya karisik yuklendiyse ayri tartilamaz: o seferde "toplam" tartim ve
+tahmine gore bolme kullanilir.
+
+**Birlikte isleme (secenek, 2026-12-17)**: bugun birlikte islenmiyor ama kullaniciya secenek verilsin.
+- "Bekliyor" durumundaki, YALNIZ ayni tedarikcinin (farkli tedarikci birlesmez, kullanici karari), ayni hatta, hicbir asamasi baslamamis partileri secilir ->
+  "Birlikte isle" -> yeni bir parti acilir (kaynak partiler ve kilolari baglanir), kaynaklar "birlestirildi" olur.
+- Iz korunur: birlesik partinin ciktisi (yag, pirina) kaynak tarlalara kilolari oraninda baglanir (tank
+  karisimi gibi); geri cagirma her iki tarlaya ulasir.
+- Bedeli: tarla bazli verim ve IAS o partide ayri olculemez, kilo oranina gore paylastirilir (analizde
+  "birlesik" isaretli). Fiyat her kaynak partide kalir.
+- Ilk asama baslamadan "Ayir" ile geri alinir.
+
+**Ne zaman uretime gecilir** (fabrikaya gore degisir; kullanici 2026-12-17):
+- Fabrika ayari, seferde degistirilebilir; varsayilan **geldikce** (kullanici "cok daha mantikli" dedi):
+  - **Geldikce**: her parti kendi tartimi yapilinca `bekliyor` olur, hemen isleme alinabilir.
+  - **Hepsi gelince**: seferin (ya da gunun toplama grubunun) partileri tartilsa da "Toplama tamamlandi"
+    denene kadar asama baslatilamaz.
+- Cok durakli seferde tartim (seferde secilir):
+  - **Durak basina**: her tedarikcinin zeytini ayri kasa/cuval, ayri tartilir.
+  - **Toplam**: arac toplam tartilir, tarlada girilen tahmine (kg ya da kasa sayisi) gore partilere bolunur;
+    elle duzeltilebilir.
+
+## Asamalar
+
+Her asama API + Flutter + test; her asama ayri commit, push yok.
+
+1. Fabrika turleri, platform presetleri, fabrikanin menu listesi (super admin duzenler), menu gizleme.
+   YAZILDI: platform.app_menus / factory_kinds / factory_kind_menus (V1_07), sirkette factory_kind_assignments
+   ve factory_menus (V1_05, V1_06). Uclar: `GET /api/platform/menus`, `GET|POST /api/platform/factory-kinds`,
+   `PATCH /api/platform/factory-kinds/{key}` (super admin); `GET /api/factories/{id}/menus`,
+   `PUT /api/factories/{id}/kinds`, `PUT /api/factories/{id}/menus`, `POST /api/factories/{id}/menus/reset`
+   (super admin, sirkete girmisken). `/api/me/factories` ve `/api/factories` turleri, `/api/me/factories`
+   gorunen menuleri (`menu_keys`, bos = hepsi) doner. Demo fabrikalara tur verilmedi (butun menuler).
+2. Firmalar ve tesisleri (alici firma -> musteri baglantisi).
+3. Araclar, arac QR'i, binis.
+4. Sevkiyat kaydi: uclar, satirlar, tartim, durumlar, fire siniri ve uyarisi (stok baglantisi yok).
+5. Dokme/materyal satirlarinin stok baglantisi (tank ve partideki cikti, pirina dahil); fabrikalar arasi geri
+   cagirma; alan tarafin sinirli gorunumu.
+6. Hazir urun (raf) ve ambalaj (lot) satirlarinin stok baglantisi.
+7. Siparislerde "satis mi", yeni kalem turleri, siparisten sevkiyat, fatura.
+8. Sevkiyat paylasim QR'i ve okutunca gelis yolu (OleOS kullanan alici dahil).
+9. Sofor ekrani + GPS + harita + `vehicle.track`.
+9b. Zeytin toplama seferi: parti formunda "Biz aliyoruz", `yolda` durumu, cok durakli sefer.
+10. Hesabi olmayan sofor: SMS/baglanti ile takip izni, misafir sofor; kargo takip no.
+11. Demo veri (iki fabrikali sirketlerde turler, araclar, soforler, firmalar, sevkiyatlar, ornek rotalar) ve
+    sunucu kurulumu (istenirse).
+
+## Acik sorular
+
+Karara baglananlar (2026-12-17):
+- Menuleri yalniz super admin degistirir (sirket admini degistiremez); presetler ve fabrika listeleri.
+- Firma "alici" isaretlenince musteri kaydi kendiliginden acilir ve baglanir.
+- Kendi fabrikalarimiz arasinda soy agaci gizli DEGIL: ayni sirketin fabrikalari tam zinciri gorur. Gizlilik
+  yalniz baska sirkete (QR ile paylasim).
+- Hesapsiz soforde WhatsApp baglantisi (kullanici begendi); SMS saglayicisi istege bagli.
+- GPS canli: telefon hareket halinde 5-10 sn'de bir konum alir, harita canli akar; ham noktalar sirket
+  ayariyla saklanir (varsayilan 1 yil, uzatilabilir), seferin ozeti ve sadelestirilmis rotasi sevkiyat kaydiyla
+  kalici. KVKK: amac ve sure aydinlatma metninde.
+
+Kalan:
+1. Zeytin toplama: "geldikce / hepsi gelince" ve tartim secenekleri (7) uygun mu?
+
+## Sonraki (bu planin disinda)
+
+- Kantardan otomatik tartim: kantar gostergesi (RS-232/RS-485 ya da Ethernet) -> fabrikadaki kopru program ->
+  API; "Kantardan al" dugmesi, yalniz kararli agirlik. Gerekli bilgi: gosterge marka/modeli, cikisi, kantar
+  yazilimi, ag.
+- Arac GPS cihazi (Teltonika vb.) telefon yerine/yaninda.
+- Sensorler (tank seviyesi, sicaklik; 4-20 mA, Modbus, MQTT, LoRaWAN): ayri arastirma.

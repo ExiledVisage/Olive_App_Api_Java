@@ -20,10 +20,15 @@ import java.util.List;
 @RestController
 class FactoryController {
 
-	private final Factories factories;
+	/** Fabrikanin turleri ve menuleri yalniz super adminin (sirkete girmisken); sirket admini degistiremez. */
+	private static final String SUPER_ADMIN = "hasRole('super_admin')";
 
-	FactoryController(Factories factories) {
+	private final Factories factories;
+	private final FactoryMenus menus;
+
+	FactoryController(Factories factories, FactoryMenus menus) {
 		this.factories = factories;
+		this.menus = menus;
 	}
 
 	/** Giristen sonra fabrika secimi: girebildigi aktif fabrikalar. */
@@ -54,6 +59,34 @@ class FactoryController {
 	@PreAuthorize("hasAuthority('factory.manage')")
 	DataResponse<Factories.Factory> update(@PathVariable long id, @RequestBody Factories.SaveRequest request) {
 		return DataResponse.of(factories.update(id, request));
+	}
+
+	/** Fabrikanin turleri, gorunen menuleri ve turlerin preseti (docs/FACTORY_NETWORK.md 1). */
+	@GetMapping("/api/factories/{id}/menus")
+	@PreAuthorize(SUPER_ADMIN)
+	DataResponse<FactoryMenus.Setup> menus(@PathVariable long id) {
+		return DataResponse.of(menus.setup(id));
+	}
+
+	/** Turler verilen kume olur, menuler turlerin presetine doner; bos kume: butun menuler. */
+	@PutMapping("/api/factories/{id}/kinds")
+	@PreAuthorize(SUPER_ADMIN)
+	DataResponse<FactoryMenus.Setup> replaceKinds(@PathVariable long id,
+		@RequestBody FactoryMenus.KindsRequest request) {
+		return DataResponse.of(menus.replaceKinds(id, request));
+	}
+
+	@PutMapping("/api/factories/{id}/menus")
+	@PreAuthorize(SUPER_ADMIN)
+	DataResponse<FactoryMenus.Setup> replaceMenus(@PathVariable long id,
+		@RequestBody FactoryMenus.MenusRequest request) {
+		return DataResponse.of(menus.replaceMenus(id, request));
+	}
+
+	@PostMapping("/api/factories/{id}/menus/reset")
+	@PreAuthorize(SUPER_ADMIN)
+	DataResponse<FactoryMenus.Setup> resetMenus(@PathVariable long id) {
+		return DataResponse.of(menus.resetMenus(id));
 	}
 
 	/** Kullanicinin fabrikalari (kullanici duzenleme). */

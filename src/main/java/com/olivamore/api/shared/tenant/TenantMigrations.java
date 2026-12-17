@@ -88,6 +88,9 @@ public class TenantMigrations implements InitializingBean {
 			jdbc.sql("create schema if not exists " + schema).update();
 			jdbc.sql("grant usage on schema platform to " + role).update();
 			jdbc.sql("grant select on platform.companies to " + role).update();
+			// Fabrika turleri ve menu presetleri butun sirketlerde ortak; yalniz super admin yazar
+			jdbc.sql("grant select on platform.app_menus, platform.factory_kinds, platform.factory_kind_menus to "
+				+ role).update();
 			jdbc.sql("grant select, insert, update, delete on platform.users, platform.auth_sessions, "
 				+ "platform.refresh_tokens to " + role).update();
 			jdbc.sql("grant usage, select on all sequences in schema platform to " + role).update();

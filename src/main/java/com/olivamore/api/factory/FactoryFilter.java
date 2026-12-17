@@ -102,8 +102,8 @@ class FactoryFilter extends OncePerRequestFilter {
 		boolean all = FactoryAccess.allAccess(authentication);
 		String header = request.getHeader(HEADER);
 		if (header == null || header.isBlank()) {
-			List<Factories.Choice> choices = factories.choices(user.id(), all);
-			return new Selection(choices.size() == 1 ? choices.getFirst().id() : null, false);
+			List<Long> choices = factories.enterable(user.id(), all);
+			return new Selection(choices.size() == 1 ? choices.getFirst() : null, false);
 		}
 		long factoryId;
 		try {

@@ -19,6 +19,7 @@ class AuditLog {
 	static final String COMPANY_ADMIN = "company.admin";
 	static final String COMPANY_ENTER = "company.enter";
 	static final String COMPANY_EXIT = "company.exit";
+	static final String FACTORY_KIND = "factory_kind";
 	/** Sirketin icindeyken degisiklik: yontem, yol ve cevap kodu. */
 	static final String REQUEST = "request";
 

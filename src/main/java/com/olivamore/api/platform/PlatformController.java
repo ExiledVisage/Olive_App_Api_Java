@@ -30,11 +30,14 @@ class PlatformController {
 	}
 
 	private final PlatformCompanies platform;
+	private final PlatformFactoryKinds kinds;
 	private final AuditLog audit;
 	private final CompanyDirectory companies;
 
-	PlatformController(PlatformCompanies platform, AuditLog audit, CompanyDirectory companies) {
+	PlatformController(PlatformCompanies platform, PlatformFactoryKinds kinds, AuditLog audit,
+		CompanyDirectory companies) {
 		this.platform = platform;
+		this.kinds = kinds;
 		this.audit = audit;
 		this.companies = companies;
 	}
@@ -99,6 +102,34 @@ class PlatformController {
 	ListResponse<AuditLog.Entry> auditLog(@RequestParam(name = "company_id", required = false) Long companyId,
 		@RequestParam(defaultValue = "100") int limit) {
 		return new ListResponse<>(audit.latest(companyId, limit));
+	}
+
+	/** Gizlenebilen menuler (fabrika turu presetlerinde ve fabrikanin menu listesinde secilir). */
+	@GetMapping("/api/platform/menus")
+	@PreAuthorize(SUPER_ADMIN)
+	ListResponse<PlatformFactoryKinds.Menu> menus() {
+		return new ListResponse<>(kinds.menus());
+	}
+
+	/** Fabrika turleri ve presetleri (docs/FACTORY_NETWORK.md 1). */
+	@GetMapping("/api/platform/factory-kinds")
+	@PreAuthorize(SUPER_ADMIN)
+	ListResponse<PlatformFactoryKinds.Kind> factoryKinds() {
+		return new ListResponse<>(kinds.kinds());
+	}
+
+	@PostMapping("/api/platform/factory-kinds")
+	@PreAuthorize(SUPER_ADMIN)
+	ResponseEntity<DataResponse<PlatformFactoryKinds.Kind>> createFactoryKind(
+		@AuthenticationPrincipal CurrentUser user, @RequestBody PlatformFactoryKinds.CreateRequest request) {
+		return DataResponse.created(kinds.create(user, request));
+	}
+
+	@PatchMapping("/api/platform/factory-kinds/{key}")
+	@PreAuthorize(SUPER_ADMIN)
+	DataResponse<PlatformFactoryKinds.Kind> updateFactoryKind(@AuthenticationPrincipal CurrentUser user,
+		@PathVariable String key, @RequestBody PlatformFactoryKinds.UpdateRequest request) {
+		return DataResponse.of(kinds.update(user, key, request));
 	}
 
 	private static Session session(boolean superAdmin, boolean acting, TenantContext.Company company) {
