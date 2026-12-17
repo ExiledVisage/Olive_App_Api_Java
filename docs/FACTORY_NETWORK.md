@@ -1,6 +1,6 @@
 # Fabrika agi: fabrika turleri, firmalar, araclar, sevkiyat, GPS
 
-Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 yazildi.
+Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 tamam (API 108723a), asama 3 yazildi.
 
 Kullanici kararlari (2026-12-17):
 - Fabrika turleri menuleri de gizler (secenek B).
@@ -87,8 +87,9 @@ il/ilce, enlem/boylam). Firmanin rolleri isaretlenir: alici, gonderici, nakliyec
 - Arac: plaka (tekil), tur (seed: tanker, kamyon, kamyonet, traktor + romork, binek), kapasite (kg ve/veya litre),
   aidiyet: **fabrika** (hangi fabrika), **sirket** (ortak), **firma** (nakliyeci), **kiralik** (kimden, bitis
   tarihi). Muayene ve sigorta bitis tarihleri (istege bagli, yaklasinca bildirim ileride). Aktif/pasif.
-- Arac QR'i: aracin kabinine yapistirilan sabit, imzali kod (yoklama kodu gibi imzali; arac pasiflesince
-  gecersiz, istenirse yenilenir).
+- Arac QR'i: aracin kabinine yapistirilan sabit kod; arac pasiflesince gecersiz, istenirse yenilenir.
+  Plandan sapma: imzali (HMAC) degil, `OLVVEH1.` + veritabaninda saklanan 18 bayt rastgele token. Imza anahtari
+  degisse de etiket gecerli kalsin, yenileyince eskisi hemen olsun diye.
 - Binis: sofor QR'i okutur -> o araci alir. Bir arac ayni anda tek soforde, bir sofor ayni anda tek aracta.
   Birak dugmesiyle ya da baska sofor alinca (yonetici onayi gerekmez, kayit tutulur) biter. Binis gecmisi tutulur.
 - Izinler `vehicle.view`, `vehicle.manage`, `shipment.drive` (sofor: araca binme, kendi seferleri, konum gonderme).
@@ -266,6 +267,15 @@ Her asama API + Flutter + test; her asama ayri commit, push yok.
    numarasi ayni, baska firmaya bagli olmayan musteri varsa ona baglanir; firma degisince musteri (ad, iletisim,
    vergi) guncellenir; alicilik kalkinca musteri ve bag kalir. Menu anahtari `partners` (Satis), dort presette de var.
 3. Araclar, arac QR'i, binis.
+   YAZILDI: vehicle modulu, `vehicle_types` (seed 5 tur), `vehicles` (aidiyet fabrika/sirket/firma/kiralik; firma
+   sahibi nakliyeci olmali, kiralikta herhangi firma), `vehicle_boardings` (acik binis arac ve kullanici basina tek;
+   bitis nedeni left/taken_over/switched/released/deactivated) (V19_01..03); izinler vehicle.view (75),
+   vehicle.manage (76), shipment.drive (77). Uclar `GET|POST /api/vehicle-types`, `/api/vehicles` (?is_active,
+   ?factory_id, ?search), `GET|POST /api/vehicles/{id}/qr` (yenile), `GET /api/vehicles/{id}/boardings`,
+   `POST /api/vehicles/{id}/release`, `GET /api/me/vehicle`, `POST /api/me/vehicle/board {code}`,
+   `POST /api/me/vehicle/leave`. Baska sofor binerse onceki binis taken_over ile kapanir; arac pasiflesince binis
+   biter. Flutter: Araclar menusu (Sevkiyat, anahtar `vehicles`), arac detayinda kabin QR'i ve binis gecmisi,
+   Is merkezinde "Aracim", QR okuyucu arac kodunu tanir.
 4. Sevkiyat kaydi: uclar, satirlar, tartim, durumlar, fire siniri ve uyarisi (stok baglantisi yok).
 5. Dokme/materyal satirlarinin stok baglantisi (tank ve partideki cikti, pirina dahil); fabrikalar arasi geri
    cagirma; alan tarafin sinirli gorunumu.

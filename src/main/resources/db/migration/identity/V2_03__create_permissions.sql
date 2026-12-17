@@ -100,4 +100,7 @@ insert into permissions (id, name) values
 	(71, 'analysis.edit'),
 	(72, 'leave.manage'),
 	(73, 'partner.view'),
-	(74, 'partner.manage');
+	(74, 'partner.manage'),
+	(75, 'vehicle.view'),
+	(76, 'vehicle.manage'),
+	(77, 'shipment.drive');

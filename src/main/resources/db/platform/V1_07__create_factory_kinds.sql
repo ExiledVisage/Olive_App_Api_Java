@@ -66,8 +66,9 @@ insert into app_menus (key, name, section, position) values
 	('orders', 'Siparişler', 'Satış', 16),
 	('customers', 'Müşteriler', 'Satış', 17),
 	('partners', 'Firmalar', 'Satış', 18),
-	('analytics', 'Analiz', 'Raporlar', 19),
-	('quality', 'Kalite', 'Raporlar', 20);
+	('vehicles', 'Araçlar', 'Sevkiyat', 19),
+	('analytics', 'Analiz', 'Raporlar', 20),
+	('quality', 'Kalite', 'Raporlar', 21);
 
 -- Baslangic presetleri (super admin degistirir)
 
@@ -79,17 +80,17 @@ insert into factory_kinds (key, name, position, created_at, updated_at) values
 
 insert into factory_kind_menus (kind_key, menu_key)
 select 'pressing', key from app_menus where key in ('calendar', 'day_batches', 'qr_scan', 'suppliers',
-	'production_products', 'production_lines', 'machines', 'storage_units', 'materials', 'partners', 'analytics', 'quality');
+	'production_products', 'production_lines', 'machines', 'storage_units', 'materials', 'partners', 'vehicles', 'analytics', 'quality');
 
 insert into factory_kind_menus (kind_key, menu_key)
 select 'pomace', key from app_menus where key in ('calendar', 'day_batches', 'qr_scan', 'suppliers',
-	'production_products', 'production_lines', 'machines', 'storage_units', 'materials', 'partners', 'analytics', 'quality');
+	'production_products', 'production_lines', 'machines', 'storage_units', 'materials', 'partners', 'vehicles', 'analytics', 'quality');
 
 insert into factory_kind_menus (kind_key, menu_key)
 select 'packaging', key from app_menus where key in ('qr_scan', 'production_products', 'production_lines',
 	'machines', 'recipes', 'filling_runs', 'storage_units', 'materials', 'finished_products', 'product_storages',
-	'packaging', 'product_suppliers', 'orders', 'customers', 'partners', 'analytics', 'quality');
+	'packaging', 'product_suppliers', 'orders', 'customers', 'partners', 'vehicles', 'analytics', 'quality');
 
 insert into factory_kind_menus (kind_key, menu_key)
 select 'distribution', key from app_menus where key in ('production_products', 'finished_products',
-	'product_storages', 'orders', 'customers', 'partners', 'analytics', 'quality');
+	'product_storages', 'orders', 'customers', 'partners', 'vehicles', 'analytics', 'quality');
