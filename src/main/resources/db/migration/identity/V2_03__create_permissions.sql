@@ -98,4 +98,6 @@ insert into permissions (id, name) values
 	(69, 'factory.all'),
 	(70, 'factory.manage'),
 	(71, 'analysis.edit'),
-	(72, 'leave.manage');
+	(72, 'leave.manage'),
+	(73, 'partner.view'),
+	(74, 'partner.manage');

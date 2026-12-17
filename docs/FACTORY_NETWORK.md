@@ -1,6 +1,6 @@
 # Fabrika agi: fabrika turleri, firmalar, araclar, sevkiyat, GPS
 
-Durum: plan onaylandi (2026-12-17). Asama 1 yazildi (commit yok).
+Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 yazildi.
 
 Kullanici kararlari (2026-12-17):
 - Fabrika turleri menuleri de gizler (secenek B).
@@ -260,6 +260,11 @@ Her asama API + Flutter + test; her asama ayri commit, push yok.
    (super admin, sirkete girmisken). `/api/me/factories` ve `/api/factories` turleri, `/api/me/factories`
    gorunen menuleri (`menu_keys`, bos = hepsi) doner. Demo fabrikalara tur verilmedi (butun menuler).
 2. Firmalar ve tesisleri (alici firma -> musteri baglantisi).
+   YAZILDI: partner modulu, `partners` (alici/gonderici/nakliyeci onay kutulari, customer_id) ve `partner_sites`
+   (V18_01, V18_02); izinler partner.view (73), partner.manage (74). Uclar `/api/partners` (?role, ?search,
+   ?is_active) ve `/api/partners/{id}/sites`. Alici olunca musteri kaydi sales `CustomerAccounts` ile acilir: vergi
+   numarasi ayni, baska firmaya bagli olmayan musteri varsa ona baglanir; firma degisince musteri (ad, iletisim,
+   vergi) guncellenir; alicilik kalkinca musteri ve bag kalir. Menu anahtari `partners` (Satis), dort presette de var.
 3. Araclar, arac QR'i, binis.
 4. Sevkiyat kaydi: uclar, satirlar, tartim, durumlar, fire siniri ve uyarisi (stok baglantisi yok).
 5. Dokme/materyal satirlarinin stok baglantisi (tank ve partideki cikti, pirina dahil); fabrikalar arasi geri
