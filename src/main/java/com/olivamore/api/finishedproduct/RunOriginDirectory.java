@@ -18,4 +18,7 @@ public interface RunOriginDirectory {
 	/** Partilerin teslimatlari: grup ise ait oldugu teslimat; tekil, varis sirasiyla. */
 	List<Delivery> deliveries(Collection<Long> batchIds);
 
+	/** Partilerin ve teslimatlarinin tamamlanan asamalarinin adlari, hat sirasiyla; tekil. */
+	List<String> completedStages(Collection<Long> batchIds);
+
 }

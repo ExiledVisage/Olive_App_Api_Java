@@ -1,6 +1,7 @@
 package com.olivamore.api.production.batch;
 
 import com.olivamore.api.finishedproduct.RunOriginDirectory;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
@@ -16,11 +17,26 @@ class RunOriginReadModel implements RunOriginDirectory {
 	private final ProductionBatchRepository batches;
 	private final BatchQueries queries;
 	private final SupplierDeliveryReadModel deliveries;
+	private final JdbcClient jdbc;
 
-	RunOriginReadModel(ProductionBatchRepository batches, BatchQueries queries, SupplierDeliveryReadModel deliveries) {
+	RunOriginReadModel(ProductionBatchRepository batches, BatchQueries queries, SupplierDeliveryReadModel deliveries,
+		JdbcClient jdbc) {
 		this.batches = batches;
 		this.queries = queries;
 		this.deliveries = deliveries;
+		this.jdbc = jdbc;
+	}
+
+	@Override
+	public List<String> completedStages(Collection<Long> batchIds) {
+		List<Long> ids = batchIds.stream().filter(Objects::nonNull).distinct().toList();
+		return ids.isEmpty() ? List.of() : jdbc.sql("""
+			select s.name from batch_processes p join production_stages s on s.id = p.production_stage_id
+			where p.completed_at is not null and s.name is not null and p.production_batch_id in (
+				select id from production_batches where id in (:ids)
+				union select parent_batch_id from production_batches where id in (:ids) and parent_batch_id is not null)
+			group by s.name order by min(s.stage_order), s.name
+			""").param("ids", ids).query(String.class).list();
 	}
 
 	@Override

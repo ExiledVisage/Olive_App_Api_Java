@@ -53,9 +53,10 @@ public record StorageMovementResponse(
 	 * Hareketin sevkiyati.
 	 * @param counterparty cikista alan, giriste gonderen fabrika ya da firma
 	 * @param sentQuantity ile {@code receivedQuantity} arasindaki fark sevkiyat firesi; teslim edilmediyse ikincisi null
+	 * @param hasOrigin gonderen firmanin gelis yolu bagli
 	 */
 	public record Shipment(Long id, String number, String counterparty, BigDecimal sentQuantity,
-		BigDecimal receivedQuantity, String unit) {
+		BigDecimal receivedQuantity, String unit, boolean hasOrigin) {
 	}
 
 	/** Giriste gelen materyal: parti, teslimat ve asama (partiden gelmiyorsa bos). */

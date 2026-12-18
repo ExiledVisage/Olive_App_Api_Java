@@ -203,6 +203,11 @@ public class MaterialDirectory {
 		return batches;
 	}
 
+	/** Materyalin geldigi partiler ({@link #originBatchIds(long, Collection)} gibi, dolum olmadan). */
+	public Set<Long> originBatchIds(long materialId) {
+		return originBatchIds(0, List.of(materialId));
+	}
+
 	public long countOfBatch(long batchId) {
 		return jdbc.sql("select count(*) from materials where production_batch_id = :id").param("id", batchId)
 			.query(Long.class).single();

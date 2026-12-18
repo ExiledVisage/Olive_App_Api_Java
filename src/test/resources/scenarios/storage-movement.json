@@ -8376,6 +8376,7 @@
           "storage_unit" : null,
           "factory_name" : null,
           "shipment_number" : null,
+          "origin_shipment_id" : null,
           "tank_entries" : null,
           "is_focus" : true,
           "depth" : 0
@@ -8396,6 +8397,7 @@
           "storage_unit" : "FILL-BLEND-50",
           "factory_name" : null,
           "shipment_number" : null,
+          "origin_shipment_id" : null,
           "tank_entries" : [ {
             "movement_id" : 6,
             "source_material_id" : 11,

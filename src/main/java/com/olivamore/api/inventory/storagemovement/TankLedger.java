@@ -83,10 +83,10 @@ class TankLedger implements TankEntrySnapshots {
 	}
 
 	private record ShipmentRow(Long lineId, Long id, String number, String fromName, String toName,
-		BigDecimal quantity, BigDecimal receivedQuantity, String unit) {
+		BigDecimal quantity, BigDecimal receivedQuantity, String unit, boolean hasOrigin) {
 
 		Shipment counterpartyOf(boolean in) {
-			return new Shipment(id, number, in ? fromName : toName, quantity, receivedQuantity, unit);
+			return new Shipment(id, number, in ? fromName : toName, quantity, receivedQuantity, unit, in && hasOrigin);
 		}
 	}
 
@@ -403,7 +403,8 @@ class TankLedger implements TankEntrySnapshots {
 		}
 		return jdbc.sql("""
 			select l.id as line_id, s.id, s.number, coalesce(ff.name, fp.name) as from_name,
-				coalesce(tf.name, tp.name) as to_name, l.quantity, l.received_quantity, l.unit
+				coalesce(tf.name, tp.name) as to_name, l.quantity, l.received_quantity, l.unit,
+				s.origin_token is not null as has_origin
 			from shipment_lines l
 			join shipments s on s.id = l.shipment_id
 			left join factories ff on ff.id = s.from_factory_id

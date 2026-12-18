@@ -109,6 +109,7 @@ class Shipments {
 	 * @param receivesHere secili fabrika teslimi isaretler
 	 * @param linesWeightKg agirligi bilinen satirlarin toplami
 	 * @param lines listede bos
+	 * @param hasOrigin gonderen firmanin gelis yolu bagli ({@link ShipmentShares})
 	 */
 	record Shipment(long id, String number, String direction, End from, End to, Long vehicleId, String vehiclePlate,
 		String vehicleTypeName, Driver driver, String status, LocalDateTime plannedAt, String note,
@@ -116,7 +117,7 @@ class Shipments {
 		String departedByName, Weighing arrival, LocalDateTime deliveredAt, String deliveredByName,
 		String receiverName, boolean isDiscrepant, String discrepancyReason, LocalDateTime cancelledAt,
 		boolean preparesHere, boolean receivesHere, int lineCount, BigDecimal linesWeightKg, List<Line> lines,
-		LocalDateTime createdAt, Long orderId) {
+		LocalDateTime createdAt, Long orderId, boolean hasOrigin) {
 	}
 
 	private record ShipmentRecord(long id, String number, Long fromFactoryId, Long fromPartnerId, Long fromSiteId,
@@ -127,7 +128,7 @@ class Shipments {
 		LocalDateTime departedAt, String departedByName, BigDecimal arrivalGrossKg, BigDecimal arrivalTareKg,
 		LocalDateTime deliveredAt, String deliveredByName, String receiverName, boolean isDiscrepant,
 		String discrepancyReason, LocalDateTime cancelledAt, int lineCount, BigDecimal linesWeightKg,
-		LocalDateTime createdAt, Long orderId) {
+		LocalDateTime createdAt, Long orderId, String originToken) {
 
 		Shipment shipment(Long here, List<Line> lines) {
 			return new Shipment(id, number, Objects.equals(fromFactoryId, here) ? "outgoing" : "incoming",
@@ -138,7 +139,7 @@ class Shipments {
 				departedAt, departedByName, Weighing.of(arrivalGrossKg, arrivalTareKg), deliveredAt, deliveredByName,
 				receiverName, isDiscrepant, discrepancyReason, cancelledAt,
 				here != null && here.equals(preparingFactory()), here != null && here.equals(receivingFactory()),
-				lineCount, linesWeightKg, lines, createdAt, orderId);
+				lineCount, linesWeightKg, lines, createdAt, orderId, originToken != null);
 		}
 
 		Long preparingFactory() {

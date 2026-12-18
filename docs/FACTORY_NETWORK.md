@@ -1,7 +1,7 @@
 # Fabrika agi: fabrika turleri, firmalar, araclar, sevkiyat, GPS
 
 Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 tamam (API 108723a), asama 3 tamam (API 656fc62), asama 4 tamam (API a5a31c1),
-asama 5 tamam (API af6b7b8), asama 6 tamam (API 81bc637), asama 7 yazildi.
+asama 5 tamam (API af6b7b8), asama 6 tamam (API 81bc637), asama 7 tamam (API 1d49306), asama 8 yazildi.
 
 Kullanici kararlari (2026-12-17):
 - Fabrika turleri menuleri de gizler (secenek B).
@@ -342,6 +342,18 @@ Her asama API + Flutter + test; her asama ayri commit, push yok.
    - Siparissiz firmaya sevkiyat acik kaldi (kullanici 2026-12-18: sevkiyat sayfasi oldugu gibi kalsin).
    - Eksik: kalani gonderilmeyecek siparis kapatilamiyor (hazir durumda kalir).
 8. Sevkiyat paylasim QR'i ve okutunca gelis yolu (OleOS kullanan alici dahil).
+   YAZILDI: `shipment_shares` (anahtar ve gorunecekler), `shipments.origin_company`, `origin_token`. Yeni izin yok.
+   Uclar: `GET|PUT|DELETE /api/shipments/{id}/share` (shipment.create), `GET /api/public/{sirket}/shipments/{anahtar}`
+   (girissiz HTML, dakikada 30), `GET|PUT|DELETE /api/shipments/{id}/origin` (alan sirket; baglama shipment.receive).
+   - Yalniz firmaya yola cikmis sevkiyatta. Firma adi, numara, tarih, urun, miktar ve lot hep gorunur. Secenekler:
+     olcumler ve cesit/hasat baslangicta acik; tarla, tedarikci, tank ve islem adimlari kapali (kullanici 2026-12-18).
+     Alici, fiyat ve calisan hicbir secenekle gorunmez.
+   - Gorunenler degisince QR ayni kalir; kapatinca acilmaz, yeniden acilirsa adres degisir.
+   - Alan sirkette yalniz kisa ad ve anahtar durur; icerik her acilista gonderenden ayni sinirla okunur. Tank
+     defterindeki giris ve soy agacindaki gelen materyal gelis yolunu acar.
+   - Sisede hangi dolumdan geldigi kesin tutulmaz: rafin son bosalmasindan cikisa kadar giren dolumlarin hepsi yazar.
+   - Eksik: baska firmadan alinip yeniden satilan yagda onceki gonderenin gelis yolu zincirlenmez; sayfada yalniz
+     bizim partilerimiz gorunur.
 9. Sofor ekrani + GPS + harita + `vehicle.track`.
 9b. Zeytin toplama seferi: parti formunda "Biz aliyoruz", `yolda` durumu, cok durakli sefer.
 10. Hesabi olmayan sofor: SMS/baglanti ile takip izni, misafir sofor; kargo takip no.

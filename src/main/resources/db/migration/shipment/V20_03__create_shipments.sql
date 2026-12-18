@@ -1,6 +1,7 @@
 -- shipments: sevkiyatlar (docs/FACTORY_NETWORK.md 4). Her uc ya sirketin fabrikasi ya da bir firma (istenirse
 -- tesisi); en az biri fabrika. Iki ucun fabrikasi da satiri gorur. Plaka ve sofor adi kayda kopyalanir: arac ya da
--- hesap silinse de sevkiyatta kalir. order_id: siparisten acilan sevkiyat (5b). Stok bu tablodan degismez (5. ve 6. asama).
+-- hesap silinse de sevkiyatta kalir. origin_company ve origin_token: firmadan gelende gonderenin okutulan paylasimi
+-- (OleOS kullanan baska sirketin kisa adi ve anahtari); icerigi kopyalanmaz, her acilista gonderenden okunur. order_id: siparisten acilan sevkiyat (5b). Stok bu tablodan degismez (5. ve 6. asama).
 
 CREATE TABLE shipments (
     id bigint NOT NULL,
@@ -31,6 +32,8 @@ CREATE TABLE shipments (
     delivered_at timestamp(0) without time zone,
     delivered_by bigint,
     receiver_name character varying(255),
+    origin_company character varying(63),
+    origin_token character varying(40),
     is_discrepant boolean DEFAULT false NOT NULL,
     discrepancy_reason text,
     cancelled_at timestamp(0) without time zone,
@@ -49,6 +52,8 @@ CREATE TABLE shipments (
     CONSTRAINT shipments_arrival_weight_check CHECK (num_nonnulls(arrival_gross_kg, arrival_tare_kg) <> 1
         AND arrival_tare_kg >= 0 AND arrival_gross_kg > arrival_tare_kg),
     CONSTRAINT shipments_limits_check CHECK (loss_percent_limit BETWEEN 0 AND 100 AND loss_piece_limit >= 0),
+    CONSTRAINT shipments_origin_check CHECK (num_nonnulls(origin_company, origin_token) <> 1
+        AND (origin_token IS NULL OR from_partner_id IS NOT NULL)),
     CONSTRAINT shipments_number_unique UNIQUE (number)
 );
 

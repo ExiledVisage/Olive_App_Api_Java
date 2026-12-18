@@ -555,6 +555,15 @@ class ShipmentIT {
 		JsonNode entry = history(ayvalik, tank).get(0);
 		assertThat(entry.get("shipment").get("counterparty").asString()).isEqualTo("Ege Gıda");
 		assertThat(entry.get("mix_after").get(0).get("value").decimalValue()).isEqualByComparingTo("0.6");
+
+		// baglanan gelis yolu tank defterinde ve soy agacinda isaretli
+		assertThat(entry.get("shipment").get("has_origin").asBoolean()).isFalse();
+		String url = Api.data(ayvalik.put("/api/shipments/" + outgoing + "/share", Map.of())).get("url").asString();
+		Api.data(ayvalik.put(deliver + "/origin", Map.of("url", url)));
+		assertThat(history(ayvalik, tank).get(0).get("shipment").get("has_origin").asBoolean()).isTrue();
+		long arrived = entry.get("source_material_id").asLong();
+		assertThat(node(Api.data(ayvalik.get("/api/materials/" + arrived + "/lineage")), arrived)
+			.get("origin_shipment_id").asLong()).isEqualTo(incoming.get("id").asLong());
 		in.put("lines", List.of(line("bulk", "500", Map.of())));
 		assertThat(ayvalik.post("/api/shipments", in).status()).isEqualTo(422);
 
@@ -602,6 +611,62 @@ class ShipmentIT {
 		assertThat(planner.get("/api/shipments").status()).isEqualTo(403);
 		assertThat(planner.get("/api/shipment-options").status()).isEqualTo(403);
 		assertThat(planner.post("/api/shipments", toFactory(AKHISAR, List.of())).status()).isEqualTo(403);
+	}
+
+	/** Gelis yolu: yalniz secilenler gorunur; alan sirket QR'i kendi sevkiyatina baglar, gonderen kapatinca biter. */
+	@Test
+	void originIsSharedByQr() {
+		long partner = Api.id(ayvalik.post("/api/partners", Map.of("name", "Gizli Alıcı", "code", "GIZ-"
+			+ CODES.incrementAndGet(), "is_buyer", true)));
+		JsonNode oil = source("bulk");
+		JsonNode shelf = source("product");
+		Map<String, Object> sale = shipment(List.of(bulk(oil, "10"), line("product", "2", Map.of("finished_product_id",
+			shelf.get("finished_product_id").asLong(), "slot_id", shelf.get("slot_id").asLong()))));
+		sale.put("to_partner_id", partner);
+		long id = Api.id(ayvalik.post("/api/shipments", sale));
+		String share = "/api/shipments/" + id + "/share";
+		assertThat(ayvalik.get(share).status()).isEqualTo(422);
+		Api.data(ayvalik.post("/api/shipments/" + id + "/depart", Map.of()));
+		JsonNode closed = Api.data(ayvalik.get(share));
+		assertThat(closed.get("url").isNull()).isTrue();
+		assertThat(closed.get("measurements").asBoolean()).isTrue();
+		assertThat(closed.get("suppliers").asBoolean()).isFalse();
+		assertThat(ayvalik.as(PLANNER).get(share).status()).isEqualTo(403);
+
+		String url = Api.data(ayvalik.put(share, Map.of("measurements", true, "harvest", true))).get("url").asString();
+		String path = url.substring(url.indexOf("/api/"));
+		String page = ayvalik.as(null).get(path).body();
+		assertThat(page).contains("Anadolu", oil.get("description").asString(), "Dolum #", "Çeşit", "Hasat dönemi")
+			.doesNotContain("Geldiği yer", "İşlem adımları", "Gizli Alıcı", "Çıktığı yer", "34 TST 1");
+		// QR ayni kalir, gorunen artar
+		assertThat(Api.data(ayvalik.put(share, Map.of("suppliers", true, "steps", true))).get("url").asString())
+			.isEqualTo(url);
+		assertThat(ayvalik.as(null).get(path).body()).contains("Geldiği yer", "İşlem adımları", "Çıktığı yer")
+			.doesNotContain("Çeşit", "Hasat dönemi", "Gizli Alıcı");
+
+		// OleOS kullanan alici: baska sirket
+		Api buyer = admin.as(Api.ADMIN).inFactory(null);
+		long seller = Api.id(buyer.post("/api/partners", Map.of("name", "Anadolu", "code", "ANA-"
+			+ CODES.incrementAndGet(), "is_sender", true)));
+		JsonNode incoming = Api.data(buyer.post("/api/shipments", Map.of("from_partner_id", seller, "lines",
+			List.of(other("Dökme yağ", "10", "KG")))));
+		String origin = "/api/shipments/" + incoming.get("id").asLong() + "/origin";
+		assertThat(incoming.get("has_origin").asBoolean()).isFalse();
+		assertThat(buyer.get(origin).status()).isEqualTo(422);
+		assertThat(buyer.put(origin, Map.of("url", "http://baska.test/x")).status()).isEqualTo(422);
+		assertThat(buyer.put(origin, Map.of("url", url + "x")).status()).isEqualTo(422);
+		assertThat(Api.data(buyer.put(origin, Map.of("url", url))).get("has_origin").asBoolean()).isTrue();
+		JsonNode read = Api.data(buyer.get(origin));
+		assertThat(read.get("company").asString()).startsWith("Anadolu");
+		assertThat(read.get("items")).hasSize(2);
+		assertThat(read.get("items").get(0).get("places")).isNotEmpty();
+		// giden sevkiyata baglanmaz
+		assertThat(ayvalik.put("/api/shipments/" + id + "/origin", Map.of("url", url)).status()).isEqualTo(422);
+
+		assertThat(ayvalik.delete(share).status()).isEqualTo(204);
+		assertThat(ayvalik.as(null).get(path).status()).isEqualTo(404);
+		assertThat(buyer.get(origin).body()).contains("kapatmış");
+		assertThat(Api.data(buyer.delete(origin)).get("has_origin").asBoolean()).isFalse();
 	}
 
 	private long departed(Map<String, Object> body, Map<String, Object> weighing) {
