@@ -1,7 +1,7 @@
 # Fabrika agi: fabrika turleri, firmalar, araclar, sevkiyat, GPS
 
 Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 tamam (API 108723a), asama 3 tamam (API 656fc62), asama 4 tamam (API a5a31c1),
-asama 5 tamam (API af6b7b8), asama 6 tamam (API 81bc637), asama 8 tamam (API d289c39), asama 9 tamam (API 8ecd7b7), asama 9b tamam (API e190d84), asama 10 tamam (hesapsiz sofor).
+asama 5 tamam (API af6b7b8), asama 6 tamam (API 81bc637), asama 8 tamam (API d289c39), asama 9 tamam (API 8ecd7b7), asama 9b tamam (API e190d84), asama 10 tamam (API 13c22fa), asama 11 tamam (demo veri).
 
 Kullanici kararlari (2026-12-17):
 - Fabrika turleri menuleri de gizler (secenek B).
@@ -405,6 +405,12 @@ Her asama API + Flutter + test; her asama ayri commit, push yok.
     - Kargo: takip numarasi varsa plaka ve sofor aranmaz. Firma takip adresleri gomulu degil; alana baglanti da yazilir.
 11. Demo veri (iki fabrikali sirketlerde turler, araclar, soforler, firmalar, sevkiyatlar, ornek rotalar) ve
     sunucu kurulumu (istenirse).
+    11 YAZILDI: `DemoNetwork`, yalniz `--seed` ile (`DemoDataSeeder.network`, akis ve yoklamadan sonra); testlerin
+    demo verisine girmez, `DemoNetworkIT` ayrica calistirir. Anadolu Zeytin ve Milas Yayla'da: ilk fabrika sikim +
+    paketleme + dagitim, ikincisi sikim + dagitim; `driver` rolu ve `sofor.<fabrika>@...` hesaplari (sifre 123);
+    3 firma, 5 arac; son uc haftada fabrikalar arasi sevkiyatlar ve rotalari, bitmis toplama seferi, kargo; son gun
+    yolda tanker ve toplama seferi, yarina hesapsiz sofor baglantisi. Konumlar yol boyunca hazir noktalardan; yoldaki
+    araclar seed gununde kalir, sonradan ilerlemez.
 
 ## Acik sorular
 

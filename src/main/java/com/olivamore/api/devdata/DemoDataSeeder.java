@@ -84,14 +84,46 @@ public class DemoDataSeeder {
 					values (true, ?, ?, ?, ?, ?) on conflict (email) do nothing
 					""", SUPER_ADMIN_NAME, SUPER_ADMIN_EMAIL, DemoStaff.PASSWORD_123, firstDay.atTime(7, 0),
 					firstDay.atTime(7, 0));
-				jdbc.update("delete from platform.refresh_tokens");
-				jdbc.update("delete from platform.auth_sessions");
+				signOut();
 				return null;
 			});
 		}
 		finally {
 			Timestamps.useClock(Clock.systemUTC());
 		}
+	}
+
+	/**
+	 * Iki fabrikali sirketlerin fabrika agi ({@link DemoNetwork}), {@link #seed} bittikten sonra. Ayri adim: testlerin
+	 * demo verisinde fabrika turu, arac ve sevkiyat yoktur, senaryolar onlarsiz kayitli.
+	 */
+	public void network(LocalDate lastDay, int port, List<String> companies) {
+		try {
+			for (String slug : companies) {
+				DemoCompanies.Profile profile = DemoCompanies.find(slug)
+					.orElseThrow(() -> new IllegalArgumentException("Demo sirketi yok"));
+				if (DemoNetwork.fits(profile)) {
+					long id = TenantContext.system(() -> jdbc.queryForObject(
+						"select id from platform.companies where slug = ?", Long.class, slug));
+					log.info("Fabrika agi: {}", profile.name());
+					new DemoNetwork(jdbc, new TenantContext.Company(id, slug, profile.name(), true), profile, port, lastDay)
+						.run();
+				}
+			}
+			TenantContext.system(() -> {
+				signOut();
+				return null;
+			});
+		}
+		finally {
+			Timestamps.useClock(Clock.systemUTC());
+		}
+	}
+
+	/** Seed'in actigi oturumlar kalmaz. */
+	private void signOut() {
+		jdbc.update("delete from platform.refresh_tokens");
+		jdbc.update("delete from platform.auth_sessions");
 	}
 
 	/**

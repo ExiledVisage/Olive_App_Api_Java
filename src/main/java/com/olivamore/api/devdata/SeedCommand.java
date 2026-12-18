@@ -87,8 +87,9 @@ class SeedCommand implements ApplicationRunner {
 		}
 		long started = System.currentTimeMillis();
 		LocalDate today = LocalDate.now(ZoneOffset.UTC);
-		seeder.seed(today, DemoDataSeeder.SEED, ((WebServerApplicationContext) context).getWebServer().getPort(),
-			companies);
+		int port = ((WebServerApplicationContext) context).getWebServer().getPort();
+		seeder.seed(today, DemoDataSeeder.SEED, port, companies);
+		seeder.network(today, port, companies);
 		log.info("Seed tamam: {} sirket, {} ile biten akis, {} ms ({})", companies.size(), today,
 			System.currentTimeMillis() - started, url);
 		return 0;
