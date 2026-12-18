@@ -22,11 +22,18 @@ record UpdateOrderRequest(
 
 	Patch<String> note,
 
+	/** Degisirse kalemler de gelmeli (fiyatlar yeniden yazilir). */
+	Boolean isSale,
+
+	@Size(max = 255, message = MessageKeys.SIZE_MAX)
+	String noSaleReason,
+
 	@Size(min = 1, message = MessageKeys.ITEMS_MIN)
 	List<@Valid OrderItemRequest> items) {
 
 	UpdateOrderRequest {
 		note = Texts.trim(note);
+		noSaleReason = Texts.trim(noSaleReason);
 	}
 
 }

@@ -14,6 +14,8 @@ enum OrderStatus implements ValueEnum {
 	IN_PRODUCTION("in_production"),
 	READY("ready"),
 	SHIPPED("shipped"),
+	/** Yalniz sevkiyatin teslimiyle; elle secilmez. */
+	DELIVERED("delivered"),
 	CANCELLED("cancelled");
 
 	private final String value;
@@ -35,7 +37,7 @@ enum OrderStatus implements ValueEnum {
 			case STOCK_CHECK -> List.of(READY, IN_PRODUCTION, CANCELLED);
 			case IN_PRODUCTION -> List.of(READY, CANCELLED);
 			case READY -> List.of(SHIPPED, CANCELLED);
-			case SHIPPED, CANCELLED -> List.of();
+			case SHIPPED, DELIVERED, CANCELLED -> List.of();
 		};
 	}
 

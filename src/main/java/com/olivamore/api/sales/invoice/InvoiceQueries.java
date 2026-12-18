@@ -82,7 +82,7 @@ class InvoiceQueries {
 		InvoiceRow row = jdbc.sql(SELECT + " where i.id = :id").param("id", id).query(InvoiceRow.class).optional()
 			.orElseThrow(() -> new ModelNotFoundException("Invoice", id));
 		List<Line> lines = jdbc.sql("""
-			select id, finished_product_id, description, quantity, unit_price, vat_rate, net_amount, vat_amount,
+			select id, finished_product_id, description, trim_scale(quantity) as quantity, unit, unit_price, vat_rate, net_amount, vat_amount,
 				gross_amount
 			from invoice_lines where invoice_id = :id order by id
 			""").param("id", id).query(Line.class).list();

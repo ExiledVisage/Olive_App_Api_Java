@@ -20,7 +20,7 @@ class ShipmentSources {
 
 	/** @param kgPerUnit birimin agirligi; bilinmiyorsa bos (adetli urun, yogunlugu girilmemis tur) */
 	record Source(String kind, Long materialId, Long finishedProductId, Long slotId, Long packagingLotId,
-		Long productionProductTypeId, String description, String sourceLabel, BigDecimal available, String unit, BigDecimal kgPerUnit) {
+		Long productionProductTypeId, Long packagingItemId, String description, String sourceLabel, BigDecimal available, String unit, BigDecimal kgPerUnit) {
 
 		boolean matches(ShipmentRequest.Line line) {
 			return switch (kind) {
@@ -37,7 +37,8 @@ class ShipmentSources {
 	 */
 	private static final String BULK_SQL = """
 		select 'bulk' as kind, m.id as material_id, null::bigint as finished_product_id, null::bigint as slot_id,
-			null::bigint as packaging_lot_id, t.id as production_product_type_id, t.name as description,
+			null::bigint as packaging_lot_id, t.id as production_product_type_id,
+			null::bigint as packaging_item_id, t.name as description,
 			case when u.id is not null then 'Tank ' || u.code else 'Parti ' || b.batch_code end as source_label,
 			m.quantity as available, m.unit,
 			case when m.unit = 'KG' then 1 else t.density_kg_per_litre end as kg_per_unit
@@ -56,7 +57,8 @@ class ShipmentSources {
 
 	private static final String PRODUCT_SQL = """
 		select 'product' as kind, null::bigint as material_id, p.id as finished_product_id, s.id as slot_id,
-			null::bigint as packaging_lot_id, null::bigint as production_product_type_id, p.name as description,
+			null::bigint as packaging_lot_id, null::bigint as production_product_type_id,
+			null::bigint as packaging_item_id, p.name as description,
 			d.name || coalesce(' · ' || s.name, '') as source_label, k.quantity::numeric as available,
 			'ADET' as unit, null::numeric as kg_per_unit
 		from finished_product_storage_slot_stocks k
@@ -70,7 +72,7 @@ class ShipmentSources {
 	private static final String PACKAGING_SQL = """
 		select 'packaging' as kind, null::bigint as material_id, null::bigint as finished_product_id,
 			null::bigint as slot_id, l.id as packaging_lot_id, null::bigint as production_product_type_id,
-			i.name as description,
+			i.id as packaging_item_id, i.name as description,
 			'Lot ' || l.lot_code as source_label, l.quantity_remaining::numeric as available, 'ADET' as unit,
 			null::numeric as kg_per_unit
 		from packaging_lots l

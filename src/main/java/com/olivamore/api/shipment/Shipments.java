@@ -8,7 +8,9 @@ import com.olivamore.api.inventory.ReceivingTank;
 import com.olivamore.api.inventory.StockOperations;
 import com.olivamore.api.packaging.PackagingDirectory;
 import com.olivamore.api.packaging.PackagingShipments;
+import com.olivamore.api.partner.PartnerAccounts;
 import com.olivamore.api.product.ProductDirectory;
+import com.olivamore.api.sales.OrderShipments;
 import com.olivamore.api.shared.error.BusinessRuleException;
 import com.olivamore.api.shared.error.ModelNotFoundException;
 import com.olivamore.api.shared.tenant.TenantContext;
@@ -52,6 +54,8 @@ import java.util.function.Supplier;
 class Shipments {
 
 	static final List<String> STATUSES = List.of("open", "preparing", "in_transit", "delivered", "cancelled");
+	private static final String ORDER_PICKS = "Sipariş için ayrılan";
+
 	static final List<String> DIRECTIONS = List.of("outgoing", "incoming");
 
 	/** @param name fabrikanin ya da firmanin adi */
@@ -71,7 +75,7 @@ class Shipments {
 	record Line(long id, String kind, Long materialId, Long finishedProductId, Long slotId, Long packagingLotId,
 		Long productionProductTypeId, Long packagingItemId, String description, String sourceLabel, BigDecimal quantity,
 		String unit, BigDecimal weightKg, BigDecimal receivedQuantity, String targetLabel,
-		List<MaterialAttribute> attributes) {
+		List<MaterialAttribute> attributes, Long orderItemId) {
 	}
 
 	/**
@@ -96,7 +100,7 @@ class Shipments {
 	private record LineRecord(long id, String kind, Long materialId, Long finishedProductId, Long slotId,
 		Long packagingLotId, Long productionProductTypeId, Long packagingItemId, String description, String sourceLabel,
 		BigDecimal quantity, String unit, BigDecimal weightKg, BigDecimal receivedQuantity, String targetLabel,
-		String attributeValues, Long shippedMaterialId, String lotCode, Long productSupplierId) {
+		String attributeValues, Long shippedMaterialId, String lotCode, Long productSupplierId, Long orderItemId) {
 	}
 
 	/**
@@ -112,7 +116,7 @@ class Shipments {
 		String departedByName, Weighing arrival, LocalDateTime deliveredAt, String deliveredByName,
 		String receiverName, boolean isDiscrepant, String discrepancyReason, LocalDateTime cancelledAt,
 		boolean preparesHere, boolean receivesHere, int lineCount, BigDecimal linesWeightKg, List<Line> lines,
-		LocalDateTime createdAt) {
+		LocalDateTime createdAt, Long orderId) {
 	}
 
 	private record ShipmentRecord(long id, String number, Long fromFactoryId, Long fromPartnerId, Long fromSiteId,
@@ -123,7 +127,7 @@ class Shipments {
 		LocalDateTime departedAt, String departedByName, BigDecimal arrivalGrossKg, BigDecimal arrivalTareKg,
 		LocalDateTime deliveredAt, String deliveredByName, String receiverName, boolean isDiscrepant,
 		String discrepancyReason, LocalDateTime cancelledAt, int lineCount, BigDecimal linesWeightKg,
-		LocalDateTime createdAt) {
+		LocalDateTime createdAt, Long orderId) {
 
 		Shipment shipment(Long here, List<Line> lines) {
 			return new Shipment(id, number, Objects.equals(fromFactoryId, here) ? "outgoing" : "incoming",
@@ -134,7 +138,7 @@ class Shipments {
 				departedAt, departedByName, Weighing.of(arrivalGrossKg, arrivalTareKg), deliveredAt, deliveredByName,
 				receiverName, isDiscrepant, discrepancyReason, cancelledAt,
 				here != null && here.equals(preparingFactory()), here != null && here.equals(receivingFactory()),
-				lineCount, linesWeightKg, lines, createdAt);
+				lineCount, linesWeightKg, lines, createdAt, orderId);
 		}
 
 		Long preparingFactory() {
@@ -184,13 +188,15 @@ class Shipments {
 	private final FinishedProductDirectory finishedProducts;
 	private final PackagingShipments packaging;
 	private final PackagingDirectory packagingItems;
+	private final OrderShipments orders;
+	private final PartnerAccounts partners;
 	private final JsonMapper json;
 	private final ZoneId zone;
 
 	Shipments(JdbcClient jdbc, ShipmentSources sources, ShipmentLimits limits, StockOperations stock,
 		MaterialDirectory materials, ProductDirectory products, ShelfOperations shelves,
 		FinishedProductDirectory finishedProducts, PackagingShipments packaging, PackagingDirectory packagingItems,
-		JsonMapper json,
+		OrderShipments orders, PartnerAccounts partners, JsonMapper json,
 		@Value("${olive.shipment.zone:Europe/Istanbul}") String zone) {
 		this.jdbc = jdbc;
 		this.sources = sources;
@@ -202,6 +208,8 @@ class Shipments {
 		this.finishedProducts = finishedProducts;
 		this.packaging = packaging;
 		this.packagingItems = packagingItems;
+		this.orders = orders;
+		this.partners = partners;
 		this.json = json;
 		this.zone = ZoneId.of(zone);
 	}
@@ -213,7 +221,7 @@ class Shipments {
 	 * @param search numara, plaka, sofor ya da ucun adinda
 	 */
 	@Transactional(readOnly = true)
-	List<Shipment> all(String direction, String status, String search) {
+	List<Shipment> all(String direction, String status, String search, Long orderId) {
 		ValidationErrors errors = new ValidationErrors();
 		if (direction != null && !DIRECTIONS.contains(direction)) {
 			errors.add("direction", MessageKeys.IN);
@@ -228,6 +236,10 @@ class Shipments {
 		if (direction != null) {
 			sql.append(direction.equals("outgoing") ? " and s.from_factory_id = :here" : " and s.to_factory_id = :here");
 			params.put("here", here);
+		}
+		if (orderId != null) {
+			sql.append(" and s.order_id = :order");
+			params.put("order", orderId);
 		}
 		if ("open".equals(status)) {
 			sql.append(" and s.status in ('preparing', 'in_transit')");
@@ -251,35 +263,41 @@ class Shipments {
 	}
 
 	@Transactional
-	Shipment create(ShipmentRequest request, long userId) {
+	Shipment create(ShipmentRequest sent, long userId) {
 		long here = ShipmentLimits.factory();
+		ShipmentRequest request = forOrder(sent);
 		validateEnds(request, here);
 		Map<String, Object> columns = columns(request, here);
-		List<NewLine> lines = check(request.lines(), request.fromPartnerId() == null);
+		List<NewLine> lines = check(request, null);
 		LocalDateTime now = Timestamps.now();
 		long id = jdbc.sql("""
-			insert into shipments (number, from_factory_id, from_partner_id, from_site_id, to_factory_id, to_partner_id,
+			insert into shipments (number, order_id, from_factory_id, from_partner_id, from_site_id, to_factory_id, to_partner_id,
 				to_site_id, vehicle_id, vehicle_plate, driver_user_id, driver_name, driver_phone, planned_at, note,
 				loss_percent_limit, loss_piece_limit, created_by, created_at, updated_at)
-			values (:number, :fromFactory, :fromPartner, :fromSite, :toFactory, :toPartner, :toSite, :vehicle, :plate,
+			values (:number, :order, :fromFactory, :fromPartner, :fromSite, :toFactory, :toPartner, :toSite, :vehicle, :plate,
 				:driverUser, :driverName, :driverPhone, :planned, :note, :lossPercent, :lossPieces, :user, :now, :now)
 			returning id
-			""").params(columns).param("number", nextNumber(now)).param("user", userId).param("now", now)
+			""").params(columns).param("number", nextNumber(now))
+			.param("order", request.orderId()).param("user", userId).param("now", now)
 			.query(Long.class).single();
 		insertLines(id, lines);
 		return get(id);
 	}
 
 	@Transactional
-	Shipment update(long id, ShipmentRequest request) {
+	Shipment update(long id, ShipmentRequest sent) {
+		ShipmentRequest request = forOrder(sent);
 		ShipmentRecord shipment = preparing(id, "düzenlenemez");
 		if ((shipment.fromPartnerId() == null) != (request.fromPartnerId() == null)) {
 			throw new BusinessRuleException("Sevkiyatın yönü değişmez; iptal edip yenisini açın.");
 		}
+		if (!Objects.equals(shipment.orderId(), request.orderId())) {
+			throw new BusinessRuleException("Sevkiyatın siparişi değişmez; iptal edip yenisini açın.");
+		}
 		long here = ShipmentLimits.factory();
 		validateEnds(request, here);
 		Map<String, Object> columns = columns(request, here);
-		List<NewLine> lines = check(request.lines(), request.fromPartnerId() == null);
+		List<NewLine> lines = check(request, id);
 		jdbc.sql("""
 			update shipments set from_factory_id = :fromFactory, from_partner_id = :fromPartner,
 				from_site_id = :fromSite, to_factory_id = :toFactory, to_partner_id = :toPartner, to_site_id = :toSite,
@@ -291,6 +309,22 @@ class Shipments {
 		jdbc.sql("delete from shipment_lines where shipment_id = :id").param("id", id).update();
 		insertLines(id, lines);
 		return get(id);
+	}
+
+	/** Siparisin sevkiyati: siparis hazir olmali, yuk musterinin firmasina gider (kaydi yoksa acilir). */
+	private ShipmentRequest forOrder(ShipmentRequest request) {
+		if (request.orderId() == null) {
+			return request;
+		}
+		orders.lockReady(request.orderId());
+		long partner = partners.ofCustomer(orders.order(request.orderId()).customerId());
+		ValidationErrors errors = new ValidationErrors();
+		if (request.fromPartnerId() != null || request.toFactoryId() != null
+			|| (request.toPartnerId() != null && request.toPartnerId() != partner)) {
+			errors.add("to_partner_id", "Siparişin sevkiyatı yalnız siparişin müşterisine gider.");
+		}
+		errors.throwIfAny();
+		return request.toPartner(partner);
 	}
 
 	/** Yola cikar: satir, plaka ve sofor zorunlu; tartim istege bagli. Sofor bos ise aractaki sofor yazilir. */
@@ -327,6 +361,12 @@ class Shipments {
 			.update();
 		if (shipment.fromFactoryId() != null) {
 			shipStock(shipment, userId);
+			if (shipment.orderId() != null) {
+				Map<Long, BigDecimal> quantities = new HashMap<>();
+				lines(id).stream().filter(line -> line.orderItemId() != null)
+					.forEach(line -> quantities.merge(line.orderItemId(), line.quantity(), BigDecimal::add));
+				orders.departed(shipment.orderId(), quantities, shipment.number(), userId);
+			}
 		}
 		return get(id);
 	}
@@ -348,6 +388,9 @@ class Shipments {
 						.param("attributes", json.writeValueAsString(shipped.attributes())).param("id", line.id()).update();
 				}
 				case ShipmentSources.PRODUCT -> withLine(line, () -> {
+					if (line.orderItemId() != null) {
+						return null;
+					}
 					shelves.shipOut(line.slotId(), line.finishedProductId(), line.quantity().longValueExact(), line.id(),
 						toPartner, userId, note);
 					return null;
@@ -452,6 +495,11 @@ class Shipments {
 			""").param("gross", gross).param("tare", tare).param("now", Timestamps.now()).param("user", userId)
 			.param("receiver", receiverName).param("discrepant", !excess.isEmpty()).param("reason", reason)
 			.param("id", id).update();
+		if (shipment.orderId() != null && !jdbc.sql("""
+			select exists (select 1 from shipments where order_id = :order and status in ('preparing', 'in_transit'))
+			""").param("order", shipment.orderId()).query(Boolean.class).single()) {
+			orders.allDelivered(shipment.orderId(), shipment.number(), userId);
+		}
 		return get(id);
 	}
 
@@ -604,7 +652,7 @@ class Shipments {
 	private List<LineRecord> records(long shipmentId) {
 		return jdbc.sql("""
 			select id, kind, material_id, finished_product_id, slot_id, packaging_lot_id, production_product_type_id,
-				packaging_item_id, lot_code, product_supplier_id, description, source_label, quantity, unit, weight_kg, received_quantity, target_label,
+				packaging_item_id, lot_code, product_supplier_id, order_item_id, description, source_label, quantity, unit, weight_kg, received_quantity, target_label,
 				attribute_values::text as attribute_values, shipped_material_id
 			from shipment_lines where shipment_id = :id order by position, id
 			""").param("id", shipmentId).query(LineRecord.class).list();
@@ -616,7 +664,7 @@ class Shipments {
 			row.packagingItemId(),
 			row.description(), row.sourceLabel(), row.quantity(), row.unit(), row.weightKg(), row.receivedQuantity(),
 			row.targetLabel(), row.attributeValues() == null ? List.of()
-				: json.readValue(row.attributeValues(), ATTRIBUTES))).toList();
+				: json.readValue(row.attributeValues(), ATTRIBUTES), row.orderItemId())).toList();
 	}
 
 	private void validateEnds(ShipmentRequest request, long here) {
@@ -707,8 +755,16 @@ class Shipments {
 	}
 
 	/** Kaynakli satirda ad, birim ve agirlik stoktan gelir; ayni kaynagin satirlari toplami eldekini gecemez. */
-	private List<NewLine> check(List<ShipmentRequest.Line> requested, boolean fromStock) {
+	private List<NewLine> check(ShipmentRequest request, Long shipmentId) {
+		List<ShipmentRequest.Line> requested = request.lines();
+		boolean fromStock = request.fromPartnerId() == null;
 		ValidationErrors errors = new ValidationErrors();
+		Map<Long, OrderShipments.Item> orderItems = new HashMap<>();
+		Map<Long, BigDecimal> left = new HashMap<>();
+		if (request.orderId() != null) {
+			orders.order(request.orderId()).items().forEach(item -> orderItems.put(item.id(), item));
+			left.putAll(remaining(request.orderId(), shipmentId));
+		}
 		Map<String, List<ShipmentSources.Source>> loaded = new HashMap<>();
 		Map<ShipmentSources.Source, BigDecimal> used = new HashMap<>();
 		List<NewLine> lines = new ArrayList<>();
@@ -717,6 +773,29 @@ class Shipments {
 			String path = "lines." + i + ".";
 			if (!ShipmentSources.KINDS.contains(line.kind())) {
 				errors.add(path + "kind", MessageKeys.IN);
+				continue;
+			}
+			OrderShipments.Item item = line.orderItemId() == null ? null : orderItems.get(line.orderItemId());
+			if (line.orderItemId() != null && (item == null || !item.kind().equals(line.kind()))) {
+				errors.add(path + "order_item_id", MessageKeys.EXISTS);
+				continue;
+			}
+			if (request.orderId() != null && item == null && !line.kind().equals(ShipmentSources.OTHER)) {
+				errors.add(path + "order_item_id", "Siparişin sevkiyatında yalnız sipariş kalemleri gider.");
+				continue;
+			}
+			if (item != null && left.merge(item.id(), line.quantity(), BigDecimal::subtract).signum() < 0) {
+				errors.add(path + "quantity", item.name() + ": siparişte gönderilecek "
+					+ number(left.get(item.id()).add(line.quantity())) + " " + item.unit() + " kaldı.");
+				continue;
+			}
+			if (item != null && picked(line.kind(), item.id())) {
+				if (!whole(line.quantity())) {
+					errors.add(path + "quantity", MessageKeys.INTEGER);
+					continue;
+				}
+				lines.add(new NewLine(new ShipmentRequest.Line(line.kind(), null, item.targetId(), null, null, null, null,
+					item.id(), null, line.quantity(), null), null, null, item.name(), ORDER_PICKS, item.unit(), null));
 				continue;
 			}
 			if (!fromStock && line.kind().equals(ShipmentSources.BULK)) {
@@ -757,6 +836,11 @@ class Shipments {
 				errors.add(path + sourceField(line.kind()), MessageKeys.EXISTS);
 				continue;
 			}
+			if (item != null && !sameTarget(item, source)) {
+				errors.add(path + sourceField(line.kind()), source.description() + " siparişteki " + item.name()
+					+ " değil; doğru kaynağı seçin.");
+				continue;
+			}
 			if (source.unit().equals("ADET") && !whole(line.quantity())) {
 				errors.add(path + "quantity", MessageKeys.INTEGER);
 				continue;
@@ -793,7 +877,7 @@ class Shipments {
 			return null;
 		}
 		ShipmentRequest.Line stored = new ShipmentRequest.Line(line.kind(), null, product ? id : null, null, null, null,
-			null, null, line.quantity(), null);
+			null, null, null, line.quantity(), null);
 		return new NewLine(stored, null, product ? null : id, name, null, "ADET", null);
 	}
 
@@ -802,7 +886,7 @@ class Shipments {
 	}
 
 	private static ShipmentRequest.Line withoutSource(ShipmentRequest.Line line) {
-		return new ShipmentRequest.Line(line.kind(), null, null, null, null, null, null, line.description(),
+		return new ShipmentRequest.Line(line.kind(), null, null, null, null, null, null, null, line.description(),
 			line.quantity(), line.unit());
 	}
 
@@ -811,11 +895,11 @@ class Shipments {
 		Map<String, List<ShipmentSources.Source>> loaded = new HashMap<>();
 		Map<ShipmentSources.Source, BigDecimal> used = new HashMap<>();
 		for (Line line : lines) {
-			if (line.kind().equals(ShipmentSources.OTHER)) {
+			if (line.kind().equals(ShipmentSources.OTHER) || picked(line.kind(), line.orderItemId())) {
 				continue;
 			}
 			ShipmentRequest.Line key = new ShipmentRequest.Line(line.kind(), line.materialId(),
-				line.finishedProductId(), line.slotId(), line.packagingLotId(), null, null, null, line.quantity(), null);
+				line.finishedProductId(), line.slotId(), line.packagingLotId(), null, null, null, null, line.quantity(), null);
 			ShipmentSources.Source source = loaded.computeIfAbsent(line.kind(), sources::of).stream()
 				.filter(candidate -> candidate.matches(key)).findFirst()
 				.orElseThrow(() -> new BusinessRuleException(line.description() + " (" + line.sourceLabel()
@@ -838,16 +922,61 @@ class Shipments {
 		};
 	}
 
+	/** Siparisin siseleri hazirlanirken raftan alindi; sevkiyat rafa dokunmaz. */
+	private static boolean picked(String kind, Long orderItemId) {
+		return orderItemId != null && kind.equals(ShipmentSources.PRODUCT);
+	}
+
+	private static boolean sameTarget(OrderShipments.Item item, ShipmentSources.Source source) {
+		Long target = item.kind().equals(ShipmentSources.BULK) ? source.productionProductTypeId()
+			: source.packagingItemId();
+		return Objects.equals(target, item.targetId());
+	}
+
+	/** Siparis kaleminde gonderilmemis ve baska hazirlanan sevkiyata yazilmamis miktar. */
+	private Map<Long, BigDecimal> remaining(long orderId, Long exceptShipmentId) {
+		Map<Long, BigDecimal> left = new LinkedHashMap<>();
+		orders.order(orderId).items().forEach(item -> left.put(item.id(), item.quantity().subtract(item.shipped())));
+		jdbc.sql("""
+			select l.order_item_id, sum(l.quantity) as quantity
+			from shipment_lines l join shipments s on s.id = l.shipment_id
+			where s.order_id = :order and s.status = 'preparing' and l.order_item_id is not null
+				and s.id is distinct from cast(:except as bigint)
+			group by l.order_item_id
+			""").param("order", orderId).param("except", exceptShipmentId).query((rs, n) ->
+			left.merge(rs.getLong(1), rs.getBigDecimal(2), BigDecimal::subtract)).list();
+		return left;
+	}
+
+	/** Siparisten sevkiyat formu: musterinin firmasi (kaydi yoksa id bos) ve kalemlerin kalani. */
+	record OrderLine(long orderItemId, String kind, long targetId, String name, String unit, BigDecimal quantity,
+		BigDecimal remaining) {
+	}
+
+	record OrderPlan(long orderId, String status, String customerName, Long partnerId, List<OrderLine> lines) {
+	}
+
+	/** @param shipmentId duzenlenen sevkiyat; kendi satirlari kalandan dusulmez */
+	@Transactional(readOnly = true)
+	OrderPlan plan(long orderId, Long shipmentId) {
+		OrderShipments.Order order = orders.order(orderId);
+		Map<Long, BigDecimal> left = remaining(orderId, shipmentId);
+		return new OrderPlan(orderId, order.status(), order.customerName(), partners.find(order.customerId()).orElse(null),
+			order.items().stream().map(item -> new OrderLine(item.id(), item.kind(), item.targetId(), item.name(),
+				item.unit(), item.quantity(), left.get(item.id()))).toList());
+	}
+
 	private void insertLines(long shipmentId, List<NewLine> lines) {
 		int position = 0;
 		for (NewLine line : lines) {
 			jdbc.sql("""
-				insert into shipment_lines (shipment_id, position, kind, material_id, finished_product_id, slot_id,
+				insert into shipment_lines (shipment_id, position, kind, order_item_id, material_id, finished_product_id, slot_id,
 					packaging_lot_id, production_product_type_id, packaging_item_id, description, source_label, quantity,
 					unit, weight_kg)
-				values (:shipment, :position, :kind, :material, :product, :slot, :lot, :type, :item, :description, :label,
+				values (:shipment, :position, :kind, :orderItem, :material, :product, :slot, :lot, :type, :item, :description, :label,
 					:quantity, :unit, :weight)
 				""").param("shipment", shipmentId).param("position", ++position).param("kind", line.request().kind())
+				.param("orderItem", line.request().orderItemId())
 				.param("material", line.request().materialId()).param("product", line.request().finishedProductId())
 				.param("slot", line.request().slotId()).param("lot", line.request().packagingLotId())
 				.param("type", line.typeId()).param("item", line.packagingItemId()).param("description", line.description()).param("label", line.sourceLabel())

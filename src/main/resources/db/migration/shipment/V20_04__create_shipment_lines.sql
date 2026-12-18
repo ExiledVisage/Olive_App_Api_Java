@@ -4,6 +4,7 @@
 --
 -- Dokmenin stok bagi: yola cikarken kaynaktan dusen miktar shipped_material_id olur (gonderenin fabrikasinda, kapali;
 -- ozellikleri attribute_values'a kopyalanir), teslimde alanin tankina received_material_id girer (ebeveyni shipped).
+-- order_item_id: siparis kalemi; siparisin siseleri hazirlanirken raftan alindigi icin slot_id bostur.
 -- Tank, raf ve lot hareketleri shipment_line_id ile satira baglidir.
 --
 -- Hazir urun raftan duser, teslimde alanin raflarina girer. Ambalaj lottan duser, teslimde alan fabrikada ayni lot
@@ -14,6 +15,7 @@ CREATE TABLE shipment_lines (
     shipment_id bigint NOT NULL,
     position integer NOT NULL,
     kind character varying(20) NOT NULL,
+    order_item_id bigint,
     material_id bigint,
     finished_product_id bigint,
     slot_id bigint,
@@ -81,6 +83,12 @@ ALTER TABLE ONLY shipment_lines
 ALTER TABLE ONLY storage_movements
     ADD CONSTRAINT storage_movements_shipment_line_id_fkey FOREIGN KEY (shipment_line_id)
         REFERENCES shipment_lines(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY shipment_lines
+    ADD CONSTRAINT shipment_lines_order_item_id_fkey FOREIGN KEY (order_item_id)
+        REFERENCES order_items(id) ON DELETE RESTRICT;
+
+CREATE INDEX shipment_lines_order_item_id_index ON shipment_lines USING btree (order_item_id);
 
 ALTER TABLE ONLY shipment_lines
     ADD CONSTRAINT shipment_lines_packaging_item_id_fkey FOREIGN KEY (packaging_item_id)

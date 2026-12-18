@@ -90,7 +90,7 @@ class CustomerRecipeProfiles {
 		List<ItemRow> items = jdbc.sql("""
 			select i.id, i.order_id, i.finished_product_id, i.quantity, o.order_date
 			from order_items i join orders o on o.id = i.order_id
-			where o.customer_id = ? and o.status <> 'cancelled'
+			where o.customer_id = ? and o.status <> 'cancelled' and i.kind = 'product'
 			""").param(customerId).query(ItemRow.class).list();
 		Map<Long, Long> recipeOf = products.recipeIdsOf(items.stream().map(ItemRow::finishedProductId).toList());
 		Map<Long, RecipeHistory> groups = new LinkedHashMap<>();

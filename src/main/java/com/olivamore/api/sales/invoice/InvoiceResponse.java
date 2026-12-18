@@ -46,8 +46,8 @@ record InvoiceResponse(
 	record VatGroup(int rate, BigDecimal net, BigDecimal vat) {
 	}
 
-	/** @param unitPrice KDV dahil */
-	record Line(Long id, Long finishedProductId, String description, int quantity, BigDecimal unitPrice, int vatRate,
+	/** @param finishedProductId dokme ve ambalaj kaleminde bos @param unitPrice KDV dahil */
+	record Line(Long id, Long finishedProductId, String description, BigDecimal quantity, String unit, BigDecimal unitPrice, int vatRate,
 		BigDecimal netAmount, BigDecimal vatAmount, BigDecimal grossAmount) {
 	}
 

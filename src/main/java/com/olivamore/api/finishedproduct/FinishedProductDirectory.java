@@ -107,6 +107,16 @@ public class FinishedProductDirectory {
 		Map<Long, Long> totals = new HashMap<>();
 		picks.stream().filter(pick -> ready.contains(pick.orderId()))
 			.forEach(pick -> totals.merge(pick.productId(), pick.quantity(), Long::sum));
+		if (!ready.isEmpty()) {
+			// Parca parca gonderilen siparisin yola cikmis kismi artik bizde degil
+			jdbc.sql("""
+				select finished_product_id as product_id, sum(shipped_quantity)::bigint as total from order_items
+				where order_id in (:orders) and finished_product_id in (:ids) and shipped_quantity > 0
+				group by finished_product_id
+				""").param("orders", ready).param("ids", present).query(TotalRow.class).list()
+				.forEach(row -> totals.merge(row.productId(), -row.total(), Long::sum));
+			totals.values().removeIf(quantity -> quantity == 0);
+		}
 		return totals;
 	}
 

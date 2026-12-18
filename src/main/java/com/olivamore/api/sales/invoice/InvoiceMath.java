@@ -25,8 +25,8 @@ final class InvoiceMath {
 	private InvoiceMath() {
 	}
 
-	static Amounts line(BigDecimal unitPrice, int quantity, int vatRate) {
-		BigDecimal gross = unitPrice.multiply(BigDecimal.valueOf(quantity)).setScale(2, RoundingMode.HALF_UP);
+	static Amounts line(BigDecimal unitPrice, BigDecimal quantity, int vatRate) {
+		BigDecimal gross = unitPrice.multiply(quantity).setScale(2, RoundingMode.HALF_UP);
 		BigDecimal divisor = BigDecimal.ONE.add(BigDecimal.valueOf(vatRate).divide(HUNDRED));
 		BigDecimal net = gross.divide(divisor, 2, RoundingMode.HALF_UP);
 		return new Amounts(gross, net, gross.subtract(net));

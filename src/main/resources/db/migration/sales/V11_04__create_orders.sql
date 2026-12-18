@@ -1,5 +1,6 @@
 -- orders: siparisler; source siparisin geldigi yer (elle ya da site/pazar yeri), external_ref oradaki numara
--- (docs/INTEGRATIONS.md)
+-- (docs/INTEGRATIONS.md). is_sale degilse bedelsiz gonderim (numune, fason...): fatura kesilmez, nedeni yazilir
+-- (docs/FACTORY_NETWORK.md 5b)
 
 CREATE TABLE orders (
     id bigint NOT NULL,
@@ -12,8 +13,11 @@ CREATE TABLE orders (
     note text,
     source character varying(20) DEFAULT 'manual'::character varying NOT NULL,
     external_ref character varying(100),
+    is_sale boolean DEFAULT true NOT NULL,
+    no_sale_reason character varying(255),
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
+    CONSTRAINT orders_no_sale_reason_check CHECK (is_sale = (no_sale_reason IS NULL)),
     CONSTRAINT orders_source_check CHECK (source IN ('manual', 'woocommerce', 'trendyol', 'hepsiburada'))
 );
 

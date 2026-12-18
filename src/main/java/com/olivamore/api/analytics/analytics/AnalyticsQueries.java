@@ -366,7 +366,7 @@ class AnalyticsQueries {
 		return null;
 	}
 
-	/** Araliktaki iptal edilmemis siparislerin kalemleri. */
+	/** Araliktaki iptal edilmemis satislarin hazir urun kalemleri; bedelsiz gonderim, dokme ve ambalaj sayilmaz. */
 	List<ItemRow> orderItems(LocalDate from, LocalDate to, Long customerId, Long finishedProductId) {
 		return jdbc.sql("""
 			select i.order_id, o.customer_id, c.company_name, c.name as customer_name, o.order_date,
@@ -375,7 +375,7 @@ class AnalyticsQueries {
 			join orders o on o.id = i.order_id
 			left join customers c on c.id = o.customer_id
 			left join finished_products p on p.id = i.finished_product_id
-			where o.status <> 'cancelled' and o.order_date between :from and :to
+			where o.status <> 'cancelled' and o.is_sale and i.kind = 'product' and o.order_date between :from and :to
 				and (cast(:customer as bigint) is null or o.customer_id = :customer)
 				and (cast(:product as bigint) is null or i.finished_product_id = :product)
 			order by i.id

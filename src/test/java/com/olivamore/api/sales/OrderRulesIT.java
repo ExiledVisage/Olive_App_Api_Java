@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -66,6 +67,62 @@ class OrderRulesIT {
 		assertRule(status(order, "cancelled"), "'shipped' durumundan 'cancelled' durumuna geçiş yapılamaz.");
 	}
 
+	/** Dokme ve ambalaj kalemi: KDV yazilir, faturaya girer, elle "gonderildi" yapilamaz. */
+	@Test
+	void bulkAndPackagingAreOrderedAndInvoiced() {
+		long type = jdbc.queryForObject("select id from production_product_types order by id limit 1", Long.class);
+		long item = jdbc.queryForObject("select id from packaging_items order by id limit 1", Long.class);
+		Map<String, Object> bulk = Map.of("kind", "bulk", "production_product_type_id", type, "quantity", 12.5,
+			"unit_price", 100, "vat_rate", 1);
+		Map<String, Object> caps = Map.of("kind", "packaging", "packaging_item_id", item, "quantity", 10,
+			"unit_price", 2, "vat_rate", 20);
+
+		var options = data(api.get("/api/order-item-options"));
+		assertThat(options.get("product_types").toString()).contains("\"id\":" + type + ",");
+		assertThat(options.get("packaging_items")).isNotEmpty();
+
+		Response missingRate = api.post("/api/orders", body(1, address(1), List.of(
+			Map.of("kind", "bulk", "production_product_type_id", type, "quantity", 5),
+			Map.of("kind", "packaging", "packaging_item_id", item, "quantity", 1.5, "vat_rate", 20),
+			Map.of("kind", "bulk", "quantity", 5, "vat_rate", 1))));
+		assertThat(missingRate.status()).isEqualTo(422);
+		assertThat(missingRate.body()).contains("items.0.vat_rate", "items.1.quantity",
+			"items.2.production_product_type_id");
+
+		var created = data(api.post("/api/orders", body(1, address(1), List.of(bulk, caps))));
+		assertThat(created.get("is_sale").asBoolean()).isTrue();
+		assertThat(created.get("total").decimalValue()).isEqualByComparingTo("1270");
+		assertThat(created.get("items").get(0).get("quantity").decimalValue()).isEqualByComparingTo("12.5");
+		assertThat(created.get("items").get(0).get("shipped_quantity").asInt()).isZero();
+		long order = created.get("id").asLong();
+		advance(order, "confirmed", "stock_check");
+		assertThat(data(api.get("/api/orders/" + order + "/stock-check")).get("items")).isEmpty();
+		advance(order, "ready");
+		assertRule(status(order, "shipped"),
+			"Siparişte dökme ya da ambalaj var; gönderildi yapmak için sevkiyat açın.");
+		var invoice = data(api.post("/api/orders/" + order + "/invoice", Map.of()));
+		assertThat(invoice.get("gross_total").decimalValue()).isEqualByComparingTo("1270");
+		assertThat(invoice.get("lines").get(0).get("quantity").decimalValue()).isEqualByComparingTo("12.5");
+	}
+
+	/** Satis olmayan siparis: neden zorunlu, fiyat yazilmaz, fatura kesilmez. */
+	@Test
+	void freeOrdersHaveAReasonAndNoInvoice() {
+		Map<String, Object> body = new HashMap<>(body(1, address(1), STOCKED, 1));
+		body.put("is_sale", false);
+		assertThat(api.post("/api/orders", body).body()).contains("no_sale_reason");
+		body.put("no_sale_reason", "Numune");
+		var created = data(api.post("/api/orders", body));
+		assertThat(created.get("is_sale").asBoolean()).isFalse();
+		assertThat(created.get("items").get(0).get("unit_price").isNull()).isTrue();
+		long order = created.get("id").asLong();
+
+		assertThat(api.patch("/api/orders/" + order, Map.of("is_sale", true)).body()).contains("items");
+		advance(order, "confirmed");
+		assertRule(api.post("/api/orders/" + order + "/invoice", Map.of()),
+			"Bu sipariş satış değil (bedelsiz gönderim); fatura kesilmez.");
+	}
+
 	@Test
 	void readyNeedsEnoughStockOnShelves() {
 		long order = order(2, NOT_ON_SHELVES, 1);
@@ -113,8 +170,12 @@ class OrderRulesIT {
 	}
 
 	private static Map<String, Object> body(long customer, long address, int product, int quantity) {
+		return body(customer, address, List.of(Map.of("finished_product_id", product, "quantity", quantity)));
+	}
+
+	private static Map<String, Object> body(long customer, long address, List<Map<String, Object>> items) {
 		return Map.of("customer_id", customer, "delivery_address_id", address, "order_date", "2026-11-07",
-			"items", List.of(Map.of("finished_product_id", product, "quantity", quantity)));
+			"items", items);
 	}
 
 	private long address(long customer) {

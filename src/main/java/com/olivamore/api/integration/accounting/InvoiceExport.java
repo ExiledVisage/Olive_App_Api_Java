@@ -202,11 +202,11 @@ public class InvoiceExport {
 		List<AccountingClient.Line> lines = new ArrayList<>();
 		for (SalesInvoiceDocuments.Line line : document.lines()) {
 			BigDecimal net = net(line.unitPrice(), line.vatRate());
-			String productId = reference(connectionId, "product", line.finishedProductId(),
+			String productId = reference(connectionId, line.itemKind(), line.itemId(),
 				() -> client.product(new AccountingClient.Product(line.description(), line.sku(), line.vatRate(),
 					net)));
 			lines.add(new AccountingClient.Line(productId, line.description(), line.quantity(),
-				line.netAmount().divide(BigDecimal.valueOf(line.quantity()), 6, RoundingMode.HALF_UP), line.vatRate()));
+				line.netAmount().divide(line.quantity(), 6, RoundingMode.HALF_UP), line.vatRate()));
 		}
 		return client.createSalesInvoice(new AccountingClient.SalesInvoice(contactId, document.number(),
 			document.issueDate(), document.orderExternalRef() != null ? document.orderExternalRef()

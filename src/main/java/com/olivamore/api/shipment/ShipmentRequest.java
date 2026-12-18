@@ -22,6 +22,9 @@ import java.util.Locale;
  * urunde urun, ambalajda kalem secilir (stoga girecegi icin); aciklama ve birim ondan gelir.
  */
 record ShipmentRequest(
+	/** Siparisten acilan sevkiyat; varis verilmezse siparisin musterisinin firmasi. */
+	Long orderId,
+
 	Long fromPartnerId,
 	Long fromSiteId,
 	Long toFactoryId,
@@ -63,6 +66,12 @@ record ShipmentRequest(
 		lines = lines == null ? List.of() : lines;
 	}
 
+	/** Siparisin sevkiyatinda varis siparisten gelir. */
+	ShipmentRequest toPartner(long partnerId) {
+		return new ShipmentRequest(orderId, null, null, null, partnerId, toSiteId, vehicleId, vehiclePlate, driverUserId,
+			driverName, driverPhone, plannedAt, note, lossPercentLimit, lossPieceLimit, lines);
+	}
+
 	record Line(
 		@NotBlank(message = MessageKeys.REQUIRED)
 		String kind,
@@ -73,6 +82,9 @@ record ShipmentRequest(
 		Long packagingLotId,
 		Long productionProductTypeId,
 		Long packagingItemId,
+
+		/** Siparisin sevkiyatinda kalem; hazir urunde raf secilmez (hazirlanirken alindi). */
+		Long orderItemId,
 
 		@Size(max = 255, message = MessageKeys.SIZE_MAX)
 		String description,

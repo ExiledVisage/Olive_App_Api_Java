@@ -24,21 +24,23 @@ import java.util.stream.Collectors;
 
 /**
  * Siparisten fatura kesme ve iptal (docs/INVOICES.md). Onaylanmis, iptal edilmemis siparise kesilir; siparis basina
- * tek gecerli fatura. Fiyati olmayan kalem urunun liste fiyatini alir, o da yoksa fatura kesilmez. Numara yil icinde
+ * tek gecerli fatura; bedelsiz siparise kesilmez. Fiyati olmayan kalem urunun liste fiyatini alir, o da yoksa fatura kesilmez. Numara yil icinde
  * sirali; ayni anda kesilen faturalar ayni numarayi alamaz (transaction kilidi).
  */
 @Service
 class InvoiceService {
 
-	static final Set<String> INVOICEABLE = Set.of("confirmed", "stock_check", "in_production", "ready", "shipped");
+	static final Set<String> INVOICEABLE = Set.of("confirmed", "stock_check", "in_production", "ready", "shipped",
+		"delivered");
 
-	private record OrderRow(Long id, String status, Long customerId, String name, String companyName,
+	private record OrderRow(Long id, String status, boolean isSale, Long customerId, String name, String companyName,
 		String taxNumber, String taxOffice, String email, String phone, String fullAddress, String neighborhood,
 		String street, String buildingNo, String apartmentNo, String district, String city, String country,
 		String postalCode) {
 	}
 
-	private record ItemRow(Long finishedProductId, String name, int quantity, BigDecimal unitPrice, int vatRate,
+	private record ItemRow(Long finishedProductId, Long productionProductTypeId, Long packagingItemId, String name,
+		BigDecimal quantity, String unit, BigDecimal unitPrice, int vatRate,
 		BigDecimal salePrice) {
 	}
 
@@ -58,7 +60,7 @@ class InvoiceService {
 	@Transactional
 	long issue(long orderId, IssueInvoiceRequest request, long userId) {
 		OrderRow order = jdbc.sql("""
-			select o.id, o.status, o.customer_id, c.name, c.company_name, c.tax_number, c.tax_office, c.email, c.phone,
+			select o.id, o.status, o.is_sale, o.customer_id, c.name, c.company_name, c.tax_number, c.tax_office, c.email, c.phone,
 				a.full_address, a.neighborhood, a.street, a.building_no, a.apartment_no, a.district, a.city, a.country,
 				a.postal_code
 			from orders o
@@ -68,6 +70,9 @@ class InvoiceService {
 			for update of o
 			""").param("id", orderId).query(OrderRow.class).optional()
 			.orElseThrow(() -> new ModelNotFoundException("Order", orderId));
+		if (!order.isSale()) {
+			throw new BusinessRuleException("Bu sipariş satış değil (bedelsiz gönderim); fatura kesilmez.");
+		}
 		if (!INVOICEABLE.contains(order.status())) {
 			throw new BusinessRuleException("Sipariş '" + order.status() + "' durumundayken fatura kesilemez; "
 				+ "önce siparişi onaylayın.");
@@ -77,8 +82,12 @@ class InvoiceService {
 				throw new BusinessRuleException("Bu siparişin faturası zaten kesildi (" + number + ").");
 			});
 		List<ItemRow> items = jdbc.sql("""
-			select i.finished_product_id, p.name, i.quantity, i.unit_price, i.vat_rate, p.sale_price
-			from order_items i join finished_products p on p.id = i.finished_product_id
+			select i.finished_product_id, i.production_product_type_id, i.packaging_item_id,
+				coalesce(p.name, t.name, k.name) as name, i.quantity, i.unit, i.unit_price, i.vat_rate, p.sale_price
+			from order_items i
+			left join finished_products p on p.id = i.finished_product_id
+			left join production_product_types t on t.id = i.production_product_type_id
+			left join packaging_items k on k.id = i.packaging_item_id
 			where i.order_id = :order order by i.id
 			""").param("order", orderId).query(ItemRow.class).list();
 		if (items.isEmpty()) {
@@ -125,10 +134,12 @@ class InvoiceService {
 			ItemRow item = items.get(i);
 			Amounts line = amounts.get(i);
 			jdbc.sql("""
-				insert into invoice_lines (invoice_id, finished_product_id, description, quantity, unit_price, vat_rate,
-					net_amount, vat_amount, gross_amount, created_at, updated_at)
-				values (:invoice, :product, :description, :quantity, :price, :rate, :net, :vat, :gross, :now, :now)
+				insert into invoice_lines (invoice_id, finished_product_id, production_product_type_id, packaging_item_id,
+					description, quantity, unit, unit_price, vat_rate, net_amount, vat_amount, gross_amount, created_at, updated_at)
+				values (:invoice, :product, :type, :packaging, :description, :quantity, :unit, :price, :rate, :net, :vat, :gross, :now, :now)
 				""").param("invoice", invoiceId).param("product", item.finishedProductId())
+				.param("type", item.productionProductTypeId()).param("packaging", item.packagingItemId())
+				.param("unit", item.unit())
 				.param("description", item.name()).param("quantity", item.quantity()).param("price", price(item))
 				.param("rate", item.vatRate()).param("net", line.net()).param("vat", line.vat())
 				.param("gross", line.gross()).param("now", now).update();

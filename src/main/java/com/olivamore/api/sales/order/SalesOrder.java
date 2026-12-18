@@ -50,6 +50,12 @@ class SalesOrder extends AuditedEntity {
 
 	private String note;
 
+	/** Degilse bedelsiz gonderim: fatura kesilmez. */
+	@Column(name = "is_sale", nullable = false)
+	private boolean sale;
+
+	private String noSaleReason;
+
 	/** Siparisin geldigi yer: manual ya da entegrasyon (ExternalOrderIntake yazar). */
 	@Column(insertable = false, updatable = false)
 	private String source;
@@ -65,6 +71,12 @@ class SalesOrder extends AuditedEntity {
 		this.note = note;
 		createdByUserId = userId;
 		status = OrderStatus.DRAFT;
+		sale = true;
+	}
+
+	void changeSale(boolean value, String reason) {
+		sale = value;
+		noSaleReason = value ? null : reason;
 	}
 
 	void changeCustomer(Customer value) {

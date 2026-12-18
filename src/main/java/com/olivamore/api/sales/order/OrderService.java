@@ -1,6 +1,8 @@
 package com.olivamore.api.sales.order;
 
 import com.olivamore.api.finishedproduct.ShelfOperations;
+import com.olivamore.api.packaging.PackagingDirectory;
+import com.olivamore.api.product.ProductDirectory;
 import com.olivamore.api.sales.SalesOrderStatusChanged;
 import com.olivamore.api.sales.customer.Customer;
 import com.olivamore.api.sales.customer.CustomerAddress;
@@ -24,6 +26,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -34,6 +38,8 @@ import java.util.stream.Collectors;
 @Service
 class OrderService {
 
+	private static final Set<Integer> VAT_RATES = Set.of(0, 1, 10, 20);
+
 	private final SalesOrderRepository orders;
 	private final OrderItemRepository items;
 	private final OrderStatusHistoryRepository histories;
@@ -43,10 +49,13 @@ class OrderService {
 	private final ShelfOperations shelves;
 	private final ApplicationEventPublisher events;
 	private final InvoiceDirectory invoices;
+	private final ProductDirectory productTypes;
+	private final PackagingDirectory packaging;
 
 	OrderService(SalesOrderRepository orders, OrderItemRepository items, OrderStatusHistoryRepository histories,
 		CustomerRepository customers, CustomerAddressRepository addresses, OrderStockQueries stock,
-		ShelfOperations shelves, ApplicationEventPublisher events, InvoiceDirectory invoices) {
+		ShelfOperations shelves, ApplicationEventPublisher events, InvoiceDirectory invoices,
+		ProductDirectory productTypes, PackagingDirectory packaging) {
 		this.orders = orders;
 		this.items = items;
 		this.histories = histories;
@@ -56,6 +65,8 @@ class OrderService {
 		this.shelves = shelves;
 		this.events = events;
 		this.invoices = invoices;
+		this.productTypes = productTypes;
+		this.packaging = packaging;
 	}
 
 	/** Taslak siparis; teslimat adresi musterinin olmali. */
@@ -63,11 +74,13 @@ class OrderService {
 	long create(CreateOrderRequest request, long userId) {
 		Customer customer = customer(request.customerId());
 		CustomerAddress address = address(request.deliveryAddressId());
-		assertItems(request.items());
+		assertSale(request.isSale(), request.noSaleReason());
+		assertItems(request.items(), request.isSale());
 		SalesOrder order = new SalesOrder(customer, address, request.orderDate().toLocalDate(), request.note(), userId);
+		order.changeSale(request.isSale(), request.noSaleReason());
 		assertAddress(order);
 		orders.save(order);
-		saveItems(order.getId(), request.items());
+		saveItems(order.getId(), request.items(), order.isSale());
 		histories.save(new OrderStatusHistory(order.getId(), null, OrderStatus.DRAFT, userId, null));
 		return order.getId();
 	}
@@ -91,10 +104,19 @@ class OrderService {
 		}
 		order.changeNote(request.note());
 		assertAddress(order);
+		if (request.isSale() != null || request.noSaleReason() != null) {
+			boolean sale = request.isSale() == null ? order.isSale() : request.isSale();
+			String reason = request.noSaleReason() != null ? request.noSaleReason() : order.getNoSaleReason();
+			assertSale(sale, reason);
+			if (sale != order.isSale() && request.items() == null) {
+				throw ValidationFailedException.of("items", MessageKeys.REQUIRED);
+			}
+			order.changeSale(sale, reason);
+		}
 		if (request.items() != null) {
-			assertItems(request.items());
+			assertItems(request.items(), order.isSale());
 			items.deleteForOrder(id);
-			saveItems(id, request.items());
+			saveItems(id, request.items(), order.isSale());
 		}
 	}
 
@@ -106,10 +128,15 @@ class OrderService {
 			throw ValidationFailedException.of("status", MessageKeys.IN);
 		}
 		assertPickReferences(request.picks());
-		SalesOrder order = find(id);
+		SalesOrder order = orders.findForUpdate(id).orElseThrow(() -> new ModelNotFoundException("Order", id));
 		OrderStatus from = order.getStatus();
 		if (!from.transitions().contains(to)) {
 			throw new BusinessRuleException("'" + from.value() + "' durumundan '" + to.value() + "' durumuna geçiş yapılamaz.");
+		}
+		if ((to == OrderStatus.CANCELLED || to == OrderStatus.SHIPPED) && stock.hasShipments(id)) {
+			throw new BusinessRuleException(to == OrderStatus.SHIPPED
+				? "Siparişin sevkiyatı var; hepsi yola çıkınca sipariş kendiliğinden gönderildi olur."
+				: "Siparişin sevkiyatı var; önce sevkiyatı iptal edin.");
 		}
 		if (to == OrderStatus.CANCELLED) {
 			assertNotInvoiced(id, "iptal etmek");
@@ -137,11 +164,12 @@ class OrderService {
 		orders.delete(order);
 	}
 
-	/** Her kalem icin fabrikada yeterli sise var mi ve hangi depo/raftan alinir. Hicbir seyi kilitlemez. */
+	/** Her hazir urun kalemi icin fabrikada yeterli sise var mi ve hangi depo/raftan alinir. Hicbir seyi kilitlemez.
+	 * Dokme ve ambalaj burada yok: tanki ve lotu sevkiyatta secilir. */
 	@Transactional(readOnly = true)
 	StockCheckResponse stockCheck(long id) {
 		SalesOrder order = find(id);
-		List<OrderItem> orderItems = items.findByOrderIdOrderByIdAsc(id);
+		List<OrderItem> orderItems = products(items.findByOrderIdOrderByIdAsc(id));
 		List<Long> productIds = orderItems.stream().map(OrderItem::getFinishedProductId).toList();
 		Map<Long, ProductRow> products = stock.products(productIds);
 		Map<Long, Long> inStorages = stock.inStorages(productIds);
@@ -153,7 +181,7 @@ class OrderService {
 		boolean fulfillable = true;
 		for (OrderItem item : orderItems) {
 			ProductRow product = products.get(item.getFinishedProductId());
-			long requested = item.getQuantity();
+			long requested = item.pieces();
 			long stored = inStorages.getOrDefault(product.id(), 0L);
 			long reserved = committed.getOrDefault(product.id(), 0L);
 			long available = Math.max(0, product.totalStock() - reserved);
@@ -174,6 +202,10 @@ class OrderService {
 		if (orderItems.isEmpty()) {
 			throw new BusinessRuleException("Kalemi olmayan sipariş hazırlanamaz.");
 		}
+		orderItems = products(orderItems);
+		if (orderItems.isEmpty()) {
+			return;
+		}
 		Map<Long, ProductRow> products = stock.products(
 			orderItems.stream().map(OrderItem::getFinishedProductId).toList());
 		List<ShelfOperations.Pick> resolved = picks == null || picks.isEmpty()
@@ -187,7 +219,7 @@ class OrderService {
 		List<ShelfOperations.Pick> resolved = new ArrayList<>();
 		for (OrderItem item : orderItems) {
 			long productId = item.getFinishedProductId();
-			long remaining = item.getQuantity();
+			long remaining = item.pieces();
 			for (SlotStock slot : stock.shelvesFifo(productId)) {
 				if (remaining <= 0) {
 					break;
@@ -221,29 +253,51 @@ class OrderService {
 		}
 		for (OrderItem item : orderItems) {
 			long picked = perItem.getOrDefault(item.getId(), 0L);
-			if (picked != item.getQuantity()) {
+			if (picked != item.pieces()) {
 				throw new BusinessRuleException(productName(products, item.getFinishedProductId()) + " için "
-					+ item.getQuantity() + " adet gerekiyor, " + picked + " adet seçildi.");
+					+ item.pieces() + " adet gerekiyor, " + picked + " adet seçildi.");
 			}
 		}
 		return resolved;
 	}
 
+	/** Elle "gonderildi": yalniz siseler; dokme ve ambalaj tanktan ve lottan ancak sevkiyatla duser. */
 	private void releaseTotalStock(long orderId) {
 		List<OrderItem> orderItems = items.findByOrderIdOrderByIdAsc(orderId);
+		if (!orderItems.stream().allMatch(OrderItem::isProduct)) {
+			throw new BusinessRuleException("Siparişte dökme ya da ambalaj var; gönderildi yapmak için sevkiyat açın.");
+		}
 		Map<Long, ProductRow> products = stock.products(
 			orderItems.stream().map(OrderItem::getFinishedProductId).toList());
 		for (OrderItem item : orderItems) {
-			stock.releaseTotalStock(products.get(item.getFinishedProductId()), item.getQuantity());
+			stock.releaseTotalStock(products.get(item.getFinishedProductId()), item.pieces());
 		}
 	}
 
 	/** Fiyati verilmeyen kalem urunun liste fiyatini, her kalem urunun KDV oranini alir. */
-	private void saveItems(long orderId, List<OrderItemRequest> requests) {
-		Map<Long, ProductRow> products = stock.products(
-			requests.stream().map(OrderItemRequest::finishedProductId).toList());
-		requests.forEach(request -> items.save(new OrderItem(orderId, request,
-			products.get(request.finishedProductId()))));
+	private void saveItems(long orderId, List<OrderItemRequest> requests, boolean sale) {
+		Map<Long, ProductRow> products = stock.products(targets(requests, ItemKind.PRODUCT));
+		Map<Long, ProductDirectory.ProductType> types = productTypes.productTypes(targets(requests, ItemKind.BULK));
+		requests.forEach(request -> items.save(switch (request.kind()) {
+			case PRODUCT -> new OrderItem(orderId, request, products.get(request.finishedProductId()), sale);
+			case BULK -> new OrderItem(orderId, request, types.get(request.productionProductTypeId()).unit(), sale);
+			case PACKAGING -> new OrderItem(orderId, request, "ADET", sale);
+		}));
+	}
+
+	private static List<Long> targets(List<OrderItemRequest> requests, ItemKind kind) {
+		return requests.stream().filter(request -> request.kind() == kind).map(OrderItemRequest::targetId)
+			.filter(Objects::nonNull).toList();
+	}
+
+	private static List<OrderItem> products(List<OrderItem> orderItems) {
+		return orderItems.stream().filter(OrderItem::isProduct).toList();
+	}
+
+	private static void assertSale(boolean sale, String reason) {
+		if (!sale && reason == null) {
+			throw ValidationFailedException.of("no_sale_reason", MessageKeys.REQUIRED);
+		}
 	}
 
 	/** Faturasi kesilmis siparis degismez; once fatura iptal edilir. */
@@ -254,12 +308,45 @@ class OrderService {
 		});
 	}
 
-	private void assertItems(List<OrderItemRequest> requests) {
-		List<Long> productIds = requests.stream().map(OrderItemRequest::finishedProductId).toList();
+	private void assertItems(List<OrderItemRequest> requests, boolean sale) {
+		Map<ItemKind, Set<Long>> existing = Map.of(
+			ItemKind.PRODUCT, stock.products(targets(requests, ItemKind.PRODUCT)).keySet(),
+			ItemKind.BULK, productTypes.existingTypes(targets(requests, ItemKind.BULK)),
+			ItemKind.PACKAGING, packaging.items(targets(requests, ItemKind.PACKAGING)).keySet());
 		ValidationErrors errors = new ValidationErrors();
-		errors.exists("items", "finished_product_id", productIds, stock.products(productIds).keySet());
-		errors.distinct("items", "finished_product_id", productIds);
+		for (int i = 0; i < requests.size(); i++) {
+			OrderItemRequest request = requests.get(i);
+			String path = "items." + i + ".";
+			if (request.targetId() == null) {
+				errors.add(path + request.targetField(), MessageKeys.REQUIRED);
+			} else if (!existing.get(request.kind()).contains(request.targetId())) {
+				errors.add(path + request.targetField(), MessageKeys.EXISTS);
+			}
+			if (request.kind() != ItemKind.BULK && !request.wholeQuantity()) {
+				errors.add(path + "quantity", MessageKeys.INTEGER);
+			}
+			if (sale && request.kind() != ItemKind.PRODUCT) {
+				if (request.vatRate() == null) {
+					errors.add(path + "vat_rate", MessageKeys.REQUIRED);
+				} else if (!VAT_RATES.contains(request.vatRate())) {
+					errors.add(path + "vat_rate", MessageKeys.IN);
+				}
+			}
+		}
+		for (ItemKind kind : ItemKind.values()) {
+			// Baska turun satiri bos sayilir, bos tekrar etmez; satir numarasi korunur
+			errors.distinct("items", field(kind), requests.stream()
+				.map(request -> request.kind() == kind ? request.targetId() : null).toList());
+		}
 		errors.throwIfAny();
+	}
+
+	private static String field(ItemKind kind) {
+		return switch (kind) {
+			case PRODUCT -> "finished_product_id";
+			case BULK -> "production_product_type_id";
+			case PACKAGING -> "packaging_item_id";
+		};
 	}
 
 	private void assertPickReferences(List<UpdateOrderStatusRequest.Pick> picks) {

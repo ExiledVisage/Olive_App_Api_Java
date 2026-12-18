@@ -21,7 +21,7 @@ public interface AccountingClient {
 	}
 
 	/** @param unitPrice KDV haric birim fiyat */
-	record Line(String productId, String description, int quantity, BigDecimal unitPrice, int vatRate) {
+	record Line(String productId, String description, BigDecimal quantity, BigDecimal unitPrice, int vatRate) {
 	}
 
 	/** @param description bizdeki fatura numarasi */

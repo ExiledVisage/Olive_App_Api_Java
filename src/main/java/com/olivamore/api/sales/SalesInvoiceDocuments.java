@@ -28,10 +28,11 @@ public class SalesInvoiceDocuments {
 	}
 
 	/**
+	 * @param itemKind  product, product_type, packaging_item; {@code itemId} onun id'si
 	 * @param sku       urunun stok kodu; bos olabilir
 	 * @param unitPrice KDV dahil
 	 */
-	public record Line(long finishedProductId, String description, String sku, int quantity, BigDecimal unitPrice,
+	public record Line(String itemKind, long itemId, String description, String sku, BigDecimal quantity, BigDecimal unitPrice,
 		int vatRate, BigDecimal netAmount, BigDecimal vatAmount, BigDecimal grossAmount) {
 	}
 
@@ -65,9 +66,12 @@ public class SalesInvoiceDocuments {
 
 	private List<Line> lines(long invoiceId) {
 		return jdbc.sql("""
-			select l.finished_product_id, l.description, p.sku, l.quantity, l.unit_price, l.vat_rate, l.net_amount,
+			select case when l.finished_product_id is not null then 'product'
+					when l.production_product_type_id is not null then 'product_type' else 'packaging_item' end as item_kind,
+				coalesce(l.finished_product_id, l.production_product_type_id, l.packaging_item_id) as item_id,
+				l.description, p.sku, trim_scale(l.quantity) as quantity, l.unit_price, l.vat_rate, l.net_amount,
 				l.vat_amount, l.gross_amount
-			from invoice_lines l join finished_products p on p.id = l.finished_product_id
+			from invoice_lines l left join finished_products p on p.id = l.finished_product_id
 			where l.invoice_id = :id order by l.id
 			""").param("id", invoiceId).query(Line.class).list();
 	}

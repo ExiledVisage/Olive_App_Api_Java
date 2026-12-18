@@ -2,6 +2,8 @@ package com.olivamore.api.sales.order;
 
 import com.olivamore.api.finishedproduct.FinishedProductDirectory;
 import com.olivamore.api.identity.UserDirectory;
+import com.olivamore.api.packaging.PackagingDirectory;
+import com.olivamore.api.product.ProductDirectory;
 import com.olivamore.api.sales.invoice.InvoiceDirectory;
 import com.olivamore.api.sales.customer.CustomerAddressResponse;
 import com.olivamore.api.sales.customer.CustomerResponse;
@@ -10,6 +12,7 @@ import com.olivamore.api.sales.order.OrderResponse.Item;
 import com.olivamore.api.sales.order.OrderResponse.Product;
 import com.olivamore.api.sales.order.OrderResponse.UserSummary;
 import com.olivamore.api.shared.error.ModelNotFoundException;
+import com.olivamore.api.shared.validation.ValidationErrors;
 import com.olivamore.api.shared.web.Pages;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -39,15 +42,20 @@ class OrderResponses {
 	private final FinishedProductDirectory finishedProducts;
 	private final UserDirectory users;
 	private final InvoiceDirectory invoices;
+	private final ProductDirectory productTypes;
+	private final PackagingDirectory packaging;
 
 	OrderResponses(SalesOrderRepository orders, OrderItemRepository items, OrderStatusHistoryRepository histories,
-		FinishedProductDirectory finishedProducts, UserDirectory users, InvoiceDirectory invoices) {
+		FinishedProductDirectory finishedProducts, UserDirectory users, InvoiceDirectory invoices,
+		ProductDirectory productTypes, PackagingDirectory packaging) {
 		this.orders = orders;
 		this.items = items;
 		this.histories = histories;
 		this.finishedProducts = finishedProducts;
 		this.users = users;
 		this.invoices = invoices;
+		this.productTypes = productTypes;
+		this.packaging = packaging;
 	}
 
 	@Transactional(readOnly = true)
@@ -92,6 +100,7 @@ class OrderResponses {
 		UserSummary creator, List<History> history) {
 		return new OrderResponse(order.getId(), order.getStatus(), order.getStatus().transitions(),
 			order.getOrderDate().atStartOfDay(), order.getNote(), order.getSource(), order.getExternalRef(),
+			order.isSale(), order.getNoSaleReason(),
 			CustomerResponse.withoutAddresses(order.getCustomer()),
 			CustomerAddressResponse.of(order.getDeliveryAddress()), orderItems, total(orderItems),
 			invoice == null ? null : new OrderResponse.Invoice(invoice.id(), invoice.number(), invoice.issueDate(),
@@ -113,9 +122,23 @@ class OrderResponses {
 	private Map<Long, List<Item>> itemsOf(List<SalesOrder> rows) {
 		List<OrderItem> orderItems = items.findByOrderIdInOrderByIdAsc(rows.stream().map(SalesOrder::getId).toList());
 		Map<Long, Product> products = products(orderItems.stream().map(OrderItem::getFinishedProductId).toList());
+		Map<Long, ProductDirectory.ProductType> types = productTypes.productTypes(
+			ValidationErrors.present(orderItems.stream().map(OrderItem::getProductionProductTypeId).toList()));
+		Map<Long, PackagingDirectory.Item> packagingItems = packaging.items(
+			ValidationErrors.present(orderItems.stream().map(OrderItem::getPackagingItemId).toList()));
 		return orderItems.stream().collect(Collectors.groupingBy(OrderItem::getOrderId,
-			Collectors.mapping(item -> new Item(item.getId(), products.get(item.getFinishedProductId()),
-				item.getQuantity(), item.getUnitPrice(), item.getVatRate(), item.lineTotal()), Collectors.toList())));
+			Collectors.mapping(item -> new Item(item.getId(), item.getKind(), switch (item.getKind()) {
+				case PRODUCT -> products.get(item.getFinishedProductId()).name();
+				case BULK -> types.get(item.getProductionProductTypeId()).name();
+				case PACKAGING -> packagingItems.get(item.getPackagingItemId()).name();
+			}, products.get(item.getFinishedProductId()), item.getProductionProductTypeId(), item.getPackagingItemId(),
+				plain(item.getQuantity()), item.getUnit(), plain(item.getShippedQuantity()), item.getUnitPrice(), item.getVatRate(), item.lineTotal()), Collectors.toList())));
+	}
+
+	/** 3.000 yerine 3. */
+	private static BigDecimal plain(BigDecimal value) {
+		BigDecimal stripped = value.stripTrailingZeros();
+		return stripped.scale() < 0 ? stripped.setScale(0) : stripped;
 	}
 
 	private Map<Long, Product> products(List<Long> ids) {

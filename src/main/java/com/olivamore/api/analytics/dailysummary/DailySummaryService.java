@@ -210,7 +210,7 @@ class DailySummaryService {
 			order by o.order_date desc, o.id desc
 			""").param("date", date).query(Order.class).list());
 		List<OrderRow> open = orders(jdbc
-			.sql(ORDER_COLUMNS + " where o.status not in ('shipped', 'cancelled') order by o.order_date asc, o.id asc")
+			.sql(ORDER_COLUMNS + " where o.status not in ('shipped', 'delivered', 'cancelled') order by o.order_date asc, o.id asc")
 			.query(Order.class).list());
 		List<OrderRow> planned = orders(jdbc.sql(ORDER_COLUMNS + " where o.order_date::date = :date order by o.id asc")
 			.param("date", date).query(Order.class).list());
@@ -227,9 +227,11 @@ class DailySummaryService {
 			select p.id, p.name, p.total_stock,
 				(select sum(s.quantity) from finished_product_storage_stocks s
 					where s.finished_product_id = p.id) as stored_stock,
-				(select sum(m.quantity) from finished_product_stock_movements m
+				((select coalesce(sum(m.quantity), 0) from finished_product_stock_movements m
 					where m.finished_product_id = p.id and m.movement_type = 'order_pick' and exists
-					(select 1 from orders o where o.id = m.order_id and o.status = 'ready')) as awaiting_shipment_stock
+					(select 1 from orders o where o.id = m.order_id and o.status = 'ready'))
+				- (select coalesce(sum(i.shipped_quantity), 0) from order_items i join orders o on o.id = i.order_id
+					where i.finished_product_id = p.id and o.status = 'ready'))::bigint as awaiting_shipment_stock
 			from finished_products p
 			where p.is_active = true
 			order by p.name asc, p.id asc

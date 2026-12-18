@@ -136,8 +136,9 @@ class ShipmentController {
 	@GetMapping("/api/shipments")
 	@PreAuthorize("hasAuthority('shipment.view')")
 	ListResponse<Shipments.Shipment> index(@RequestParam(required = false) String direction,
-		@RequestParam(required = false) String status, @RequestParam(required = false) String search) {
-		return new ListResponse<>(shipments.all(direction, status, search));
+		@RequestParam(required = false) String status, @RequestParam(required = false) String search,
+		@RequestParam(name = "order_id", required = false) Long orderId) {
+		return new ListResponse<>(shipments.all(direction, status, search, orderId));
 	}
 
 	@GetMapping("/api/shipments/{id}")
@@ -150,6 +151,14 @@ class ShipmentController {
 	@PreAuthorize("hasAuthority('shipment.create')")
 	DataResponse<ShipmentOptions.Options> options() {
 		return DataResponse.of(options.get());
+	}
+
+	/** Siparisten sevkiyat formu: kalemler ve gonderilmemis miktarlari. */
+	@GetMapping("/api/shipment-orders/{orderId}")
+	@PreAuthorize("hasAuthority('shipment.create')")
+	DataResponse<Shipments.OrderPlan> order(@PathVariable long orderId,
+		@RequestParam(name = "shipment_id", required = false) Long shipmentId) {
+		return DataResponse.of(shipments.plan(orderId, shipmentId));
 	}
 
 	/** Secili fabrikada gonderilebilecekler: {@code ?kind=bulk|product|packaging}. */

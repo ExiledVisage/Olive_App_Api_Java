@@ -320,6 +320,77 @@ class ShipmentIT {
 		assertThat(found).contains(moved, sold);
 	}
 
+	/** Hazir siparis iki sevkiyatla parca parca gider; sonuncusu yola cikinca gonderildi, teslimde teslim edildi. */
+	@Test
+	void orderLeavesInPartsAndIsDelivered() {
+		JsonNode shelf = source("product");
+		long product = shelf.get("finished_product_id").asLong();
+		JsonNode lot = source("packaging");
+		long lotId = lot.get("packaging_lot_id").asLong();
+		long item = Api.data(ayvalik.get("/api/packaging-lots/" + lotId)).get("packaging_item").get("id").asLong();
+		int lots = itemStock(ayvalik, item);
+		long customer = Api.id(ayvalik.post("/api/customers", Map.of("name", "Parça Alıcı", "phone", "0500")));
+		long address = Api.id(ayvalik.post("/api/customers/" + customer + "/addresses",
+			Map.of("label", "Merkez", "city", "İzmir", "full_address", "Liman 1")));
+		JsonNode order = Api.data(ayvalik.post("/api/orders", Map.of("customer_id", customer, "delivery_address_id",
+			address, "order_date", "2026-12-01", "items", List.of(
+				Map.of("finished_product_id", product, "quantity", 3),
+				Map.of("kind", "packaging", "packaging_item_id", item, "quantity", 4, "vat_rate", 20)))));
+		long orderId = order.get("id").asLong();
+		long bottles = order.get("items").get(0).get("id").asLong();
+		long caps = order.get("items").get(1).get("id").asLong();
+		Map<String, Object> first = shipment(List.of(
+			line("product", "2", Map.of("order_item_id", bottles)),
+			line("packaging", "4", Map.of("order_item_id", caps, "packaging_lot_id", lotId))));
+		first.put("order_id", orderId);
+		assertThat(ayvalik.post("/api/shipments", first).status()).isEqualTo(422);
+		for (String status : List.of("confirmed", "stock_check", "ready")) {
+			Api.data(ayvalik.patch("/api/orders/" + orderId + "/status", Map.of("status", status)));
+		}
+		JsonNode before = product(ayvalik, product);
+		assertThat(before.get("awaiting_shipment_stock").asInt()).isGreaterThanOrEqualTo(3);
+
+		// varis yazilmadan musterinin firmasi acilir; kalandan fazlasi yazilmaz
+		long one = Api.id(ayvalik.post("/api/shipments", first));
+		JsonNode created = Api.data(ayvalik.get("/api/shipments/" + one));
+		assertThat(created.get("to").get("name").asString()).isEqualTo("Parça Alıcı");
+		JsonNode plan = Api.data(ayvalik.get("/api/shipment-orders/" + orderId));
+		assertThat(plan.get("customer_name").asString()).isEqualTo("Parça Alıcı");
+		assertThat(source("packaging").get("packaging_item_id").isNull()).isFalse();
+		assertThat(plan.get("partner_id").asLong()).isEqualTo(created.get("to").get("partner_id").asLong());
+		assertThat(plan.get("lines").get(0).get("remaining").decimalValue()).isEqualByComparingTo("1");
+		Map<String, Object> second = shipment(List.of(line("product", "2", Map.of("order_item_id", bottles))));
+		second.put("order_id", orderId);
+		assertThat(ayvalik.post("/api/shipments", second).body()).contains("lines.0.quantity");
+		second.put("lines", List.of(line("product", "1", Map.of("order_item_id", bottles))));
+		assertThat(ayvalik.patch("/api/orders/" + orderId + "/status", Map.of("status", "cancelled")).status())
+			.isEqualTo(422);
+
+		Api.data(ayvalik.post("/api/shipments/" + one + "/depart", Map.of()));
+		JsonNode partly = Api.data(ayvalik.get("/api/orders/" + orderId));
+		assertThat(partly.get("status").asString()).isEqualTo("ready");
+		assertThat(partly.get("items").get(0).get("shipped_quantity").asInt()).isEqualTo(2);
+		JsonNode half = product(ayvalik, product);
+		assertThat(half.get("total_stock").asInt()).isEqualTo(before.get("total_stock").asInt() - 2);
+		assertThat(half.get("awaiting_shipment_stock").asInt())
+			.isEqualTo(before.get("awaiting_shipment_stock").asInt() - 2);
+		assertThat(half.get("unstored_stock")).isEqualTo(before.get("unstored_stock"));
+		assertThat(itemStock(ayvalik, item)).isEqualTo(lots - 4);
+		assertThat(ayvalik.patch("/api/orders/" + orderId + "/status", Map.of("status", "shipped")).status())
+			.isEqualTo(422);
+
+		long two = departed(second, Map.of());
+		assertThat(Api.data(ayvalik.get("/api/orders/" + orderId)).get("status").asString()).isEqualTo("shipped");
+		assertThat(ids(ayvalik.get("/api/shipments?order_id=" + orderId))).containsExactlyInAnyOrder(one, two);
+		Api.data(ayvalik.post("/api/shipments/" + one + "/deliver", received(created, "2", "4")));
+		assertThat(Api.data(ayvalik.get("/api/orders/" + orderId)).get("status").asString()).isEqualTo("shipped");
+		Api.data(ayvalik.post("/api/shipments/" + two + "/deliver",
+			received(Api.data(ayvalik.get("/api/shipments/" + two)), "1")));
+		JsonNode done = Api.data(ayvalik.get("/api/orders/" + orderId));
+		assertThat(done.get("status").asString()).isEqualTo("delivered");
+		assertThat(done.get("status_history")).hasSize(6);
+	}
+
 	private static JsonNode product(Api factory, long id) {
 		return Api.data(factory.get("/api/finished-products/" + id));
 	}

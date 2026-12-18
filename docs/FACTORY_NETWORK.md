@@ -1,7 +1,7 @@
 # Fabrika agi: fabrika turleri, firmalar, araclar, sevkiyat, GPS
 
 Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 tamam (API 108723a), asama 3 tamam (API 656fc62), asama 4 tamam (API a5a31c1),
-asama 5 tamam (API af6b7b8), asama 6 yazildi (hazir urun ve ambalaj stogu).
+asama 5 tamam (API af6b7b8), asama 6 tamam (API 81bc637), asama 7 yazildi.
 
 Kullanici kararlari (2026-12-17):
 - Fabrika turleri menuleri de gizler (secenek B).
@@ -328,6 +328,19 @@ Her asama API + Flutter + test; her asama ayri commit, push yok.
    - Geri cagirma raftan sevkiyatla cikan siseyi alan fabrikanin raflarinda surdurur; rafta baska sise de vardiysa
      sevkiyat "olasi" isaretlenir. Plandan fark: dolum kosusu satira yazilmaz, raf hareketlerinden bulunur.
 7. Siparislerde "satis mi", yeni kalem turleri, siparisten sevkiyat, fatura.
+   YAZILDI: `orders` + `is_sale`, `no_sale_reason`; `order_items` + `kind` (product/bulk/packaging), urun tipi, ambalaj
+   kalemi, `unit`, `shipped_quantity` (miktar ondalikli); `invoice_lines` ayni turler ve birim; `shipments.order_id`,
+   `shipment_lines.order_item_id`; siparis durumu `delivered`. Yeni izin yok. Yeni uclar `GET /api/order-item-options`,
+   `GET /api/shipment-orders/{orderId}`; `GET /api/shipments?order_id=`.
+   - Satis degilse neden zorunlu, fiyat yazilmaz, fatura kesilmez, satis analizine girmez. Dokme ve ambalaj kaleminde
+     KDV orani siparise yazilir; satis analizi yalniz hazir urunu sayar.
+   - Hazir siparise bir ya da birkac sevkiyat acilir. Siseler hazirlamada raftan alindigi icin raf sorulmaz; dokme ve
+     ambalajin tanki/lotu sevkiyatta secilir. Kalandan fazlasi yazilamaz.
+   - Son kalem yola cikinca siparis `shipped`, butun sevkiyatlar teslim edilince `delivered` olur. Sevkiyati olan
+     siparis elle gonderildi ya da iptal yapilamaz. Yalniz siseli siparis sevkiyatsiz da gonderilebilir (kargo).
+   - Musterinin firma kaydi yoksa sevkiyat acilirken alici olarak acilir.
+   - Siparissiz firmaya sevkiyat acik kaldi (kullanici 2026-12-18: sevkiyat sayfasi oldugu gibi kalsin).
+   - Eksik: kalani gonderilmeyecek siparis kapatilamiyor (hazir durumda kalir).
 8. Sevkiyat paylasim QR'i ve okutunca gelis yolu (OleOS kullanan alici dahil).
 9. Sofor ekrani + GPS + harita + `vehicle.track`.
 9b. Zeytin toplama seferi: parti formunda "Biz aliyoruz", `yolda` durumu, cok durakli sefer.

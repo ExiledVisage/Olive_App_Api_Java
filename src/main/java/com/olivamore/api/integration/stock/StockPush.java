@@ -114,7 +114,7 @@ public class StockPush {
 		return jdbc.sql("""
 			select l.id as link_id, l.external_product_id, l.external_variant_id, l.external_name,
 				p.id as finished_product_id, p.name as product_name, p.total_stock,
-				coalesce((select sum(i.quantity) from order_items i join orders o on o.id = i.order_id
+				coalesce((select sum(i.quantity - i.shipped_quantity)::bigint from order_items i join orders o on o.id = i.order_id
 					where i.finished_product_id = p.id and o.status in (:open)), 0) as committed,
 				l.external_stock, l.pushed_stock, l.pushed_at, l.push_error
 			from integration_product_links l join finished_products p on p.id = l.finished_product_id

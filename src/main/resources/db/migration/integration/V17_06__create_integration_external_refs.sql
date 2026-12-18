@@ -9,7 +9,7 @@ CREATE TABLE integration_external_refs (
     local_id bigint NOT NULL,
     external_id character varying(64) NOT NULL,
     created_at timestamp(0) without time zone,
-    CONSTRAINT integration_external_refs_kind_check CHECK (kind IN ('contact', 'product'))
+    CONSTRAINT integration_external_refs_kind_check CHECK (kind IN ('contact', 'product', 'product_type', 'packaging_item'))
 );
 
 CREATE SEQUENCE integration_external_refs_id_seq

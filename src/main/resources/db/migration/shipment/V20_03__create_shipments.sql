@@ -1,6 +1,6 @@
 -- shipments: sevkiyatlar (docs/FACTORY_NETWORK.md 4). Her uc ya sirketin fabrikasi ya da bir firma (istenirse
 -- tesisi); en az biri fabrika. Iki ucun fabrikasi da satiri gorur. Plaka ve sofor adi kayda kopyalanir: arac ya da
--- hesap silinse de sevkiyatta kalir. Stok bu tablodan degismez (5. ve 6. asama).
+-- hesap silinse de sevkiyatta kalir. order_id: siparisten acilan sevkiyat (5b). Stok bu tablodan degismez (5. ve 6. asama).
 
 CREATE TABLE shipments (
     id bigint NOT NULL,
@@ -11,6 +11,7 @@ CREATE TABLE shipments (
     to_factory_id bigint,
     to_partner_id bigint,
     to_site_id bigint,
+    order_id bigint,
     vehicle_id bigint,
     vehicle_plate character varying(20),
     driver_user_id bigint,
@@ -40,6 +41,7 @@ CREATE TABLE shipments (
     CONSTRAINT shipments_status_check CHECK (status IN ('preparing', 'in_transit', 'delivered', 'cancelled')),
     CONSTRAINT shipments_from_check CHECK (num_nonnulls(from_factory_id, from_partner_id) = 1),
     CONSTRAINT shipments_to_check CHECK (num_nonnulls(to_factory_id, to_partner_id) = 1),
+    CONSTRAINT shipments_order_check CHECK (order_id IS NULL OR (from_factory_id IS NOT NULL AND to_partner_id IS NOT NULL)),
     CONSTRAINT shipments_own_end_check CHECK (from_factory_id IS NOT NULL OR to_factory_id IS NOT NULL),
     CONSTRAINT shipments_different_ends_check CHECK (from_factory_id <> to_factory_id),
     CONSTRAINT shipments_departure_weight_check CHECK (num_nonnulls(departure_gross_kg, departure_tare_kg) <> 1
@@ -63,6 +65,11 @@ ALTER TABLE ONLY shipments ALTER COLUMN id SET DEFAULT nextval('shipments_id_seq
 
 ALTER TABLE ONLY shipments
     ADD CONSTRAINT shipments_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY shipments
+    ADD CONSTRAINT shipments_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT;
+
+CREATE INDEX shipments_order_id_index ON shipments USING btree (order_id);
 
 ALTER TABLE ONLY shipments
     ADD CONSTRAINT shipments_from_factory_id_fkey FOREIGN KEY (from_factory_id) REFERENCES factories(id);

@@ -19,6 +19,9 @@ record OrderResponse(
 	/** manual, woocommerce, trendyol, hepsiburada */
 	String source,
 	String externalRef,
+	/** Degilse bedelsiz gonderim; nedeni noSaleReason. */
+	boolean isSale,
+	String noSaleReason,
 	CustomerResponse customer,
 	CustomerAddressResponse deliveryAddress,
 	List<Item> items,
@@ -33,8 +36,13 @@ record OrderResponse(
 	LocalDateTime createdAt,
 	LocalDateTime updatedAt) {
 
-	/** @param unitPrice KDV dahil; bos olabilir */
-	record Item(Long id, Product finishedProduct, int quantity, BigDecimal unitPrice, int vatRate,
+	/**
+	 * @param finishedProduct yalniz hazir urunde
+	 * @param shippedQuantity yola cikan sevkiyatlarin toplami
+	 * @param unitPrice       KDV dahil; bos olabilir
+	 */
+	record Item(Long id, ItemKind kind, String name, Product finishedProduct, Long productionProductTypeId,
+		Long packagingItemId, BigDecimal quantity, String unit, BigDecimal shippedQuantity, BigDecimal unitPrice, int vatRate,
 		BigDecimal lineTotal) {
 	}
 

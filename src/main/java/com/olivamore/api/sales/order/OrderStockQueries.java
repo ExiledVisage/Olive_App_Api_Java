@@ -59,7 +59,7 @@ class OrderStockQueries {
 			return Map.of();
 		}
 		return jdbc.sql("""
-			select i.finished_product_id as product_id, sum(i.quantity) as total
+			select i.finished_product_id as product_id, sum(i.quantity - i.shipped_quantity)::bigint as total
 			from order_items i join orders o on o.id = i.order_id
 			where i.finished_product_id in (:ids) and o.status = 'ready' and o.id <> :except
 			group by i.finished_product_id
@@ -92,6 +92,12 @@ class OrderStockQueries {
 	/** Rafa en eski giristen baslayarak; hic giris kaydi olmayan raflar en sonda. */
 	List<SlotStock> shelvesFifo(long productId) {
 		return directory.shelvesFifo(productId).stream().map(s -> new SlotStock(s.slotId(), s.quantity())).toList();
+	}
+
+	/** Siparisin iptal edilmemis sevkiyati var mi. */
+	boolean hasShipments(long orderId) {
+		return jdbc.sql("select exists (select 1 from shipments where order_id = :order and status <> 'cancelled')")
+			.param("order", orderId).query(Boolean.class).single();
 	}
 
 	/** Sevkiyat: siseler fabrikadan cikar; raf stogu hazirlamada zaten dusmustu. */
