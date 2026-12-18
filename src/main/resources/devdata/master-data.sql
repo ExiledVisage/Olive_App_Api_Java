@@ -98,6 +98,7 @@ insert into role_permissions (role_id, permission_id) values
 	(1, 78),
 	(1, 79),
 	(1, 80),
+	(1, 81),
 	(2, 1),
 	(2, 4),
 	(2, 6),

@@ -110,6 +110,8 @@ class Shipments {
 	 * @param linesWeightKg agirligi bilinen satirlarin toplami
 	 * @param lines listede bos
 	 * @param hasOrigin gonderen firmanin gelis yolu bagli ({@link ShipmentShares})
+	 * @param arrivedAt soforun fabrikamiza varisini bildirdigi an ({@link Trips}); teslim alinana dek durum yolda
+	 * @param hasPhoto teslim fotografi var
 	 */
 	record Shipment(long id, String number, String direction, End from, End to, Long vehicleId, String vehiclePlate,
 		String vehicleTypeName, Driver driver, String status, LocalDateTime plannedAt, String note,
@@ -117,7 +119,7 @@ class Shipments {
 		String departedByName, Weighing arrival, LocalDateTime deliveredAt, String deliveredByName,
 		String receiverName, boolean isDiscrepant, String discrepancyReason, LocalDateTime cancelledAt,
 		boolean preparesHere, boolean receivesHere, int lineCount, BigDecimal linesWeightKg, List<Line> lines,
-		LocalDateTime createdAt, Long orderId, boolean hasOrigin) {
+		LocalDateTime createdAt, Long orderId, boolean hasOrigin, LocalDateTime arrivedAt, boolean hasPhoto) {
 	}
 
 	private record ShipmentRecord(long id, String number, Long fromFactoryId, Long fromPartnerId, Long fromSiteId,
@@ -128,7 +130,7 @@ class Shipments {
 		LocalDateTime departedAt, String departedByName, BigDecimal arrivalGrossKg, BigDecimal arrivalTareKg,
 		LocalDateTime deliveredAt, String deliveredByName, String receiverName, boolean isDiscrepant,
 		String discrepancyReason, LocalDateTime cancelledAt, int lineCount, BigDecimal linesWeightKg,
-		LocalDateTime createdAt, Long orderId, String originToken) {
+		LocalDateTime createdAt, Long orderId, String originToken, LocalDateTime arrivedAt, boolean hasPhoto) {
 
 		Shipment shipment(Long here, List<Line> lines) {
 			return new Shipment(id, number, Objects.equals(fromFactoryId, here) ? "outgoing" : "incoming",
@@ -139,7 +141,8 @@ class Shipments {
 				departedAt, departedByName, Weighing.of(arrivalGrossKg, arrivalTareKg), deliveredAt, deliveredByName,
 				receiverName, isDiscrepant, discrepancyReason, cancelledAt,
 				here != null && here.equals(preparingFactory()), here != null && here.equals(receivingFactory()),
-				lineCount, linesWeightKg, lines, createdAt, orderId, originToken != null);
+				lineCount, linesWeightKg, lines, createdAt, orderId, originToken != null, arrivedAt,
+				hasPhoto);
 		}
 
 		Long preparingFactory() {
@@ -160,7 +163,8 @@ class Shipments {
 			coalesce(tf.name, tp.name) as to_name, ts.name as to_site_name, vt.name as vehicle_type_name,
 			du.name as departed_by_name, au.name as delivered_by_name,
 			(select count(*) from shipment_lines l where l.shipment_id = s.id) as line_count,
-			(select sum(l.weight_kg) from shipment_lines l where l.shipment_id = s.id) as lines_weight_kg
+			(select sum(l.weight_kg) from shipment_lines l where l.shipment_id = s.id) as lines_weight_kg,
+			exists (select 1 from shipment_photos p where p.shipment_id = s.id) as has_photo
 		from shipments s
 		left join factories ff on ff.id = s.from_factory_id
 		left join partners fp on fp.id = s.from_partner_id
@@ -261,6 +265,45 @@ class Shipments {
 	@Transactional(readOnly = true)
 	Shipment get(long id) {
 		return find(id).shipment(TenantContext.factoryId().orElse(null), lines(id));
+	}
+
+	/** Soforu oldugu ya da, soforu yazilmamissa, su an bindigi aracla hazirlanan. */
+	private static final String TRIP_OF = """
+		 (s.driver_user_id = :user or (s.status = 'preparing' and s.driver_name is null and exists (
+			select 1 from vehicle_boardings b
+			where b.vehicle_id = s.vehicle_id and b.user_id = :user and b.left_at is null)))
+		""";
+
+	/** Soforun acik seferleri ve son bir haftada teslim edilenler; yoldakiler once. */
+	@Transactional(readOnly = true)
+	List<Shipment> trips(long userId) {
+		return jdbc.sql(SELECT + " where " + TRIP_OF + """
+			and (s.status in ('preparing', 'in_transit') or (s.status = 'delivered' and s.delivered_at > :since))
+			order by case s.status when 'in_transit' then 0 when 'preparing' then 1 else 2 end,
+				coalesce(s.planned_at, s.created_at), s.id
+			""").param("user", userId).param("since", Timestamps.now().minusDays(7)).query(ShipmentRecord.class).list()
+			.stream().map(row -> row.shipment(null, List.of())).toList();
+	}
+
+	@Transactional(readOnly = true)
+	boolean isTripOf(long userId, long id) {
+		return jdbc.sql("select exists (select 1 from shipments s where s.id = :id and " + TRIP_OF + ")")
+			.param("id", id).param("user", userId).query(Boolean.class).single();
+	}
+
+	/** Sofor fabrikamiza vardi: konum durur; stok, alan fabrika teslim alinca girer. */
+	@Transactional
+	Shipment arrive(long id) {
+		ShipmentRecord shipment = lock(id);
+		if (!shipment.status().equals("in_transit") || shipment.arrivedAt() != null) {
+			throw new BusinessRuleException("Yalnız yoldaki sevkiyatın varışı bildirilebilir.");
+		}
+		if (shipment.toFactoryId() == null) {
+			throw new BusinessRuleException("Firmaya giden yükte teslimi bildirin.");
+		}
+		jdbc.sql("update shipments set arrived_at = :now, updated_at = :now where id = :id")
+			.param("now", Timestamps.now()).param("id", id).update();
+		return get(id);
 	}
 
 	@Transactional

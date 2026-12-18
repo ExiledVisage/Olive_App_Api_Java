@@ -1,7 +1,8 @@
 -- shipments: sevkiyatlar (docs/FACTORY_NETWORK.md 4). Her uc ya sirketin fabrikasi ya da bir firma (istenirse
 -- tesisi); en az biri fabrika. Iki ucun fabrikasi da satiri gorur. Plaka ve sofor adi kayda kopyalanir: arac ya da
 -- hesap silinse de sevkiyatta kalir. origin_company ve origin_token: firmadan gelende gonderenin okutulan paylasimi
--- (OleOS kullanan baska sirketin kisa adi ve anahtari); icerigi kopyalanmaz, her acilista gonderenden okunur. order_id: siparisten acilan sevkiyat (5b). Stok bu tablodan degismez (5. ve 6. asama).
+-- (OleOS kullanan baska sirketin kisa adi ve anahtari); icerigi kopyalanmaz, her acilista gonderenden okunur. order_id: siparisten acilan sevkiyat (5b).
+-- arrived_at: soforun fabrikamiza varisi; teslim alininca durum degisir. Stok bu tablodan degismez (5. ve 6. asama).
 
 CREATE TABLE shipments (
     id bigint NOT NULL,
@@ -27,6 +28,7 @@ CREATE TABLE shipments (
     departure_tare_kg numeric(12,2),
     departed_at timestamp(0) without time zone,
     departed_by bigint,
+    arrived_at timestamp(0) without time zone,
     arrival_gross_kg numeric(12,2),
     arrival_tare_kg numeric(12,2),
     delivered_at timestamp(0) without time zone,
@@ -111,6 +113,8 @@ ALTER TABLE ONLY shipments
 
 ALTER TABLE ONLY shipments
     ADD CONSTRAINT shipments_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
+
+CREATE INDEX shipments_driver_index ON shipments USING btree (driver_user_id, status);
 
 CREATE INDEX shipments_from_factory_index ON shipments USING btree (from_factory_id, status);
 

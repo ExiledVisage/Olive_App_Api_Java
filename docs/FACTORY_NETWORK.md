@@ -1,7 +1,7 @@
 # Fabrika agi: fabrika turleri, firmalar, araclar, sevkiyat, GPS
 
 Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 tamam (API 108723a), asama 3 tamam (API 656fc62), asama 4 tamam (API a5a31c1),
-asama 5 tamam (API af6b7b8), asama 6 tamam (API 81bc637), asama 7 tamam (API 1d49306), asama 8 yazildi.
+asama 5 tamam (API af6b7b8), asama 6 tamam (API 81bc637), asama 8 tamam (API d289c39), asama 9 yazildi.
 
 Kullanici kararlari (2026-12-17):
 - Fabrika turleri menuleri de gizler (secenek B).
@@ -355,6 +355,26 @@ Her asama API + Flutter + test; her asama ayri commit, push yok.
    - Eksik: baska firmadan alinip yeniden satilan yagda onceki gonderenin gelis yolu zincirlenmez; sayfada yalniz
      bizim partilerimiz gorunur.
 9. Sofor ekrani + GPS + harita + `vehicle.track`.
+   YAZILDI: `vehicle_positions`, `shipment_routes`, `shipment_photos`, `tracking_settings`, `location_notices`
+   (V20_06..10), `shipments.arrived_at`; yeni izin vehicle.track (81). Sofor uclari (shipment.drive):
+   `GET /api/me/trips`, `GET /api/me/trips/{id}`, `POST .../depart|arrive|deliver`, `GET .../route`,
+   `POST /api/me/positions` (en cok 500 nokta), `GET|PUT|DELETE /api/me/location-notice`. Izleyen uclari
+   (vehicle.track): `GET /api/vehicle-positions`, `GET /api/shipments/{id}/route`, `GET /api/tracking-settings`
+   (yazma factory.manage); fotograf `GET /api/shipments/{id}/photo` (shipment.view).
+   - Sofor uclari `/api/me/` altinda: kapidan cikis okutulunca uygulama kilitlenir, seferler kilit ekranindan acilir.
+     Sofor seferlerini secili fabrikadan bagimsiz gorur; soforu yazilmamis sevkiyat, bindigi aractaysa onundur.
+   - Firmaya gidende sofor teslim eder: teslim alan zorunlu, miktar, tartim ve fotograf (telefonda kucultulur).
+     Plandan fark: kendi fabrikamiza gidende sofor yalniz "Vardim" der (`arrived_at`, konum durur); tank, raf ve
+     varis tartimi alan fabrikanin teslim formunda.
+   - Nokta, alindigi saatte yolda olan sefere yazilir: gec gelen kaybolmaz (en cok 7 gun), sefer disindaki saklanmaz.
+     Aydinlatma metni onaylanmadan sunucu konum kabul etmez; sofor paylasimi kapatabilir, sefer konumsuz surer.
+   - Plandan fark: noktada arac ve sofor yok, sevkiyatta yazili. Ham nokta durdukca rota ondan hesaplanir; saklama
+     suresi dolunca (her gece) ozet `shipment_routes`a yazilip ham noktalar silinir.
+   - Telefon: 5 sn'de bir olcum, 10 sn'de bir gonderim; duran aracta dakikada bir nokta. Harita 10 sn'de bir yenilenir.
+     Android on plan servisi, arka plan konum izni istenmez: uygulama son uygulamalardan kapatilirsa konum durur,
+     yeniden acilinca surer.
+   - Harita doseme adresi Flutter `.env` `MAP_TILE_URL`; varsayilan OpenStreetMap'in ucretsiz sunucusu (az kullanim
+     icin). Canli kullanimda ucretli saglayici gerekir. Aydinlatma metni hukukcuya gosterilmeli.
 9b. Zeytin toplama seferi: parti formunda "Biz aliyoruz", `yolda` durumu, cok durakli sefer.
 10. Hesabi olmayan sofor: SMS/baglanti ile takip izni, misafir sofor; kargo takip no.
 11. Demo veri (iki fabrikali sirketlerde turler, araclar, soforler, firmalar, sevkiyatlar, ornek rotalar) ve
