@@ -1,6 +1,6 @@
 # Fabrika agi: fabrika turleri, firmalar, araclar, sevkiyat, GPS
 
-Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 tamam (API 108723a), asama 3 yazildi.
+Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 tamam (API 108723a), asama 3 tamam (API 656fc62), asama 4 yazildi.
 
 Kullanici kararlari (2026-12-17):
 - Fabrika turleri menuleri de gizler (secenek B).
@@ -277,6 +277,20 @@ Her asama API + Flutter + test; her asama ayri commit, push yok.
    biter. Flutter: Araclar menusu (Sevkiyat, anahtar `vehicles`), arac detayinda kabin QR'i ve binis gecmisi,
    Is merkezinde "Aracim", QR okuyucu arac kodunu tanir.
 4. Sevkiyat kaydi: uclar, satirlar, tartim, durumlar, fire siniri ve uyarisi (stok baglantisi yok).
+   YAZILDI: shipment modulu, `shipment_limits`, `shipment_counters`, `shipments`, `shipment_lines` (V20_01..04);
+   izinler shipment.view (78), shipment.create (79), shipment.receive (80); menu anahtari `shipments` (Sevkiyat).
+   Uclar `GET|POST /api/shipments` (?direction, ?status, ?search; en yeni 200), `GET|PUT /api/shipments/{id}`,
+   `POST /api/shipments/{id}/depart|deliver|cancel`, `GET /api/shipment-options` (formun fabrika, firma, arac
+   secenekleri), `GET /api/shipment-sources?kind=bulk|product|packaging`, `GET|PUT /api/shipment-limits` (yazma
+   factory.manage). RLS: iki ucun fabrikasi gorur; gonderen hazirlar, alan teslim alir, firmaya gidende teslimi
+   gonderen isaretler, firmadan geleni alan fabrika acar ve yola cikisi gormeden teslim alabilir.
+   - Durum dort deger; "farkli teslim" `is_discrepant` ile teslimin ustunde. Fark (eksik ya da fazla) siniri asarsa
+     neden zorunlu: KG ve LITRE satirda yuzde, digerlerinde adet, iki tartim varsa net farkta da yuzde. Varsayilan
+     %0,5 ve 0 adet; fabrikanin siniri sevkiyat acilirken kopyalanir.
+   - Satir kaynaginin adi, yeri ve yaklasik kg'si satira kopyalanir (alan fabrika kaynagi goremez). Birim stoktaki
+     birimdir. Eldekinden fazlasi kayitta ve yola cikarken reddedilir ama stok DUSMEZ: 5. ve 6. asama `depart` ve
+     `deliver` icine girer. O zamana kadar ayni stok iki sevkiyata yazilabilir.
+   - Arac listede yoksa plaka yazilir; sofor yazilmadiysa aractaki (QR ile binmis) sofor alinir.
 5. Dokme/materyal satirlarinin stok baglantisi (tank ve partideki cikti, pirina dahil); fabrikalar arasi geri
    cagirma; alan tarafin sinirli gorunumu.
 6. Hazir urun (raf) ve ambalaj (lot) satirlarinin stok baglantisi.
@@ -304,6 +318,12 @@ Kalan:
 1. Zeytin toplama: "geldikce / hepsi gelince" ve tartim secenekleri (7) uygun mu?
 
 ## Sonraki (bu planin disinda)
+
+- Fikir (2026-12-18, kenarda, yapilmayacak simdilik): fabrikalar arasi zeytin partisi transferi. Yalniz hicbir
+  asamasi baslamamis parti, butun parti (kismi icin once "Ayir"); kimligi korunur (tedarikci, tarla, tartim,
+  fiyat, analiz); yolda `yolda` durumu (9b ile ortak), varista tartim ve fire; parti ve bagli kayitlarin
+  fabrikasi teslimde degisir. Yeri: 5. asamanin yani (stok baglantisi). Kendi fabrikalar arasi; baska sirkete
+  zeytin satistir.
 
 - Kantardan otomatik tartim: kantar gostergesi (RS-232/RS-485 ya da Ethernet) -> fabrikadaki kopru program ->
   API; "Kantardan al" dugmesi, yalniz kararli agirlik. Gerekli bilgi: gosterge marka/modeli, cikisi, kantar

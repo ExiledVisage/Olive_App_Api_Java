@@ -1,0 +1,590 @@
+package com.olivamore.api.shipment;
+
+import com.olivamore.api.shared.error.BusinessRuleException;
+import com.olivamore.api.shared.error.ModelNotFoundException;
+import com.olivamore.api.shared.tenant.TenantContext;
+import com.olivamore.api.shared.time.Timestamps;
+import com.olivamore.api.shared.validation.MessageKeys;
+import com.olivamore.api.shared.validation.ValidationErrors;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Sevkiyatlar (docs/FACTORY_NETWORK.md 4): hazirlaniyor, yolda, teslim edildi; iptal yalniz yola cikmadan.
+ * Hazirlayan uc gonderen fabrikadir (firmadan gelende alan fabrika); teslimi alan fabrika, firmaya gidende gonderen
+ * fabrika isaretler. Stok degismez: yola cikis ve teslim yalniz kaydedilir.
+ */
+@Service
+class Shipments {
+
+	static final List<String> STATUSES = List.of("open", "preparing", "in_transit", "delivered", "cancelled");
+	static final List<String> DIRECTIONS = List.of("outgoing", "incoming");
+
+	/** @param name fabrikanin ya da firmanin adi */
+	record End(Long factoryId, Long partnerId, Long siteId, String name, String siteName) {
+	}
+
+	record Driver(Long userId, String name, String phone) {
+	}
+
+	record Weighing(BigDecimal grossKg, BigDecimal tareKg, BigDecimal netKg) {
+
+		static Weighing of(BigDecimal gross, BigDecimal tare) {
+			return gross == null || tare == null ? null : new Weighing(gross, tare, gross.subtract(tare));
+		}
+	}
+
+	record Line(long id, String kind, Long materialId, Long finishedProductId, Long slotId, Long packagingLotId,
+		String description, String sourceLabel, BigDecimal quantity, String unit, BigDecimal weightKg,
+		BigDecimal receivedQuantity) {
+	}
+
+	/**
+	 * @param direction secili fabrikaya gore {@code outgoing} ya da {@code incoming}
+	 * @param preparesHere secili fabrika duzenler, yola cikarir, iptal eder
+	 * @param receivesHere secili fabrika teslimi isaretler
+	 * @param linesWeightKg agirligi bilinen satirlarin toplami
+	 * @param lines listede bos
+	 */
+	record Shipment(long id, String number, String direction, End from, End to, Long vehicleId, String vehiclePlate,
+		String vehicleTypeName, Driver driver, String status, LocalDateTime plannedAt, String note,
+		BigDecimal lossPercentLimit, int lossPieceLimit, Weighing departure, LocalDateTime departedAt,
+		String departedByName, Weighing arrival, LocalDateTime deliveredAt, String deliveredByName,
+		String receiverName, boolean isDiscrepant, String discrepancyReason, LocalDateTime cancelledAt,
+		boolean preparesHere, boolean receivesHere, int lineCount, BigDecimal linesWeightKg, List<Line> lines,
+		LocalDateTime createdAt) {
+	}
+
+	private record ShipmentRecord(long id, String number, Long fromFactoryId, Long fromPartnerId, Long fromSiteId,
+		String fromName, String fromSiteName, Long toFactoryId, Long toPartnerId, Long toSiteId, String toName,
+		String toSiteName, Long vehicleId, String vehiclePlate, String vehicleTypeName, Long driverUserId,
+		String driverName, String driverPhone, String status, LocalDateTime plannedAt, String note,
+		BigDecimal lossPercentLimit, int lossPieceLimit, BigDecimal departureGrossKg, BigDecimal departureTareKg,
+		LocalDateTime departedAt, String departedByName, BigDecimal arrivalGrossKg, BigDecimal arrivalTareKg,
+		LocalDateTime deliveredAt, String deliveredByName, String receiverName, boolean isDiscrepant,
+		String discrepancyReason, LocalDateTime cancelledAt, int lineCount, BigDecimal linesWeightKg,
+		LocalDateTime createdAt) {
+
+		Shipment shipment(Long here, List<Line> lines) {
+			return new Shipment(id, number, Objects.equals(fromFactoryId, here) ? "outgoing" : "incoming",
+				new End(fromFactoryId, fromPartnerId, fromSiteId, fromName, fromSiteName),
+				new End(toFactoryId, toPartnerId, toSiteId, toName, toSiteName), vehicleId, vehiclePlate,
+				vehicleTypeName, driverName == null ? null : new Driver(driverUserId, driverName, driverPhone), status,
+				plannedAt, note, lossPercentLimit, lossPieceLimit, Weighing.of(departureGrossKg, departureTareKg),
+				departedAt, departedByName, Weighing.of(arrivalGrossKg, arrivalTareKg), deliveredAt, deliveredByName,
+				receiverName, isDiscrepant, discrepancyReason, cancelledAt,
+				here != null && here.equals(preparingFactory()), here != null && here.equals(receivingFactory()),
+				lineCount, linesWeightKg, lines, createdAt);
+		}
+
+		Long preparingFactory() {
+			return fromFactoryId != null ? fromFactoryId : toFactoryId;
+		}
+
+		Long receivingFactory() {
+			return toFactoryId != null ? toFactoryId : fromFactoryId;
+		}
+	}
+
+	private record NewLine(ShipmentRequest.Line request, String description, String sourceLabel, String unit,
+		BigDecimal weightKg) {
+	}
+
+	private static final String SELECT = """
+		select s.*, coalesce(ff.name, fp.name) as from_name, fs.name as from_site_name,
+			coalesce(tf.name, tp.name) as to_name, ts.name as to_site_name, vt.name as vehicle_type_name,
+			du.name as departed_by_name, au.name as delivered_by_name,
+			(select count(*) from shipment_lines l where l.shipment_id = s.id) as line_count,
+			(select sum(l.weight_kg) from shipment_lines l where l.shipment_id = s.id) as lines_weight_kg
+		from shipments s
+		left join factories ff on ff.id = s.from_factory_id
+		left join partners fp on fp.id = s.from_partner_id
+		left join partner_sites fs on fs.id = s.from_site_id
+		left join factories tf on tf.id = s.to_factory_id
+		left join partners tp on tp.id = s.to_partner_id
+		left join partner_sites ts on ts.id = s.to_site_id
+		left join vehicles v on v.id = s.vehicle_id
+		left join vehicle_types vt on vt.id = v.vehicle_type_id
+		left join users du on du.id = s.departed_by
+		left join users au on au.id = s.delivered_by
+		""";
+
+	private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyyMMdd");
+
+	private final JdbcClient jdbc;
+	private final ShipmentSources sources;
+	private final ShipmentLimits limits;
+	private final ZoneId zone;
+
+	Shipments(JdbcClient jdbc, ShipmentSources sources, ShipmentLimits limits,
+		@Value("${olive.shipment.zone:Europe/Istanbul}") String zone) {
+		this.jdbc = jdbc;
+		this.sources = sources;
+		this.limits = limits;
+		this.zone = ZoneId.of(zone);
+	}
+
+	/**
+	 * En yeni 200 sevkiyat.
+	 *
+	 * @param status {@code open}: hazirlanan ve yoldaki
+	 * @param search numara, plaka, sofor ya da ucun adinda
+	 */
+	@Transactional(readOnly = true)
+	List<Shipment> all(String direction, String status, String search) {
+		ValidationErrors errors = new ValidationErrors();
+		if (direction != null && !DIRECTIONS.contains(direction)) {
+			errors.add("direction", MessageKeys.IN);
+		}
+		if (status != null && !STATUSES.contains(status)) {
+			errors.add("status", MessageKeys.IN);
+		}
+		errors.throwIfAny();
+		Long here = TenantContext.factoryId().orElse(null);
+		StringBuilder sql = new StringBuilder(SELECT).append(" where true");
+		Map<String, Object> params = new LinkedHashMap<>();
+		if (direction != null) {
+			sql.append(direction.equals("outgoing") ? " and s.from_factory_id = :here" : " and s.to_factory_id = :here");
+			params.put("here", here);
+		}
+		if ("open".equals(status)) {
+			sql.append(" and s.status in ('preparing', 'in_transit')");
+		} else if (status != null) {
+			sql.append(" and s.status = :status");
+			params.put("status", status);
+		}
+		if (search != null && !search.isBlank()) {
+			sql.append(" and lower(concat_ws(' ', s.number, s.vehicle_plate, s.driver_name, ff.name, fp.name, tf.name,"
+				+ " tp.name)) like :like");
+			params.put("like", "%" + search.trim().toLowerCase(Locale.ROOT) + "%");
+		}
+		sql.append(" order by s.id desc limit 200");
+		return jdbc.sql(sql.toString()).params(params).query(ShipmentRecord.class).list().stream()
+			.map(row -> row.shipment(here, List.of())).toList();
+	}
+
+	@Transactional(readOnly = true)
+	Shipment get(long id) {
+		return find(id).shipment(TenantContext.factoryId().orElse(null), lines(id));
+	}
+
+	@Transactional
+	Shipment create(ShipmentRequest request, long userId) {
+		long here = ShipmentLimits.factory();
+		validateEnds(request, here);
+		Map<String, Object> columns = columns(request, here);
+		List<NewLine> lines = check(request.lines(), request.fromPartnerId() == null);
+		LocalDateTime now = Timestamps.now();
+		long id = jdbc.sql("""
+			insert into shipments (number, from_factory_id, from_partner_id, from_site_id, to_factory_id, to_partner_id,
+				to_site_id, vehicle_id, vehicle_plate, driver_user_id, driver_name, driver_phone, planned_at, note,
+				loss_percent_limit, loss_piece_limit, created_by, created_at, updated_at)
+			values (:number, :fromFactory, :fromPartner, :fromSite, :toFactory, :toPartner, :toSite, :vehicle, :plate,
+				:driverUser, :driverName, :driverPhone, :planned, :note, :lossPercent, :lossPieces, :user, :now, :now)
+			returning id
+			""").params(columns).param("number", nextNumber(now)).param("user", userId).param("now", now)
+			.query(Long.class).single();
+		insertLines(id, lines);
+		return get(id);
+	}
+
+	@Transactional
+	Shipment update(long id, ShipmentRequest request) {
+		ShipmentRecord shipment = preparing(id, "düzenlenemez");
+		if ((shipment.fromPartnerId() == null) != (request.fromPartnerId() == null)) {
+			throw new BusinessRuleException("Sevkiyatın yönü değişmez; iptal edip yenisini açın.");
+		}
+		long here = ShipmentLimits.factory();
+		validateEnds(request, here);
+		Map<String, Object> columns = columns(request, here);
+		List<NewLine> lines = check(request.lines(), request.fromPartnerId() == null);
+		jdbc.sql("""
+			update shipments set from_factory_id = :fromFactory, from_partner_id = :fromPartner,
+				from_site_id = :fromSite, to_factory_id = :toFactory, to_partner_id = :toPartner, to_site_id = :toSite,
+				vehicle_id = :vehicle, vehicle_plate = :plate, driver_user_id = :driverUser, driver_name = :driverName,
+				driver_phone = :driverPhone, planned_at = :planned, note = :note, loss_percent_limit = :lossPercent,
+				loss_piece_limit = :lossPieces, updated_at = :now
+			where id = :id
+			""").params(columns).param("now", Timestamps.now()).param("id", id).update();
+		jdbc.sql("delete from shipment_lines where shipment_id = :id").param("id", id).update();
+		insertLines(id, lines);
+		return get(id);
+	}
+
+	/** Yola cikar: satir, plaka ve sofor zorunlu; tartim istege bagli. Sofor bos ise aractaki sofor yazilir. */
+	@Transactional
+	Shipment depart(long id, BigDecimal gross, BigDecimal tare, long userId) {
+		ShipmentRecord shipment = preparing(id, "yola çıkarılamaz");
+		validateWeighing(gross, tare);
+		if (shipment.lineCount() == 0) {
+			throw new BusinessRuleException("Yük satırı olmayan sevkiyat yola çıkamaz.");
+		}
+		Long driverUser = shipment.driverUserId();
+		String driverName = shipment.driverName();
+		if (driverName == null && shipment.vehicleId() != null) {
+			Driver aboard = aboard(shipment.vehicleId());
+			driverUser = aboard == null ? null : aboard.userId();
+			driverName = aboard == null ? null : aboard.name();
+		}
+		if (shipment.fromFactoryId() != null) {
+			if (shipment.vehiclePlate() == null) {
+				throw new BusinessRuleException("Yola çıkmadan önce aracı seçin ya da plakasını yazın.");
+			}
+			if (driverName == null) {
+				throw new BusinessRuleException("Yola çıkmadan önce şoförü yazın ya da şoför kabin QR kodunu okutsun.");
+			}
+			recheckSources(lines(id));
+		}
+		jdbc.sql("""
+			update shipments set status = 'in_transit', departure_gross_kg = :gross, departure_tare_kg = :tare,
+				driver_user_id = :driverUser, driver_name = :driverName, departed_at = :now, departed_by = :user,
+				updated_at = :now
+			where id = :id
+			""").param("gross", gross).param("tare", tare).param("driverUser", driverUser)
+			.param("driverName", driverName).param("now", Timestamps.now()).param("user", userId).param("id", id)
+			.update();
+		return get(id);
+	}
+
+	/** @param received satir id'si: gelen miktar; butun satirlar gelmeli */
+	@Transactional
+	Shipment deliver(long id, BigDecimal gross, BigDecimal tare, Map<Long, BigDecimal> received, String receiverName,
+		String reason, long userId) {
+		ShipmentRecord shipment = lock(id);
+		if (ShipmentLimits.factory() != shipment.receivingFactory()) {
+			throw new BusinessRuleException("Bu sevkiyatı yalnız alan fabrika teslim alabilir.");
+		}
+		// Firmanin yola cikisini biz gormeyebiliriz: hazirlanan kayit dogrudan teslim alinir
+		boolean ready = shipment.status().equals("in_transit")
+			|| (shipment.status().equals("preparing") && shipment.fromPartnerId() != null);
+		if (!ready) {
+			throw new BusinessRuleException("Yalnız yoldaki sevkiyat teslim alınabilir.");
+		}
+		validateWeighing(gross, tare);
+		List<Line> lines = lines(id);
+		if (lines.isEmpty()) {
+			throw new BusinessRuleException("Yük satırı olmayan sevkiyat teslim alınamaz.");
+		}
+		ValidationErrors errors = new ValidationErrors();
+		if (received.size() != lines.size() || lines.stream().anyMatch(line -> received.get(line.id()) == null)) {
+			errors.add("lines", "Her satır için gelen miktarı yazın.");
+		}
+		errors.throwIfAny();
+		List<String> excess = excess(shipment, lines, received, Weighing.of(gross, tare));
+		if (!excess.isEmpty() && reason == null) {
+			errors.add("reason", "Fire sınırı aşıldı (" + String.join(", ", excess) + "); nedenini yazın.");
+			errors.throwIfAny();
+		}
+		for (Line line : lines) {
+			jdbc.sql("update shipment_lines set received_quantity = :quantity where id = :id")
+				.param("quantity", received.get(line.id())).param("id", line.id()).update();
+		}
+		jdbc.sql("""
+			update shipments set status = 'delivered', arrival_gross_kg = :gross, arrival_tare_kg = :tare,
+				delivered_at = :now, delivered_by = :user, receiver_name = :receiver, is_discrepant = :discrepant,
+				discrepancy_reason = :reason, updated_at = :now
+			where id = :id
+			""").param("gross", gross).param("tare", tare).param("now", Timestamps.now()).param("user", userId)
+			.param("receiver", receiverName).param("discrepant", !excess.isEmpty()).param("reason", reason)
+			.param("id", id).update();
+		return get(id);
+	}
+
+	@Transactional
+	Shipment cancel(long id, long userId) {
+		preparing(id, "iptal edilemez");
+		jdbc.sql("""
+			update shipments set status = 'cancelled', cancelled_at = :now, cancelled_by = :user, updated_at = :now
+			where id = :id
+			""").param("now", Timestamps.now()).param("user", userId).param("id", id).update();
+		return get(id);
+	}
+
+	private ShipmentRecord find(long id) {
+		return jdbc.sql(SELECT + " where s.id = :id").param("id", id).query(ShipmentRecord.class).optional()
+			.orElseThrow(() -> new ModelNotFoundException("Shipment", id));
+	}
+
+	private ShipmentRecord lock(long id) {
+		jdbc.sql("select id from shipments where id = :id for update").param("id", id).query(Long.class).optional()
+			.orElseThrow(() -> new ModelNotFoundException("Shipment", id));
+		return find(id);
+	}
+
+	private ShipmentRecord preparing(long id, String refusal) {
+		ShipmentRecord shipment = lock(id);
+		if (ShipmentLimits.factory() != shipment.preparingFactory()) {
+			throw new BusinessRuleException("Bu sevkiyatı yalnız hazırlayan fabrika değiştirebilir.");
+		}
+		if (!shipment.status().equals("preparing")) {
+			throw new BusinessRuleException("Sevkiyat artık hazırlanmıyor; " + refusal + ".");
+		}
+		return shipment;
+	}
+
+	private List<Line> lines(long shipmentId) {
+		return jdbc.sql("""
+			select id, kind, material_id, finished_product_id, slot_id, packaging_lot_id, description, source_label,
+				quantity, unit, weight_kg, received_quantity
+			from shipment_lines where shipment_id = :id order by position, id
+			""").param("id", shipmentId).query(Line.class).list();
+	}
+
+	private void validateEnds(ShipmentRequest request, long here) {
+		ValidationErrors errors = new ValidationErrors();
+		if (request.fromPartnerId() != null) {
+			partner(errors, "from_partner_id", request.fromPartnerId(), "from_site_id", request.fromSiteId());
+		} else if (request.toFactoryId() != null) {
+			if (request.toFactoryId() == here) {
+				errors.add("to_factory_id", "Sevkiyat aynı fabrikaya gönderilemez.");
+			} else if (!jdbc.sql("select exists (select 1 from factories where id = :id and is_active)")
+				.param("id", request.toFactoryId()).query(Boolean.class).single()) {
+				errors.add("to_factory_id", MessageKeys.EXISTS);
+			}
+			if (request.toPartnerId() != null) {
+				errors.add("to_partner_id", "Varış ya fabrika ya firma olur.");
+			}
+		} else if (request.toPartnerId() != null) {
+			partner(errors, "to_partner_id", request.toPartnerId(), "to_site_id", request.toSiteId());
+		} else {
+			errors.add("to_factory_id", MessageKeys.REQUIRED);
+		}
+		if (request.vehicleId() != null && !jdbc.sql(
+			"select exists (select 1 from vehicles where id = :id and is_active)").param("id", request.vehicleId())
+			.query(Boolean.class).single()) {
+			errors.add("vehicle_id", MessageKeys.EXISTS);
+		}
+		if (request.driverUserId() != null && userName(request.driverUserId()) == null) {
+			errors.add("driver_user_id", MessageKeys.EXISTS);
+		}
+		errors.throwIfAny();
+	}
+
+	private void partner(ValidationErrors errors, String field, long partnerId, String siteField, Long siteId) {
+		if (!jdbc.sql("select exists (select 1 from partners where id = :id and is_active)").param("id", partnerId)
+			.query(Boolean.class).single()) {
+			errors.add(field, MessageKeys.EXISTS);
+		} else if (siteId != null && !jdbc.sql(
+			"select exists (select 1 from partner_sites where id = :id and partner_id = :partner)").param("id", siteId)
+			.param("partner", partnerId).query(Boolean.class).single()) {
+			errors.add(siteField, MessageKeys.EXISTS);
+		}
+	}
+
+	/** Dogrulanmis istegin kolonlari; arac seciliyse plakasi, sofor yazilmadiysa aractaki sofor. */
+	private Map<String, Object> columns(ShipmentRequest request, long here) {
+		boolean inbound = request.fromPartnerId() != null;
+		boolean toPartner = !inbound && request.toFactoryId() == null;
+		ShipmentLimits.Limits defaults = limits.get();
+		Long driverUser = request.driverUserId();
+		String driverName = driverUser != null ? userName(driverUser) : request.driverName();
+		if (driverName == null && request.vehicleId() != null) {
+			Driver aboard = aboard(request.vehicleId());
+			driverUser = aboard == null ? null : aboard.userId();
+			driverName = aboard == null ? null : aboard.name();
+		}
+		Map<String, Object> params = new HashMap<>();
+		params.put("fromFactory", inbound ? null : here);
+		params.put("fromPartner", request.fromPartnerId());
+		params.put("fromSite", inbound ? request.fromSiteId() : null);
+		params.put("toFactory", inbound ? Long.valueOf(here) : request.toFactoryId());
+		params.put("toPartner", toPartner ? request.toPartnerId() : null);
+		params.put("toSite", toPartner ? request.toSiteId() : null);
+		params.put("vehicle", request.vehicleId());
+		params.put("plate", request.vehicleId() == null ? request.vehiclePlate()
+			: jdbc.sql("select plate from vehicles where id = :id").param("id", request.vehicleId())
+				.query(String.class).single());
+		params.put("driverUser", driverUser);
+		params.put("driverName", driverName);
+		params.put("driverPhone", request.driverPhone());
+		params.put("planned", request.plannedAt());
+		params.put("note", request.note());
+		params.put("lossPercent", request.lossPercentLimit() == null ? defaults.lossPercent()
+			: request.lossPercentLimit());
+		params.put("lossPieces", request.lossPieceLimit() == null ? defaults.lossPieces() : request.lossPieceLimit());
+		return params;
+	}
+
+	private Driver aboard(long vehicleId) {
+		return jdbc.sql("""
+			select b.user_id, u.name, null::varchar as phone from vehicle_boardings b join users u on u.id = b.user_id
+			where b.vehicle_id = :vehicle and b.left_at is null
+			""").param("vehicle", vehicleId).query(Driver.class).optional().orElse(null);
+	}
+
+	private String userName(long userId) {
+		return jdbc.sql("select name from users where id = :id").param("id", userId).query(String.class).optional()
+			.orElse(null);
+	}
+
+	/** Kaynakli satirda ad, birim ve agirlik stoktan gelir; ayni kaynagin satirlari toplami eldekini gecemez. */
+	private List<NewLine> check(List<ShipmentRequest.Line> requested, boolean fromStock) {
+		ValidationErrors errors = new ValidationErrors();
+		Map<String, List<ShipmentSources.Source>> loaded = new HashMap<>();
+		Map<ShipmentSources.Source, BigDecimal> used = new HashMap<>();
+		List<NewLine> lines = new ArrayList<>();
+		for (int i = 0; i < requested.size(); i++) {
+			ShipmentRequest.Line line = requested.get(i);
+			String path = "lines." + i + ".";
+			if (!ShipmentSources.KINDS.contains(line.kind())) {
+				errors.add(path + "kind", MessageKeys.IN);
+				continue;
+			}
+			if (!fromStock || line.kind().equals(ShipmentSources.OTHER)) {
+				if (line.description() == null) {
+					errors.add(path + "description", MessageKeys.REQUIRED);
+				}
+				if (line.unit() == null) {
+					errors.add(path + "unit", MessageKeys.REQUIRED);
+				}
+				lines.add(new NewLine(withoutSource(line), line.description(), null, line.unit(),
+					"KG".equalsIgnoreCase(line.unit()) ? line.quantity() : null));
+				continue;
+			}
+			ShipmentSources.Source source = loaded.computeIfAbsent(line.kind(), sources::of).stream()
+				.filter(candidate -> candidate.matches(line)).findFirst().orElse(null);
+			if (source == null) {
+				errors.add(path + sourceField(line.kind()), MessageKeys.EXISTS);
+				continue;
+			}
+			if (source.unit().equals("ADET") && line.quantity().stripTrailingZeros().scale() > 0) {
+				errors.add(path + "quantity", MessageKeys.INTEGER);
+				continue;
+			}
+			if (used.merge(source, line.quantity(), BigDecimal::add).compareTo(source.available()) > 0) {
+				errors.add(path + "quantity", tooMuch(source));
+			}
+			lines.add(new NewLine(line, source.description(), source.sourceLabel(), source.unit(),
+				source.kgPerUnit() == null ? null : line.quantity().multiply(source.kgPerUnit())));
+		}
+		errors.throwIfAny();
+		return lines;
+	}
+
+	private static ShipmentRequest.Line withoutSource(ShipmentRequest.Line line) {
+		return new ShipmentRequest.Line(line.kind(), null, null, null, null, line.description(), line.quantity(),
+			line.unit());
+	}
+
+	/** Kayittan sonra stok azalmis olabilir: yola cikarken yeniden bakilir. */
+	private void recheckSources(List<Line> lines) {
+		Map<String, List<ShipmentSources.Source>> loaded = new HashMap<>();
+		Map<ShipmentSources.Source, BigDecimal> used = new HashMap<>();
+		for (Line line : lines) {
+			if (line.kind().equals(ShipmentSources.OTHER)) {
+				continue;
+			}
+			ShipmentRequest.Line key = new ShipmentRequest.Line(line.kind(), line.materialId(),
+				line.finishedProductId(), line.slotId(), line.packagingLotId(), null, line.quantity(), null);
+			ShipmentSources.Source source = loaded.computeIfAbsent(line.kind(), sources::of).stream()
+				.filter(candidate -> candidate.matches(key)).findFirst()
+				.orElseThrow(() -> new BusinessRuleException(line.description() + " (" + line.sourceLabel()
+					+ ") artık stokta yok; satırı düzeltin."));
+			if (used.merge(source, line.quantity(), BigDecimal::add).compareTo(source.available()) > 0) {
+				throw new BusinessRuleException(line.description() + ": " + tooMuch(source));
+			}
+		}
+	}
+
+	private static String tooMuch(ShipmentSources.Source source) {
+		return source.sourceLabel() + " içinde " + number(source.available()) + " " + source.unit() + " var.";
+	}
+
+	private static String sourceField(String kind) {
+		return switch (kind) {
+			case ShipmentSources.BULK -> "material_id";
+			case ShipmentSources.PRODUCT -> "slot_id";
+			default -> "packaging_lot_id";
+		};
+	}
+
+	private void insertLines(long shipmentId, List<NewLine> lines) {
+		int position = 0;
+		for (NewLine line : lines) {
+			jdbc.sql("""
+				insert into shipment_lines (shipment_id, position, kind, material_id, finished_product_id, slot_id,
+					packaging_lot_id, description, source_label, quantity, unit, weight_kg)
+				values (:shipment, :position, :kind, :material, :product, :slot, :lot, :description, :label, :quantity,
+					:unit, :weight)
+				""").param("shipment", shipmentId).param("position", ++position).param("kind", line.request().kind())
+				.param("material", line.request().materialId()).param("product", line.request().finishedProductId())
+				.param("slot", line.request().slotId()).param("lot", line.request().packagingLotId())
+				.param("description", line.description()).param("label", line.sourceLabel())
+				.param("quantity", line.request().quantity()).param("unit", line.unit())
+				.param("weight", line.weightKg()).update();
+		}
+	}
+
+	/** Siniri asan farklar: kg ve litrede yuzde, digerlerinde adet; iki tartim varsa net fark da yuzdeyle. */
+	private static List<String> excess(ShipmentRecord shipment, List<Line> lines, Map<Long, BigDecimal> received,
+		Weighing arrival) {
+		List<String> excess = new ArrayList<>();
+		for (Line line : lines) {
+			BigDecimal difference = line.quantity().subtract(received.get(line.id())).abs();
+			boolean weighed = line.unit().equalsIgnoreCase("KG") || line.unit().equalsIgnoreCase("LITRE");
+			boolean over = weighed ? overPercent(difference, line.quantity(), shipment.lossPercentLimit())
+				: difference.compareTo(BigDecimal.valueOf(shipment.lossPieceLimit())) > 0;
+			if (over) {
+				excess.add(line.description() + " " + number(difference) + " " + line.unit());
+			}
+		}
+		Weighing departure = Weighing.of(shipment.departureGrossKg(), shipment.departureTareKg());
+		if (departure != null && arrival != null) {
+			BigDecimal difference = departure.netKg().subtract(arrival.netKg()).abs();
+			if (overPercent(difference, departure.netKg(), shipment.lossPercentLimit())) {
+				excess.add("tartım " + number(difference) + " KG");
+			}
+		}
+		return excess;
+	}
+
+	private static boolean overPercent(BigDecimal difference, BigDecimal whole, BigDecimal limit) {
+		return difference.multiply(BigDecimal.valueOf(100)).compareTo(whole.multiply(limit)) > 0;
+	}
+
+	private static String number(BigDecimal value) {
+		return value.stripTrailingZeros().toPlainString().replace('.', ',');
+	}
+
+	private static void validateWeighing(BigDecimal gross, BigDecimal tare) {
+		ValidationErrors errors = new ValidationErrors();
+		if (gross == null && tare != null) {
+			errors.add("gross_kg", MessageKeys.REQUIRED);
+		} else if (gross != null && tare == null) {
+			errors.add("tare_kg", MessageKeys.REQUIRED);
+		} else if (gross != null && (tare.signum() < 0 || gross.compareTo(tare) <= 0)) {
+			errors.add("gross_kg", "Brüt, daradan büyük olmalı.");
+		} else if (gross != null && gross.compareTo(BigDecimal.valueOf(9_999_999)) > 0) {
+			errors.add("gross_kg", MessageKeys.MAX, "value", 9_999_999);
+		}
+		errors.throwIfAny();
+	}
+
+	/** Sira sirketin butun fabrikalarinda tek; gun fabrikanin saatiyle. */
+	private String nextNumber(LocalDateTime now) {
+		LocalDate day = now.atOffset(ZoneOffset.UTC).atZoneSameInstant(zone).toLocalDate();
+		int sequence = jdbc.sql("""
+			insert into shipment_counters (day, last_number) values (:day, 1)
+			on conflict (day) do update set last_number = shipment_counters.last_number + 1
+			returning last_number
+			""").param("day", day).query(Integer.class).single();
+		return "SVK-" + DAY.format(day) + "-" + String.format("%03d", sequence);
+	}
+
+}

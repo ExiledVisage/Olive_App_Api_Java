@@ -31,8 +31,8 @@ class FactoryMenusIT {
 	private static final String ADMIN = "admin@anadoluzeytin.test";
 	private static final String PLANNER = "planner@anadoluzeytin.test";
 	private static final List<String> POMACE = List.of("calendar", "day_batches", "qr_scan", "suppliers",
-		"production_products", "production_lines", "machines", "storage_units", "materials", "partners", "vehicles",
-		"analytics", "quality");
+		"production_products", "production_lines", "machines", "storage_units", "materials", "partners", "shipments",
+		"vehicles", "analytics", "quality");
 
 	@LocalServerPort
 	int port;

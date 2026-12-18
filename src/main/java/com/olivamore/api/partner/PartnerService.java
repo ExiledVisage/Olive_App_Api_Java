@@ -1,10 +1,12 @@
 package com.olivamore.api.partner;
 
 import com.olivamore.api.sales.CustomerAccounts;
+import com.olivamore.api.shared.error.BusinessRuleException;
 import com.olivamore.api.shared.error.HttpStatusException;
 import com.olivamore.api.shared.error.ModelNotFoundException;
 import com.olivamore.api.shared.validation.MessageKeys;
 import com.olivamore.api.shared.validation.ValidationErrors;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,10 +68,11 @@ class PartnerService {
 		return PartnerResponse.of(partner);
 	}
 
-	/** Musteri kaydi (bagliysa) kalir. Sevkiyatlar gelince kullanilan firma silinmez, pasife alinir. */
+	/** Musteri kaydi (bagliysa) kalir. Aracta ya da sevkiyatta kullanilan firma silinmez. */
 	@Transactional
 	void delete(long id) {
 		partners.delete(find(id));
+		flushDeletion("Bu firma araçlarda ya da sevkiyatlarda kullanılıyor, silinemez. Pasife alabilirsiniz.");
 	}
 
 	@Transactional
@@ -86,7 +89,20 @@ class PartnerService {
 
 	@Transactional
 	void deleteSite(long partnerId, long siteId) {
-		sites.delete(findSite(partnerId, siteId));
+		PartnerSite site = findSite(partnerId, siteId);
+		// listede kalirsa firmanin PERSIST cascade'i silmeyi flush'ta geri alir
+		site.getPartner().getSites().remove(site);
+		sites.delete(site);
+		flushDeletion("Bu tesis sevkiyatlarda kullanılıyor, silinemez. Pasife alabilirsiniz.");
+	}
+
+	/** Sevkiyatlar fabrikaya suzuldugu icin sayilamaz (RLS); kullanimi yabanci anahtar soyler. */
+	private void flushDeletion(String message) {
+		try {
+			partners.flush();
+		} catch (DataIntegrityViolationException e) {
+			throw new BusinessRuleException(message);
+		}
 	}
 
 	private void syncCustomer(Partner partner) {

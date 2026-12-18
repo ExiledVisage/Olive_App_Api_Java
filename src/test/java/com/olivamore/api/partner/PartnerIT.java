@@ -112,6 +112,7 @@ class PartnerIT {
 		long other = Api.id(api.post("/api/partners", Map.of("name", "Diğer", "code", "DGR")));
 		assertThat(api.delete("/api/partners/" + other + "/sites/" + siteId).status()).isEqualTo(404);
 		assertThat(api.delete("/api/partners/" + id + "/sites/" + siteId).status()).isEqualTo(200);
+		assertThat(Api.data(api.get("/api/partners/" + id)).get("sites")).isEmpty();
 		assertThat(api.delete("/api/partners/" + id).status()).isEqualTo(200);
 		assertThat(api.get("/api/partners/" + id).status()).isEqualTo(404);
 	}
