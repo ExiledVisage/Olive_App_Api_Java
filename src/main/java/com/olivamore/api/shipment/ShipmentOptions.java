@@ -54,14 +54,7 @@ class ShipmentOptions {
 			.query(Named.class).list().stream()
 			.map(partner -> new PartnerOption(partner.id(), partner.name(),
 				sites.getOrDefault(partner.id(), List.of()))).toList();
-		List<VehicleOption> vehicles = jdbc.sql("""
-			select v.id, v.plate, t.name as type_name, u.name as driver_name
-			from vehicles v
-			join vehicle_types t on t.id = v.vehicle_type_id
-			left join vehicle_boardings b on b.vehicle_id = v.id and b.left_at is null
-			left join users u on u.id = b.user_id
-			where v.is_active order by v.plate, v.id
-			""").query(VehicleOption.class).list();
+		List<VehicleOption> vehicles = vehicles();
 		List<ProductTypeOption> types = jdbc.sql(
 			"select id, name, unit from production_product_types order by production_product_id, name, id")
 			.query(ProductTypeOption.class).list();
@@ -70,6 +63,18 @@ class ShipmentOptions {
 		List<Named> packaging = jdbc.sql("select id, name from packaging_items where is_active order by name, id")
 			.query(Named.class).list();
 		return new Options(factories, partners, vehicles, types, finished, packaging);
+	}
+
+	@Transactional(readOnly = true)
+	List<VehicleOption> vehicles() {
+		return jdbc.sql("""
+			select v.id, v.plate, t.name as type_name, u.name as driver_name
+			from vehicles v
+			join vehicle_types t on t.id = v.vehicle_type_id
+			left join vehicle_boardings b on b.vehicle_id = v.id and b.left_at is null
+			left join users u on u.id = b.user_id
+			where v.is_active order by v.plate, v.id
+			""").query(VehicleOption.class).list();
 	}
 
 }

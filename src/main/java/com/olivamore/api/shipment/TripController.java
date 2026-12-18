@@ -76,6 +76,12 @@ class TripController {
 		List<VehicleTracking.Reading> points) {
 	}
 
+	record CollectRequest(
+		@DecimalMin(value = "0", inclusive = false, message = MessageKeys.GT)
+		@DecimalMax(value = "999999999", message = MessageKeys.MAX)
+		BigDecimal estimatedKg) {
+	}
+
 	private final Trips trips;
 	private final VehicleTracking tracking;
 
@@ -116,6 +122,22 @@ class TripController {
 	DataResponse<Shipments.Shipment> deliver(@PathVariable long id, @Valid @RequestBody DeliverRequest request,
 		@AuthenticationPrincipal CurrentUser user) {
 		return DataResponse.of(trips.deliver(user.id(), id, request.delivery()));
+	}
+
+	/** Zeytin toplama seferi: durak yuklendi, tahmini kilo istege bagli. */
+	@PostMapping("/api/me/trips/{id}/stops/{stopId}/collect")
+	@PreAuthorize("hasAuthority('shipment.drive')")
+	DataResponse<Shipments.Shipment> collect(@PathVariable long id, @PathVariable long stopId,
+		@Valid @RequestBody CollectRequest request, @AuthenticationPrincipal CurrentUser user) {
+		return DataResponse.of(trips.collect(user.id(), id, stopId, request.estimatedKg()));
+	}
+
+	/** Durak alinmadi; neden zorunlu. */
+	@PostMapping("/api/me/trips/{id}/stops/{stopId}/skip")
+	@PreAuthorize("hasAuthority('shipment.drive')")
+	DataResponse<Shipments.Shipment> skip(@PathVariable long id, @PathVariable long stopId,
+		@Valid @RequestBody PickupController.SkipRequest request, @AuthenticationPrincipal CurrentUser user) {
+		return DataResponse.of(trips.skip(user.id(), id, stopId, Texts.trim(request.reason())));
 	}
 
 	@GetMapping("/api/me/trips/{id}/route")

@@ -2,7 +2,7 @@
 -- tesisi); en az biri fabrika. Iki ucun fabrikasi da satiri gorur. Plaka ve sofor adi kayda kopyalanir: arac ya da
 -- hesap silinse de sevkiyatta kalir. origin_company ve origin_token: firmadan gelende gonderenin okutulan paylasimi
 -- (OleOS kullanan baska sirketin kisa adi ve anahtari); icerigi kopyalanmaz, her acilista gonderenden okunur. order_id: siparisten acilan sevkiyat (5b).
--- arrived_at: soforun fabrikamiza varisi; teslim alininca durum degisir. Stok bu tablodan degismez (5. ve 6. asama).
+-- is_pickup: zeytin toplama seferi (7); cikis ucu ve yuk satiri yok, duraklari pickup_stops. arrived_at: soforun fabrikamiza varisi; teslim alininca durum degisir. Stok bu tablodan degismez (5. ve 6. asama).
 
 CREATE TABLE shipments (
     id bigint NOT NULL,
@@ -14,6 +14,9 @@ CREATE TABLE shipments (
     to_partner_id bigint,
     to_site_id bigint,
     order_id bigint,
+    is_pickup boolean DEFAULT false NOT NULL,
+    release_mode character varying(10),
+    weighing_mode character varying(10),
     vehicle_id bigint,
     vehicle_plate character varying(20),
     driver_user_id bigint,
@@ -44,7 +47,12 @@ CREATE TABLE shipments (
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
     CONSTRAINT shipments_status_check CHECK (status IN ('preparing', 'in_transit', 'delivered', 'cancelled')),
-    CONSTRAINT shipments_from_check CHECK (num_nonnulls(from_factory_id, from_partner_id) = 1),
+    CONSTRAINT shipments_from_check CHECK (num_nonnulls(from_factory_id, from_partner_id)
+        = CASE WHEN is_pickup THEN 0 ELSE 1 END),
+    CONSTRAINT shipments_pickup_check CHECK ((is_pickup AND to_factory_id IS NOT NULL
+            AND release_mode IN ('each', 'all') AND release_mode IS NOT NULL
+            AND weighing_mode IN ('per_stop', 'total') AND weighing_mode IS NOT NULL)
+        OR (NOT is_pickup AND num_nonnulls(release_mode, weighing_mode) = 0)),
     CONSTRAINT shipments_to_check CHECK (num_nonnulls(to_factory_id, to_partner_id) = 1),
     CONSTRAINT shipments_order_check CHECK (order_id IS NULL OR (from_factory_id IS NOT NULL AND to_partner_id IS NOT NULL)),
     CONSTRAINT shipments_own_end_check CHECK (from_factory_id IS NOT NULL OR to_factory_id IS NOT NULL),

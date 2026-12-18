@@ -28,7 +28,7 @@ class RecallSources {
 					concat_ws(' · ', s.name, to_char(b.received_at, 'DD.MM.YYYY'), trim_scale(b.quantity_kg) || ' kg')
 						as detail
 				from production_batches b left join suppliers s on s.id = b.supplier_id
-				where b.parent_batch_id is null
+				where b.parent_batch_id is null and b.status <> 'on_road'
 					and (cast(:q as varchar) is null or lower(b.batch_code) like :q or lower(s.name) like :q)
 				order by b.received_at desc, b.id desc limit 50""";
 			case "tank_material" -> """

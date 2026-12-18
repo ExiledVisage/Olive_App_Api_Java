@@ -107,6 +107,7 @@ class BatchProcessService {
 	@Transactional
 	void update(long id, UpdateBatchProcessRequest request, CurrentUser actor) {
 		BatchProcess process = find(id);
+		assertArrived(process);
 		ProcessStatus status = request.status();
 		authorize(process, status, actor);
 		JsonNode sent = OperationData.normalized(request.operationData());
@@ -159,6 +160,7 @@ class BatchProcessService {
 	@Transactional
 	void startMachine(long id, LocalDateTime now) {
 		BatchProcess process = find(id);
+		assertArrived(process);
 		assertTimer(process);
 		assertNotTankStage(process);
 		if (!isOpen(process)) {
@@ -170,6 +172,15 @@ class BatchProcessService {
 		assertPreviousStagesDone(process);
 		process.startMachine(now);
 		syncBatchStatus(process.getProductionBatchId());
+	}
+
+	/** Toplama seferindeki partide asama yurutulmez. */
+	private void assertArrived(BatchProcess process) {
+		ProductionBatch batch = batches.findById(process.getProductionBatchId()).orElseThrow();
+		if (batch.isOnRoad()) {
+			throw new BusinessRuleException("'" + batch.getBatchCode() + "' partisi yolda; aşamalar varış tartımından "
+				+ "sonra başlar.");
+		}
 	}
 
 	/** Makine biter; bundan sonra asamanin verileri kaydedilebilir. */

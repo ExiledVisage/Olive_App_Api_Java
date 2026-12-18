@@ -116,6 +116,19 @@ public class ProductionBatch extends AuditedEntity {
 		receivedAt = delivery.receivedAt;
 	}
 
+	public boolean isOnRoad() {
+		return status == BatchStatus.ON_ROAD;
+	}
+
+	/** Toplama seferinden varis. */
+	void arrive(BigDecimal kg, String slipNo, String plate, LocalDateTime now) {
+		status = BatchStatus.PENDING;
+		quantityKg = scaled(kg);
+		weighingSlipNo = slipNo;
+		truckPlate = plate;
+		receivedAt = now;
+	}
+
 	void changeSupplier(Long supplier, Long field) {
 		supplierId = supplier;
 		supplierFieldId = field;

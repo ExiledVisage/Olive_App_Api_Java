@@ -86,7 +86,7 @@ class ProductionBatchListing {
 		};
 	}
 
-	/** Teslimat: grup degil. Islenen: grup ya da makineli asamasi olmayan hattin partisi. */
+	/** Teslimat: grup degil. Islenen: varmis grup ya da makineli asamasi olmayan hattin partisi. */
 	private Specification<ProductionBatch> kind(String kind) {
 		if (kind == null) {
 			return Specification.unrestricted();
@@ -95,9 +95,9 @@ class ProductionBatchListing {
 			return (root, query, cb) -> cb.isNull(root.get("parentBatchId"));
 		}
 		Set<Long> machineLines = queries.linesWithMachine();
-		return (root, query, cb) -> machineLines.isEmpty() ? cb.conjunction()
-			: cb.or(cb.isNotNull(root.get("parentBatchId")),
-				cb.not(root.get("productionLineId").in(machineLines)));
+		return (root, query, cb) -> cb.and(cb.notEqual(root.get("status"), BatchStatus.ON_ROAD),
+			machineLines.isEmpty() ? cb.conjunction() : cb.or(cb.isNotNull(root.get("parentBatchId")),
+				cb.not(root.get("productionLineId").in(machineLines))));
 	}
 
 	private static LocalDate requiredDay(ValidationErrors errors, String field, String value) {

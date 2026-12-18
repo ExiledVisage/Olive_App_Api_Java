@@ -53,7 +53,7 @@ class CompareQueries {
 			select b.id::text as id, b.batch_code as name,
 				concat_ws(' · ', s.name, to_char(b.received_at, 'DD.MM.YYYY')) as detail
 			from production_batches b left join suppliers s on s.id = b.supplier_id
-			where b.parent_batch_id is null {ids}""",
+			where b.parent_batch_id is null and b.status <> 'on_road' {ids}""",
 		"line", "select l.id::text as id, l.name, l.description as detail from production_lines l where true {ids}",
 		"customer", """
 			select c.id::text as id,

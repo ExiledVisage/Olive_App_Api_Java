@@ -1,6 +1,7 @@
 package com.olivamore.api.production.batch;
 
 import com.olivamore.api.identity.CurrentUser;
+import com.olivamore.api.production.ExpectedDeliveries;
 import com.olivamore.api.production.batch.BatchQueries.LineProductRow;
 import com.olivamore.api.production.batch.BatchQueries.ProductType;
 import com.olivamore.api.productionline.ProductionLineResources;
@@ -37,9 +38,11 @@ import java.util.Set;
  * asamalar teslimatin gruplarinda, {@link BatchGroupService}). Kilo girildiyse kantar tartimi o kiloyla tamamlanir.
  */
 @Service
-class ProductionBatchService {
+class ProductionBatchService implements ExpectedDeliveries {
 
 	private static final String INPUT_TYPES = "input_production_product_type_ids";
+
+	private static final String ONLY_PICKUP = "Yoldaki parti yalnız toplama seferiyle açılır.";
 
 	private final ProductionBatchRepository batches;
 	private final BatchInputTypeRepository inputs;
@@ -65,16 +68,61 @@ class ProductionBatchService {
 	/** @return yeni parti id */
 	@Transactional
 	long create(CreateProductionBatchRequest request, CurrentUser user) {
+		if (request.status() == BatchStatus.ON_ROAD) {
+			throw new BusinessRuleException(ONLY_PICKUP);
+		}
+		return open(request, "", user);
+	}
+
+	@Override
+	@Transactional
+	public long expect(Expected expected, String truckPlate, String path, CurrentUser user) {
+		return open(new CreateProductionBatchRequest(expected.batchCode(), expected.inputProductionProductTypeIds(),
+			expected.productionLineId(), BatchStatus.ON_ROAD, null, truckPlate, null, expected.supplierId(),
+			expected.supplierFieldId(), null, null, null, expected.note()), path, user);
+	}
+
+	@Override
+	@Transactional
+	public void receive(long batchId, BigDecimal quantityKg, String weighingSlipNo, String truckPlate,
+		CurrentUser user) {
+		ProductionBatch batch = find(batchId);
+		if (!batch.isOnRoad()) {
+			throw new BusinessRuleException("'" + batch.getBatchCode() + "' partisi yolda değil; kantarı partiden girin.");
+		}
+		batch.arrive(quantityKg, weighingSlipNo, truckPlate, Timestamps.now());
+		List<ProductionLineResources.Stage> stages = StagePlan.of(queries.lineStages(batch.getProductionLineId()))
+			.delivery();
+		if (!stages.isEmpty() && queries.weighingTypes().contains(stages.getFirst().processTypeId())) {
+			processes.findByProductionBatchId(batchId).stream()
+				.filter(p -> p.getProductionStageId().equals(stages.getFirst().id())
+					&& p.getStatus() == ProcessStatus.WAITING)
+				.forEach(p -> lifecycle.completeWeighing(p.getId(), quantityKg, user));
+		}
+	}
+
+	@Override
+	@Transactional
+	public void discard(long batchId) {
+		ProductionBatch batch = find(batchId);
+		if (!batch.isOnRoad()) {
+			throw new BusinessRuleException("'" + batch.getBatchCode() + "' partisi fabrikaya girdi; seferden çıkarılamaz.");
+		}
+		batches.delete(batch);
+		batches.flush();
+	}
+
+	private long open(CreateProductionBatchRequest request, String path, CurrentUser user) {
 		ValidationErrors errors = new ValidationErrors();
 		List<Long> inputIds = request.inputProductionProductTypeIds();
 		if (batches.existsByBatchCode(request.batchCode())) {
-			errors.add("batch_code", MessageKeys.UNIQUE);
+			errors.add(path + "batch_code", MessageKeys.UNIQUE);
 		}
-		checkInputTypes(errors, inputIds);
+		checkInputTypes(errors, path, inputIds);
 		if (!queries.lineExists(request.productionLineId())) {
-			errors.add("production_line_id", MessageKeys.EXISTS);
+			errors.add(path + "production_line_id", MessageKeys.EXISTS);
 		}
-		checkSupplier(errors, request.supplierId(), request.supplierFieldId());
+		checkSupplier(errors, path, request.supplierId(), request.supplierFieldId());
 		LocalDateTime receivedAt = date(errors, "received_at", request.receivedAt());
 		LocalDateTime startedAt = date(errors, "started_at", request.startedAt());
 		LocalDateTime completedAt = date(errors, "completed_at", request.completedAt());
@@ -91,7 +139,7 @@ class ProductionBatchService {
 		ProductionBatch batch = batches.save(new ProductionBatch(request.batchCode(), lineId, request.supplierId(),
 			request.supplierFieldId(), user.id(), request.status() == null ? BatchStatus.PENDING : request.status(),
 			request.quantityKg(), request.truckPlate(), request.weighingSlipNo(),
-			receivedAt != null ? receivedAt : Timestamps.now(), startedAt, completedAt, request.note()));
+			receivedAt != null || request.status() == BatchStatus.ON_ROAD ? receivedAt : Timestamps.now(), startedAt, completedAt, request.note()));
 		long id = batch.getId();
 		for (int i = 0; i < inputTypes.size(); i++) {
 			inputs.save(new BatchInputType(id, inputTypes.get(i).id(), i));
@@ -113,6 +161,13 @@ class ProductionBatchService {
 	@Transactional
 	void update(long id, UpdateProductionBatchRequest request) {
 		ProductionBatch batch = find(id);
+		if (request.status() == BatchStatus.ON_ROAD && !batch.isOnRoad()) {
+			throw new BusinessRuleException(ONLY_PICKUP);
+		}
+		if (batch.isOnRoad() && (request.status() != null || touchesDeliveryInfo(request))) {
+			throw new BusinessRuleException("'" + batch.getBatchCode() + "' partisi yolda; bilgileri toplama seferinden "
+				+ "değişir.");
+		}
 		if (batch.isGroup() && touchesDeliveryInfo(request)) {
 			throw new BusinessRuleException("'" + batch.getBatchCode() + "' bir teslimatın grubu; tedarikçi, tarla, plaka, fiş, "
 				+ "varış ve kilo teslimattan gelir.");
@@ -121,7 +176,7 @@ class ProductionBatchService {
 		if (request.batchCode() != null && batches.existsByBatchCodeAndIdNot(request.batchCode(), id)) {
 			errors.add("batch_code", MessageKeys.UNIQUE);
 		}
-		checkSupplier(errors, value(request.supplierId()), value(request.supplierFieldId()));
+		checkSupplier(errors, "", value(request.supplierId()), value(request.supplierFieldId()));
 		Patch<LocalDateTime> receivedAt = patchDate(errors, "received_at", request.receivedAt());
 		Patch<LocalDateTime> startedAt = patchDate(errors, "started_at", request.startedAt());
 		Patch<LocalDateTime> completedAt = patchDate(errors, "completed_at", request.completedAt());
@@ -182,6 +237,10 @@ class ProductionBatchService {
 	@Transactional
 	void delete(long id) {
 		ProductionBatch batch = find(id);
+		if (batch.isOnRoad()) {
+			throw new BusinessRuleException("'" + batch.getBatchCode() + "' partisi yolda; toplama seferinden çıkarın ya da "
+				+ "seferi iptal edin.");
+		}
 		if (batch.isGroup()) {
 			groups.dissolve(batch);
 			return;
@@ -204,25 +263,26 @@ class ProductionBatchService {
 
 	// ---- dogrulama --------------------------------------------------------
 
-	private void checkInputTypes(ValidationErrors errors, List<Long> ids) {
+	private void checkInputTypes(ValidationErrors errors, String path, List<Long> ids) {
+		String field = path + INPUT_TYPES;
 		for (int i = 0; i < ids.size(); i++) {
 			if (ids.get(i) == null) {
-				errors.add(INPUT_TYPES + "." + i, MessageKeys.REQUIRED);
+				errors.add(field + "." + i, MessageKeys.REQUIRED);
 			}
 		}
-		errors.distinct(INPUT_TYPES, null, ids);
+		errors.distinct(field, null, ids);
 		Set<Long> existing = new LinkedHashSet<>(queries.existingProductTypes(ValidationErrors.present(ids)));
 		// Tekrar eden id ayrica "gecersiz" sayilmaz
 		ids.stream().filter(id -> id != null && ids.indexOf(id) != ids.lastIndexOf(id)).forEach(existing::add);
-		errors.exists(INPUT_TYPES, null, ids, existing);
+		errors.exists(field, null, ids, existing);
 	}
 
-	private void checkSupplier(ValidationErrors errors, Long supplierId, Long fieldId) {
+	private void checkSupplier(ValidationErrors errors, String path, Long supplierId, Long fieldId) {
 		if (supplierId != null && !queries.supplierExists(supplierId)) {
-			errors.add("supplier_id", MessageKeys.EXISTS);
+			errors.add(path + "supplier_id", MessageKeys.EXISTS);
 		}
 		if (fieldId != null && !queries.fieldExists(fieldId)) {
-			errors.add("supplier_field_id", MessageKeys.EXISTS);
+			errors.add(path + "supplier_field_id", MessageKeys.EXISTS);
 		}
 	}
 

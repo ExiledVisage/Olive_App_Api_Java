@@ -30,12 +30,15 @@ class Trips {
 	}
 
 	private final Shipments shipments;
+	private final Pickups pickups;
 	private final ShipmentPhotos photos;
 	private final CompanyWideReads companyWide;
 	private final TransactionTemplate transaction;
 
-	Trips(Shipments shipments, ShipmentPhotos photos, CompanyWideReads companyWide, TransactionTemplate transaction) {
+	Trips(Shipments shipments, Pickups pickups, ShipmentPhotos photos, CompanyWideReads companyWide,
+		TransactionTemplate transaction) {
 		this.shipments = shipments;
+		this.pickups = pickups;
 		this.photos = photos;
 		this.companyWide = companyWide;
 		this.transaction = transaction;
@@ -55,7 +58,26 @@ class Trips {
 	}
 
 	Shipments.Shipment depart(long userId, long id, BigDecimal gross, BigDecimal tare) {
-		return atFactoryOf(get(userId, id), () -> shipments.depart(id, gross, tare, userId));
+		Shipments.Shipment trip = get(userId, id);
+		return atFactoryOf(trip, () -> trip.pickup() != null ? pickups.depart(id, userId)
+			: shipments.depart(id, gross, tare, userId));
+	}
+
+	/** Toplama seferinde duragin zeytini yuklendi. */
+	Shipments.Shipment collect(long userId, long id, long stopId, BigDecimal estimatedKg) {
+		return atFactoryOf(pickup(userId, id), () -> pickups.collect(id, stopId, estimatedKg));
+	}
+
+	Shipments.Shipment skip(long userId, long id, long stopId, String reason) {
+		return atFactoryOf(pickup(userId, id), () -> pickups.skip(id, stopId, reason, userId));
+	}
+
+	private Shipments.Shipment pickup(long userId, long id) {
+		Shipments.Shipment trip = get(userId, id);
+		if (trip.pickup() == null) {
+			throw new ModelNotFoundException("Pickup", id);
+		}
+		return trip;
 	}
 
 	Shipments.Shipment arrive(long userId, long id) {

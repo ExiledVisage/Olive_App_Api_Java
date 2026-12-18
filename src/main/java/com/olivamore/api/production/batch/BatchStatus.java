@@ -4,9 +4,10 @@ import com.olivamore.api.shared.persistence.ValueEnum;
 import com.olivamore.api.shared.persistence.ValueEnumConverter;
 import jakarta.persistence.Converter;
 
-/** Partinin durumu. */
+/** Partinin durumu; {@code ON_ROAD}: toplama seferinde, varis tartimiyla {@code PENDING} olur. */
 public enum BatchStatus implements ValueEnum {
 
+	ON_ROAD("on_road"),
 	PENDING("pending"),
 	IN_PROGRESS("in_progress"),
 	COMPLETED("completed"),

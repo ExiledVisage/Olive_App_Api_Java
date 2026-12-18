@@ -1,7 +1,7 @@
 # Fabrika agi: fabrika turleri, firmalar, araclar, sevkiyat, GPS
 
 Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 tamam (API 108723a), asama 3 tamam (API 656fc62), asama 4 tamam (API a5a31c1),
-asama 5 tamam (API af6b7b8), asama 6 tamam (API 81bc637), asama 8 tamam (API d289c39), asama 9 yazildi.
+asama 5 tamam (API af6b7b8), asama 6 tamam (API 81bc637), asama 8 tamam (API d289c39), asama 9 tamam (API 8ecd7b7), asama 9b yazildi.
 
 Kullanici kararlari (2026-12-17):
 - Fabrika turleri menuleri de gizler (secenek B).
@@ -206,7 +206,7 @@ Cikista lottan `shipment_out`; kabulde alan fabrikada yeni lot (ayni lot kodu, t
   - SMS gondermek icin ucretli bir SMS saglayicisi (ornek: Netgsm, Iletimerkezi) ve onayli gonderici basligi
     gerekir; sirket kendi hesabini baglar (entegrasyon ayari). Saglayici yoksa baglanti WhatsApp/elle iletilir.
 
-## 7. Zeytin toplama seferi (oneri, kullanici yorumu bekleniyor)
+## 7. Zeytin toplama seferi
 
 Bugun parti (zeytin grubu) acilirken plaka, kantar fisi vb. yaziliyor: bu, zeytini tedarikcinin kendisinin
 getirdigi durum. Fabrika kendi aracini (ya da tuttugu nakliyeciyi) tarlaya gonderirse:
@@ -376,6 +376,21 @@ Her asama API + Flutter + test; her asama ayri commit, push yok.
    - Harita doseme adresi Flutter `.env` `MAP_TILE_URL`; varsayilan OpenStreetMap'in ucretsiz sunucusu (az kullanim
      icin). Canli kullanimda ucretli saglayici gerekir. Aydinlatma metni hukukcuya gosterilmeli.
 9b. Zeytin toplama seferi: parti formunda "Biz aliyoruz", `yolda` durumu, cok durakli sefer.
+   YAZILDI: sefer `shipments` satiridir (`is_pickup`, `release_mode`, `weighing_mode`; cikis ucu ve yuk satiri yok,
+   numara TPL-), `pickup_stops`, `pickup_settings` (V20_11, V20_12); parti durumu `on_road`. Yeni izin yok: goren
+   production_batch.view, yuruten production_batch.create, sofor shipment.drive. Uclar `GET|POST /api/pickups`
+   (?status), `GET|PUT /api/pickups/{id}`, `POST .../depart|weigh|complete|cancel`, `POST .../stops/{id}/skip`,
+   `GET /api/pickup-options`, `PUT /api/pickup-settings` (factory.manage); sofor
+   `POST /api/me/trips/{id}/stops/{id}/collect|skip`. Production modulu `ExpectedDeliveries` acar.
+   - Sofor ekrani, konum, canli harita ve rota 9. asamayla ortak. Toplama seferleri sevkiyat listesinde gorunmez.
+   - Yoldaki partinin varis zamani ve kilosu bos: takvim sayisi, gun listesi ve analiz kendiliginden saymaz. Asama
+     yurutulemez, bolunemez, partiden silinemez. Plandan fark: takvimde gun yerine ustte "Zeytin toplama" satiri.
+   - Ilk tartim varisi da isaretler, konum durur. `each`: tartilan parti hemen uretime acilir, son durakla sefer
+     biter. `all`: kilo durakta bekler, duzeltilebilir; "Toplama tamamlandi" hepsini acar.
+   - `total`: net kilo, soforun (yoksa planin) tahmini oraninda bolunur ya da elle yazilir (toplami tutmali).
+   - Alinmayan duragin partisi silinir, nedeni kalir; hepsi alinmadiysa sefer iptal olur. Sefer ilk tartima kadar
+     iptal edilebilir. Duraklar yola cikana kadar degisir.
+   - Yapilmadi: 7'deki "Birlikte isleme" secenegi; birden fazla seferi kapsayan "gunun toplama grubu".
 10. Hesabi olmayan sofor: SMS/baglanti ile takip izni, misafir sofor; kargo takip no.
 11. Demo veri (iki fabrikali sirketlerde turler, araclar, soforler, firmalar, sevkiyatlar, ornek rotalar) ve
     sunucu kurulumu (istenirse).
@@ -392,8 +407,7 @@ Karara baglananlar (2026-12-17):
   ayariyla saklanir (varsayilan 1 yil, uzatilabilir), seferin ozeti ve sadelestirilmis rotasi sevkiyat kaydiyla
   kalici. KVKK: amac ve sure aydinlatma metninde.
 
-Kalan:
-1. Zeytin toplama: "geldikce / hepsi gelince" ve tartim secenekleri (7) uygun mu?
+Kalan: yok.
 
 ## Sonraki (bu planin disinda)
 

@@ -166,7 +166,7 @@ class VehicleTracking {
 			from jsonb_to_recordset(cast(:points as jsonb))
 				as p(lat float8, lon float8, speed float8, accuracy float8, at timestamp)
 			join shipments s on s.driver_user_id = :user and s.departed_at <= p.at
-				and p.at <= coalesce(s.arrived_at, s.delivered_at, 'infinity')
+				and p.at <= coalesce(s.arrived_at, s.delivered_at, s.cancelled_at, 'infinity')
 			on conflict do nothing
 			""").param("points", json.writeValueAsString(points)).param("user", userId).update();
 		boolean tracking = jdbc.sql("""
@@ -181,7 +181,7 @@ class VehicleTracking {
 	List<Live> live() {
 		return companyWide.read(() -> jdbc.sql("""
 			select s.id as shipment_id, s.number, s.vehicle_plate, vt.name as vehicle_type_name, s.driver_name,
-				coalesce(ff.name, fp.name) as from_name, coalesce(tf.name, tp.name) as to_name, s.departed_at,
+				case when s.is_pickup then 'Zeytin toplama' else coalesce(ff.name, fp.name) end as from_name, coalesce(tf.name, tp.name) as to_name, s.departed_at,
 				s.arrived_at, p.lat, p.lon, cast(round(p.speed_mps * 3.6) as integer) as speed_kmh, p.recorded_at
 			from shipments s
 			left join factories ff on ff.id = s.from_factory_id

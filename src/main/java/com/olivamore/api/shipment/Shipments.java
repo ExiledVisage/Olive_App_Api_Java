@@ -39,6 +39,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Sevkiyatlar (docs/FACTORY_NETWORK.md 4): hazirlaniyor, yolda, teslim edildi; iptal yalniz yola cikmadan.
@@ -97,6 +98,36 @@ class Shipments {
 		List<ShelfOperations.FreeSlot> slots, boolean needsLotCode) {
 	}
 
+	/**
+	 * Toplama seferinin duragi. @param batchStatus parti {@code on_road} degilse uretime acilmis; duragin partisi
+	 * silindiyse bos @param collectedKg soforun tahmini @param weighedKg fabrikanin kantari
+	 */
+	record Stop(long id, Long supplierId, String supplierName, String supplierPhone, Long supplierFieldId,
+		String fieldCode, String fieldLocation, Long batchId, String batchCode, String batchStatus,
+		Long productionLineId, Long productionProductTypeId, String productTypeName, BigDecimal estimatedKg,
+		String note, LocalDateTime collectedAt, BigDecimal collectedKg, LocalDateTime skippedAt, String skipReason,
+		LocalDateTime weighedAt, BigDecimal weighedKg, String weighingSlipNo) {
+	}
+
+	/** @param releaseMode {@code each|all} @param weighingMode {@code per_stop|total} ({@link Pickups}) */
+	record Pickup(String releaseMode, String weighingMode, List<Stop> stops) {
+	}
+
+	private record StopRecord(long shipmentId, long id, Long supplierId, String supplierName, String supplierPhone,
+		Long supplierFieldId, String fieldCode, String fieldLocation, Long batchId, String batchCode,
+		String batchStatus, Long productionLineId, Long productionProductTypeId, String productTypeName,
+		BigDecimal estimatedKg, String note, LocalDateTime collectedAt, BigDecimal collectedKg,
+		LocalDateTime skippedAt, String skipReason, LocalDateTime weighedAt, BigDecimal weighedKg,
+		String weighingSlipNo) {
+
+		Stop stop() {
+			return new Stop(id, supplierId, supplierName, supplierPhone, supplierFieldId, fieldCode, fieldLocation,
+				batchId, batchCode, batchStatus, productionLineId, productionProductTypeId, productTypeName,
+				estimatedKg, note, collectedAt, collectedKg, skippedAt, skipReason, weighedAt, weighedKg,
+				weighingSlipNo);
+		}
+	}
+
 	private record LineRecord(long id, String kind, Long materialId, Long finishedProductId, Long slotId,
 		Long packagingLotId, Long productionProductTypeId, Long packagingItemId, String description, String sourceLabel,
 		BigDecimal quantity, String unit, BigDecimal weightKg, BigDecimal receivedQuantity, String targetLabel,
@@ -112,6 +143,7 @@ class Shipments {
 	 * @param hasOrigin gonderen firmanin gelis yolu bagli ({@link ShipmentShares})
 	 * @param arrivedAt soforun fabrikamiza varisini bildirdigi an ({@link Trips}); teslim alinana dek durum yolda
 	 * @param hasPhoto teslim fotografi var
+	 * @param pickup yalniz zeytin toplama seferinde; seferin cikis ucu ve yuk satiri yoktur
 	 */
 	record Shipment(long id, String number, String direction, End from, End to, Long vehicleId, String vehiclePlate,
 		String vehicleTypeName, Driver driver, String status, LocalDateTime plannedAt, String note,
@@ -119,7 +151,8 @@ class Shipments {
 		String departedByName, Weighing arrival, LocalDateTime deliveredAt, String deliveredByName,
 		String receiverName, boolean isDiscrepant, String discrepancyReason, LocalDateTime cancelledAt,
 		boolean preparesHere, boolean receivesHere, int lineCount, BigDecimal linesWeightKg, List<Line> lines,
-		LocalDateTime createdAt, Long orderId, boolean hasOrigin, LocalDateTime arrivedAt, boolean hasPhoto) {
+		LocalDateTime createdAt, Long orderId, boolean hasOrigin, LocalDateTime arrivedAt, boolean hasPhoto,
+		Pickup pickup) {
 	}
 
 	private record ShipmentRecord(long id, String number, Long fromFactoryId, Long fromPartnerId, Long fromSiteId,
@@ -130,9 +163,10 @@ class Shipments {
 		LocalDateTime departedAt, String departedByName, BigDecimal arrivalGrossKg, BigDecimal arrivalTareKg,
 		LocalDateTime deliveredAt, String deliveredByName, String receiverName, boolean isDiscrepant,
 		String discrepancyReason, LocalDateTime cancelledAt, int lineCount, BigDecimal linesWeightKg,
-		LocalDateTime createdAt, Long orderId, String originToken, LocalDateTime arrivedAt, boolean hasPhoto) {
+		LocalDateTime createdAt, Long orderId, String originToken, LocalDateTime arrivedAt, boolean hasPhoto,
+		boolean isPickup, String releaseMode, String weighingMode) {
 
-		Shipment shipment(Long here, List<Line> lines) {
+		Shipment shipment(Long here, List<Line> lines, List<Stop> stops) {
 			return new Shipment(id, number, Objects.equals(fromFactoryId, here) ? "outgoing" : "incoming",
 				new End(fromFactoryId, fromPartnerId, fromSiteId, fromName, fromSiteName),
 				new End(toFactoryId, toPartnerId, toSiteId, toName, toSiteName), vehicleId, vehiclePlate,
@@ -142,7 +176,7 @@ class Shipments {
 				receiverName, isDiscrepant, discrepancyReason, cancelledAt,
 				here != null && here.equals(preparingFactory()), here != null && here.equals(receivingFactory()),
 				lineCount, linesWeightKg, lines, createdAt, orderId, originToken != null, arrivedAt,
-				hasPhoto);
+				hasPhoto, isPickup ? new Pickup(releaseMode, weighingMode, stops) : null);
 		}
 
 		Long preparingFactory() {
@@ -159,7 +193,7 @@ class Shipments {
 	}
 
 	private static final String SELECT = """
-		select s.*, coalesce(ff.name, fp.name) as from_name, fs.name as from_site_name,
+		select s.*, case when s.is_pickup then 'Zeytin toplama' else coalesce(ff.name, fp.name) end as from_name, fs.name as from_site_name,
 			coalesce(tf.name, tp.name) as to_name, ts.name as to_site_name, vt.name as vehicle_type_name,
 			du.name as departed_by_name, au.name as delivered_by_name,
 			(select count(*) from shipment_lines l where l.shipment_id = s.id) as line_count,
@@ -236,7 +270,7 @@ class Shipments {
 		}
 		errors.throwIfAny();
 		Long here = TenantContext.factoryId().orElse(null);
-		StringBuilder sql = new StringBuilder(SELECT).append(" where true");
+		StringBuilder sql = new StringBuilder(SELECT).append(" where not s.is_pickup");
 		Map<String, Object> params = new LinkedHashMap<>();
 		if (direction != null) {
 			sql.append(direction.equals("outgoing") ? " and s.from_factory_id = :here" : " and s.to_factory_id = :here");
@@ -259,12 +293,62 @@ class Shipments {
 		}
 		sql.append(" order by s.id desc limit 200");
 		return jdbc.sql(sql.toString()).params(params).query(ShipmentRecord.class).list().stream()
-			.map(row -> row.shipment(here, List.of())).toList();
+			.map(row -> row.shipment(here, List.of(), List.of())).toList();
+	}
+
+	/** Secili fabrikanin toplama seferleri, en yeni 100; {@code status} {@link #all} gibi. */
+	@Transactional(readOnly = true)
+	List<Shipment> pickups(String status) {
+		if (status != null && !STATUSES.contains(status)) {
+			ValidationErrors errors = new ValidationErrors();
+			errors.add("status", MessageKeys.IN);
+			errors.throwIfAny();
+		}
+		long here = ShipmentLimits.factory();
+		return withStops(here, jdbc.sql(SELECT + """
+			 where s.is_pickup and s.to_factory_id = :here and (cast(:status as varchar) is null or s.status = :status
+				or (:status = 'open' and s.status in ('preparing', 'in_transit')))
+			order by s.id desc limit 100
+			""").param("here", here).param("status", status).query(ShipmentRecord.class).list());
+	}
+
+	private List<Shipment> withStops(Long here, List<ShipmentRecord> rows) {
+		Map<Long, List<Stop>> stops = stops(rows.stream().filter(ShipmentRecord::isPickup).map(ShipmentRecord::id)
+			.toList());
+		return rows.stream().map(row -> row.shipment(here, List.of(), stops.getOrDefault(row.id(), List.of())))
+			.toList();
+	}
+
+	private Map<Long, List<Stop>> stops(List<Long> shipmentIds) {
+		if (shipmentIds.isEmpty()) {
+			return Map.of();
+		}
+		return jdbc.sql("""
+			select p.shipment_id, p.id, p.supplier_id, p.supplier_name, p.supplier_field_id, p.batch_id,
+				coalesce(b.batch_code, p.batch_code) as batch_code, p.estimated_kg, p.note, p.collected_at,
+				p.collected_kg, p.skipped_at, p.skip_reason, p.weighed_at, p.weighed_kg, p.weighing_slip_no,
+				sp.phone as supplier_phone, f.code as field_code, f.location as field_location,
+				b.status as batch_status, b.production_line_id, t.id as production_product_type_id,
+				t.name as product_type_name
+			from pickup_stops p
+			left join suppliers sp on sp.id = p.supplier_id
+			left join supplier_fields f on f.id = p.supplier_field_id
+			left join production_batches b on b.id = p.batch_id
+			left join lateral (
+				select pt.id, pt.name from production_batch_input_production_product_types i
+				join production_product_types pt on pt.id = i.production_product_type_id
+				where i.production_batch_id = b.id order by i.sort_order, i.id limit 1) t on true
+			where p.shipment_id in (:ids) order by p.shipment_id, p.position, p.id
+			""").param("ids", shipmentIds).query(StopRecord.class).list().stream()
+			.collect(Collectors.groupingBy(StopRecord::shipmentId, Collectors.mapping(StopRecord::stop,
+				Collectors.toList())));
 	}
 
 	@Transactional(readOnly = true)
 	Shipment get(long id) {
-		return find(id).shipment(TenantContext.factoryId().orElse(null), lines(id));
+		ShipmentRecord row = find(id);
+		return row.shipment(TenantContext.factoryId().orElse(null), lines(id), row.isPickup()
+			? stops(List.of(id)).getOrDefault(id, List.of()) : List.of());
 	}
 
 	/** Soforu oldugu ya da, soforu yazilmamissa, su an bindigi aracla hazirlanan. */
@@ -277,12 +361,11 @@ class Shipments {
 	/** Soforun acik seferleri ve son bir haftada teslim edilenler; yoldakiler once. */
 	@Transactional(readOnly = true)
 	List<Shipment> trips(long userId) {
-		return jdbc.sql(SELECT + " where " + TRIP_OF + """
+		return withStops(null, jdbc.sql(SELECT + " where " + TRIP_OF + """
 			and (s.status in ('preparing', 'in_transit') or (s.status = 'delivered' and s.delivered_at > :since))
 			order by case s.status when 'in_transit' then 0 when 'preparing' then 1 else 2 end,
 				coalesce(s.planned_at, s.created_at), s.id
-			""").param("user", userId).param("since", Timestamps.now().minusDays(7)).query(ShipmentRecord.class).list()
-			.stream().map(row -> row.shipment(null, List.of())).toList();
+			""").param("user", userId).param("since", Timestamps.now().minusDays(7)).query(ShipmentRecord.class).list());
 	}
 
 	@Transactional(readOnly = true)
@@ -321,7 +404,7 @@ class Shipments {
 			values (:number, :order, :fromFactory, :fromPartner, :fromSite, :toFactory, :toPartner, :toSite, :vehicle, :plate,
 				:driverUser, :driverName, :driverPhone, :planned, :note, :lossPercent, :lossPieces, :user, :now, :now)
 			returning id
-			""").params(columns).param("number", nextNumber(now))
+			""").params(columns).param("number", nextNumber("SVK", now))
 			.param("order", request.orderId()).param("user", userId).param("now", now)
 			.query(Long.class).single();
 		insertLines(id, lines);
@@ -496,6 +579,7 @@ class Shipments {
 	Shipment deliver(long id, BigDecimal gross, BigDecimal tare, Map<Long, Received> received, String receiverName,
 		String reason, long userId) {
 		ShipmentRecord shipment = lock(id);
+		assertNotPickup(shipment);
 		if (ShipmentLimits.factory() != shipment.receivingFactory()) {
 			throw new BusinessRuleException("Bu sevkiyatı yalnız alan fabrika teslim alabilir.");
 		}
@@ -684,6 +768,7 @@ class Shipments {
 
 	private ShipmentRecord preparing(long id, String refusal) {
 		ShipmentRecord shipment = lock(id);
+		assertNotPickup(shipment);
 		if (ShipmentLimits.factory() != shipment.preparingFactory()) {
 			throw new BusinessRuleException("Bu sevkiyatı yalnız hazırlayan fabrika değiştirebilir.");
 		}
@@ -691,6 +776,12 @@ class Shipments {
 			throw new BusinessRuleException("Sevkiyat artık hazırlanmıyor; " + refusal + ".");
 		}
 		return shipment;
+	}
+
+	private static void assertNotPickup(ShipmentRecord shipment) {
+		if (shipment.isPickup()) {
+			throw new BusinessRuleException("Bu bir zeytin toplama seferi; kendi ekranından yürütülür.");
+		}
 	}
 
 	private List<LineRecord> records(long shipmentId) {
@@ -786,14 +877,14 @@ class Shipments {
 		return params;
 	}
 
-	private Driver aboard(long vehicleId) {
+	Driver aboard(long vehicleId) {
 		return jdbc.sql("""
 			select b.user_id, u.name, null::varchar as phone from vehicle_boardings b join users u on u.id = b.user_id
 			where b.vehicle_id = :vehicle and b.left_at is null
 			""").param("vehicle", vehicleId).query(Driver.class).optional().orElse(null);
 	}
 
-	private String userName(long userId) {
+	String userName(long userId) {
 		return jdbc.sql("select name from users where id = :id").param("id", userId).query(String.class).optional()
 			.orElse(null);
 	}
@@ -1075,14 +1166,15 @@ class Shipments {
 	}
 
 	/** Sira sirketin butun fabrikalarinda tek; gun fabrikanin saatiyle. */
-	private String nextNumber(LocalDateTime now) {
+	/** @param prefix sevkiyatta {@code SVK}, toplama seferinde {@code TPL}; sira ortak */
+	String nextNumber(String prefix, LocalDateTime now) {
 		LocalDate day = now.atOffset(ZoneOffset.UTC).atZoneSameInstant(zone).toLocalDate();
 		int sequence = jdbc.sql("""
 			insert into shipment_counters (day, last_number) values (:day, 1)
 			on conflict (day) do update set last_number = shipment_counters.last_number + 1
 			returning last_number
 			""").param("day", day).query(Integer.class).single();
-		return "SVK-" + DAY.format(day) + "-" + String.format("%03d", sequence);
+		return prefix + "-" + DAY.format(day) + "-" + String.format("%03d", sequence);
 	}
 
 }

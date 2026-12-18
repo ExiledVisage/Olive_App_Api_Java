@@ -73,6 +73,9 @@ class BatchGroupService {
 		if (delivery.isGroup()) {
 			throw new BusinessRuleException("'" + delivery.getBatchCode() + "' bir grup; grup yeniden bölünmez.");
 		}
+		if (delivery.isOnRoad()) {
+			throw new BusinessRuleException("'" + delivery.getBatchCode() + "' partisi yolda; varınca bölünür.");
+		}
 		StagePlan plan = StagePlan.of(queries.lineStages(delivery.getProductionLineId()));
 		if (!plan.splittable()) {
 			throw new BusinessRuleException("Partinin hattında makineli aşama yok; parti gruplara bölünmez.");
