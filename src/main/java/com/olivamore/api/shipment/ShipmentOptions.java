@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 /**
  * Sevkiyat formunun secenekleri: sirketin obur fabrikalari (kullanicinin girebildikleri degil, hepsi), aktif firmalar
- * ve tesisleri, aktif araclar, urun tipleri (firmadan gelen dokme). Yalniz adlar doner; firma ve arac ekranlarinin izni gerekmez.
+ * ve tesisleri, aktif araclar, urun tipleri, urunler ve ambalaj kalemleri (firmadan gelen yuk). Yalniz adlar doner; firma ve arac ekranlarinin izni gerekmez.
  */
 @Component
 class ShipmentOptions {
@@ -29,7 +29,7 @@ class ShipmentOptions {
 	}
 
 	record Options(List<Named> factories, List<PartnerOption> partners, List<VehicleOption> vehicles,
-		List<ProductTypeOption> productTypes) {
+		List<ProductTypeOption> productTypes, List<Named> finishedProducts, List<Named> packagingItems) {
 	}
 
 	private record Site(long id, long partnerId, String name) {
@@ -65,7 +65,11 @@ class ShipmentOptions {
 		List<ProductTypeOption> types = jdbc.sql(
 			"select id, name, unit from production_product_types order by production_product_id, name, id")
 			.query(ProductTypeOption.class).list();
-		return new Options(factories, partners, vehicles, types);
+		List<Named> finished = jdbc.sql("select id, name from finished_products where is_active order by name, id")
+			.query(Named.class).list();
+		List<Named> packaging = jdbc.sql("select id, name from packaging_items where is_active order by name, id")
+			.query(Named.class).list();
+		return new Options(factories, partners, vehicles, types, finished, packaging);
 	}
 
 }

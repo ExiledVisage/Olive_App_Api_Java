@@ -185,6 +185,165 @@ class ShipmentIT {
 		assertThat(partnerFound).isTrue();
 	}
 
+	/** Hazir urun raftan rafa, ambalaj lottan ayni numarali lota; yolda eksilen sise sirket stogundan da duser. */
+	@Test
+	void productsAndPackagingChangeFactories() {
+		JsonNode shelf = source("product");
+		long product = shelf.get("finished_product_id").asLong();
+		long slot = shelf.get("slot_id").asLong();
+		JsonNode lot = source("packaging");
+		long lotId = lot.get("packaging_lot_id").asLong();
+		JsonNode before = product(ayvalik, product);
+		JsonNode lotBefore = Api.data(ayvalik.get("/api/packaging-lots/" + lotId));
+		long item = lotBefore.get("packaging_item").get("id").asLong();
+		int itemHere = itemStock(ayvalik, item);
+		int itemThere = itemStock(akhisar, item);
+
+		long id = departed(toFactory(AKHISAR, List.of(
+			line("product", "3", Map.of("finished_product_id", product, "slot_id", slot)),
+			line("packaging", "5", Map.of("packaging_lot_id", lotId)))), Map.of());
+
+		// yolda: raftan dustu, sirketin stogu ayni, "rafa konmamis" gorunmez
+		assertThat(onShelf(slot, product)).isEqualTo(shelf.get("available").asInt() - 3);
+		JsonNode onTheWay = product(ayvalik, product);
+		assertThat(onTheWay.get("total_stock")).isEqualTo(before.get("total_stock"));
+		assertThat(onTheWay.get("unstored_stock")).isEqualTo(before.get("unstored_stock"));
+		assertThat(itemStock(ayvalik, item)).isEqualTo(itemHere - 5);
+
+		List<Long> slots = slots(akhisar, before.get("volume_litre").decimalValue());
+		JsonNode receiving = Api.data(akhisar.get("/api/shipments/" + id + "/receiving"));
+		assertThat(receiving.get(0).get("slots").toString()).contains("\"id\":" + slots.get(0) + ",");
+		assertThat(receiving.get(1).get("needs_lot_code").asBoolean()).isFalse();
+		JsonNode incoming = Api.data(akhisar.get("/api/shipments/" + id));
+		Map<String, Object> body = received(incoming, "2", "5");
+		body.put("reason", "Bir şişe kırık");
+		lineOf(body, 0).put("placements", List.of(Map.of("slot_id", slots.get(0), "quantity", 1)));
+		Response missing = akhisar.post("/api/shipments/" + id + "/deliver", body);
+		assertThat(missing.status()).isEqualTo(422);
+		assertThat(missing.body()).contains("lines.0.placements");
+		lineOf(body, 0).put("placements", List.of(Map.of("slot_id", slots.get(0), "quantity", 1),
+			Map.of("slot_id", slots.get(1), "quantity", 1)));
+		JsonNode delivered = Api.data(akhisar.post("/api/shipments/" + id + "/deliver", body));
+		assertThat(delivered.get("lines").get(0).get("target_label").asString()).contains("Sevkiyat deposu · R1");
+		assertThat(delivered.get("lines").get(1).get("target_label").asString())
+			.isEqualTo("Lot " + lotBefore.get("lot_code").asString());
+
+		JsonNode after = product(akhisar, product);
+		assertThat(after.get("total_stock").asInt()).isEqualTo(before.get("total_stock").asInt() - 1);
+		assertThat(product(ayvalik, product).get("unstored_stock")).isEqualTo(before.get("unstored_stock"));
+		assertThat(itemStock(akhisar, item)).isEqualTo(itemThere + 5);
+		assertThat(itemStock(ayvalik, item)).isEqualTo(itemHere - 5);
+
+		// hic gelmeyen: raf yazilsa da girmez, sirket stogundan duser
+		long lost = departed(toFactory(AKHISAR, List.of(
+			line("product", "1", Map.of("finished_product_id", product, "slot_id", slot)))), Map.of());
+		Map<String, Object> nothing = received(Api.data(akhisar.get("/api/shipments/" + lost)), "0");
+		nothing.put("reason", "Yolda kayboldu");
+		lineOf(nothing, 0).put("placements", List.of(Map.of("slot_id", slots.get(0), "quantity", 1)));
+		Api.data(akhisar.post("/api/shipments/" + lost + "/deliver", nothing));
+		assertThat(product(akhisar, product).get("total_stock").asInt())
+			.isEqualTo(before.get("total_stock").asInt() - 2);
+		assertThat(product(akhisar, product).get("unstored_stock")).isEqualTo(before.get("unstored_stock"));
+
+		// ayni lotun ikinci sevkiyati ayni lota eklenir
+		long second = departed(toFactory(AKHISAR, List.of(line("packaging", "2", Map.of("packaging_lot_id", lotId)))),
+			Map.of());
+		Api.data(akhisar.post("/api/shipments/" + second + "/deliver",
+			received(Api.data(akhisar.get("/api/shipments/" + second)), "2")));
+		assertThat(itemStock(akhisar, item)).isEqualTo(itemThere + 7);
+	}
+
+	/** Firmaya giden sise stoktan hemen duser; firmadan gelende urun ve lot numarasi yazilir. */
+	@Test
+	void countedGoodsWithPartners() {
+		long partner = Api.id(ayvalik.post("/api/partners", Map.of("name", "Sayılı Gıda", "code", "SAY-S", "is_buyer", true)));
+		JsonNode shelf = source("product");
+		long product = shelf.get("finished_product_id").asLong();
+		int total = product(ayvalik, product).get("total_stock").asInt();
+		Map<String, Object> sale = shipment(List.of(line("product", "2",
+			Map.of("finished_product_id", product, "slot_id", shelf.get("slot_id").asLong()))));
+		sale.put("to_partner_id", partner);
+		long sold = departed(sale, Map.of());
+		assertThat(product(ayvalik, product).get("total_stock").asInt()).isEqualTo(total - 2);
+		Api.data(ayvalik.post("/api/shipments/" + sold + "/deliver",
+			received(Api.data(ayvalik.get("/api/shipments/" + sold)), "2")));
+		assertThat(product(ayvalik, product).get("total_stock").asInt()).isEqualTo(total - 2);
+
+		long item = Api.data(ayvalik.get("/api/shipment-options")).get("packaging_items").get(0).get("id").asLong();
+		int itemBefore = itemStock(ayvalik, item);
+		assertThat(ayvalik.post("/api/shipments", Map.of("from_partner_id", partner, "lines",
+			List.of(line("product", "1", Map.of("description", "Şişe"))))).body()).contains("lines.0.finished_product_id");
+		JsonNode incoming = Api.data(ayvalik.post("/api/shipments", Map.of("from_partner_id", partner, "lines", List.of(
+			line("product", "1", Map.of("finished_product_id", product)),
+			line("packaging", "40", Map.of("packaging_item_id", item))))));
+		String deliver = "/api/shipments/" + incoming.get("id").asLong() + "/deliver";
+		List<Long> slots = slots(ayvalik, product(ayvalik, product).get("volume_litre").decimalValue());
+		Map<String, Object> body = received(incoming, "1", "40");
+		lineOf(body, 0).put("placements", List.of(Map.of("slot_id", slots.get(0), "quantity", 1)));
+		assertThat(ayvalik.post(deliver, body).body()).contains("lines.1.lot_code");
+		lineOf(body, 1).put("lot_code", "FIRMA-" + CODES.incrementAndGet());
+		Api.data(ayvalik.post(deliver, body));
+		assertThat(product(ayvalik, product).get("total_stock").asInt()).isEqualTo(total - 1);
+		assertThat(itemStock(ayvalik, item)).isEqualTo(itemBefore + 40);
+	}
+
+	/** Dolumun siseleri baska fabrikanin rafina ve firmaya gittiyse geri cagirma ikisini de bulur. */
+	@Test
+	void recallFollowsBottlesOnTheRoad() {
+		TenantContext.Company company = companies.findBySlug("anadoluzeytin").orElseThrow();
+		Map<String, Object> bottles = TenantContext.allFactories(company, () -> jdbc.sql("""
+			select m.finished_product_run_id as run, m.finished_product_storage_slot_id as slot,
+				m.finished_product_id as product
+			from finished_product_stock_movements m
+			join finished_product_storage_slot_stocks k on k.finished_product_id = m.finished_product_id
+				and k.finished_product_storage_slot_id = m.finished_product_storage_slot_id and k.quantity >= 2
+			where m.movement_type = 'stock_in' and m.finished_product_run_id is not null and m.factory_id = 1
+			order by m.moved_at desc, m.id desc limit 1
+			""").query().singleRow());
+		long product = ((Number) bottles.get("product")).longValue();
+		long partner = Api.id(ayvalik.post("/api/partners", Map.of("name", "Son Alıcı", "code", "SON-S", "is_buyer", true)));
+		long moved = departed(toFactory(AKHISAR, List.of(line("product", "1", Map.of("finished_product_id", product,
+			"slot_id", bottles.get("slot"))))), Map.of());
+		List<Long> slots = slots(akhisar, product(ayvalik, product).get("volume_litre").decimalValue());
+		Map<String, Object> body = received(Api.data(akhisar.get("/api/shipments/" + moved)), "1");
+		lineOf(body, 0).put("placements", List.of(Map.of("slot_id", slots.get(0), "quantity", 1)));
+		Api.data(akhisar.post("/api/shipments/" + moved + "/deliver", body));
+		Map<String, Object> onward = shipment(List.of(line("product", "1",
+			Map.of("finished_product_id", product, "slot_id", slots.get(0)))));
+		onward.put("to_partner_id", partner);
+		long sold = Api.id(akhisar.post("/api/shipments", onward));
+		Api.data(akhisar.post("/api/shipments/" + sold + "/depart", Map.of()));
+
+		JsonNode trace = Api.data(ayvalik.post("/api/quality/recalls", Map.of("kind", "recall", "source_type", "run",
+			"source_id", bottles.get("run"), "reason", "Şişe izi"))).get("trace");
+		List<Long> found = trace.get("shipments").valueStream().map(line -> line.get("shipment_id").asLong()).toList();
+		assertThat(found).contains(moved, sold);
+	}
+
+	private static JsonNode product(Api factory, long id) {
+		return Api.data(factory.get("/api/finished-products/" + id));
+	}
+
+	private static int itemStock(Api factory, long item) {
+		return Api.data(factory.get("/api/packaging-items/" + item)).get("current_stock").asInt();
+	}
+
+	private int onShelf(long slot, long product) {
+		for (JsonNode source : Api.data(ayvalik.get("/api/shipment-sources?kind=product"))) {
+			if (source.get("slot_id").asLong() == slot && source.get("finished_product_id").asLong() == product) {
+				return source.get("available").asInt();
+			}
+		}
+		return 0;
+	}
+
+	/** Iki rafli yeni depo. */
+	private static List<Long> slots(Api factory, BigDecimal volume) {
+		long storage = Api.id(factory.post("/api/finished-product-storages", Map.of("name", "Sevkiyat deposu")));
+		return List.of("R1", "R2").stream().map(name -> Api.id(factory.post("/api/finished-product-storages/" + storage
+			+ "/slots", Map.of("name", name, "volume_litre", volume, "max_quantity", 10)))).toList();
+	}
+
 	/** Yola cikista reddedilenler stogu degistirmez: zorunlu olcumu eksik materyal, sonradan karisan tank. */
 	@Test
 	void unmeasuredAndMixedTanksDoNotLeave() {

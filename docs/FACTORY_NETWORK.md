@@ -1,7 +1,7 @@
 # Fabrika agi: fabrika turleri, firmalar, araclar, sevkiyat, GPS
 
 Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 tamam (API 108723a), asama 3 tamam (API 656fc62), asama 4 tamam (API a5a31c1),
-asama 5 yazildi.
+asama 5 tamam (API af6b7b8), asama 6 yazildi (hazir urun ve ambalaj stogu).
 
 Kullanici kararlari (2026-12-17):
 - Fabrika turleri menuleri de gizler (secenek B).
@@ -311,6 +311,22 @@ Her asama API + Flutter + test; her asama ayri commit, push yok.
      aranacak firma olarak listelenir.
    - Baska sirketten alici hicbir sey gormez; 8. asamadaki QR'a kadar boyle.
 6. Hazir urun (raf) ve ambalaj (lot) satirlarinin stok baglantisi.
+   YAZILDI: `finished_product_stock_movements` ve `packaging_lot_movements` + `shipment_line_id`; `shipment_lines` +
+   `packaging_item_id`, `lot_code`, `product_supplier_id`, `received_packaging_lot_id`. Raf hareketleri `shipment_out` /
+   `shipment_in`, lot hareketlerinde kaynak `SHIPMENT`. Yeni izin yok. `receiving` satira `slots` ve `needs_lot_code`
+   ekler; `deliver` satirinda `placements` [{slot_id, quantity}] ve `lot_code`; `shipment-options` urunleri ve ambalaj
+   kalemlerini verir.
+   - Hazir urun: cikista raftan duser; teslimde bir ya da cok rafa girer, raflarin toplami gelen adede esit olmali.
+     Kendi fabrikamiza gidende `total_stock` yolda degismez, yolda eksilen teslimde duser. Firmaya gidende cikista
+     duser, firmadan gelende teslimde artar.
+   - Ambalaj: teslimde ayni numarali lot varsa ona eklenir, yoksa acilir. Sevkiyatla gelen lot silinemez, sayim
+     duzeltmesiyle sifirlanir. Firmadan gelende lot numarasi teslimde yazilir.
+   - Firmadan gelen hazir urun ve ambalaj satirinda urun ya da kalem tanimlardan secilir; stoga girmeyecek sey
+     "Diger".
+   - Rafa konmamis stok, obur fabrikalarin raflarini ve yoldaki urunu saymaz (`FinishedProductDirectory.elsewhere`).
+     Ambalaj kaleminin stogu secili fabrikanin lotlarindan okunur (onceden son islem yapan fabrikaninki gorunuyordu).
+   - Geri cagirma raftan sevkiyatla cikan siseyi alan fabrikanin raflarinda surdurur; rafta baska sise de vardiysa
+     sevkiyat "olasi" isaretlenir. Plandan fark: dolum kosusu satira yazilmaz, raf hareketlerinden bulunur.
 7. Siparislerde "satis mi", yeni kalem turleri, siparisten sevkiyat, fatura.
 8. Sevkiyat paylasim QR'i ve okutunca gelis yolu (OleOS kullanan alici dahil).
 9. Sofor ekrani + GPS + harita + `vehicle.track`.

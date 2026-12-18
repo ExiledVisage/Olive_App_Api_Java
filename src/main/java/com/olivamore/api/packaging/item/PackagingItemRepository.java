@@ -15,6 +15,8 @@ public interface PackagingItemRepository extends JpaRepository<PackagingItem, Lo
 
 		long getActive();
 
+		int getRemaining();
+
 	}
 
 	List<PackagingItem> findAllByOrderByCreatedAtDescIdDesc();
@@ -23,7 +25,8 @@ public interface PackagingItemRepository extends JpaRepository<PackagingItem, Lo
 
 	@Query(value = """
 		select packaging_item_id as itemId, count(*) as total,
-			count(*) filter (where status = 'active') as active
+			count(*) filter (where status = 'active') as active,
+			coalesce(sum(quantity_remaining), 0)::int as remaining
 		from packaging_lots group by packaging_item_id
 		""", nativeQuery = true)
 	List<LotCounts> countLots();

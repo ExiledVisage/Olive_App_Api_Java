@@ -81,13 +81,15 @@ class FinishedProductResponses {
 			: Map.of();
 		Map<Long, List<FinishedProductResponse.Component>> componentsByProduct = components(ids);
 		Map<Long, Long> stored = directory.inStorages(ids);
+		Map<Long, Long> elsewhere = directory.elsewhere(ids);
 		Map<Long, Long> awaitingTotals = awaiting ? directory.awaitingShipment(ids) : Map.of();
 		Map<Long, List<Location>> locations = withLocations ? locations(ids) : Map.of();
 		return rows.stream().map(product -> {
 			Long id = product.getId();
 			long storedStock = stored.getOrDefault(id, 0L);
 			Long awaitingStock = awaitingTotals.get(id);
-			long open = Math.max(0, product.getTotalStock() - storedStock - (awaitingStock == null ? 0 : awaitingStock));
+			long open = Math.max(0, product.getTotalStock() - storedStock
+				- (awaitingStock == null ? 0 : awaitingStock) - elsewhere.getOrDefault(id, 0L));
 			RecipeResponse.Summary recipe = new RecipeResponse.Summary(product.getRecipe().getId(),
 				product.getRecipe().getName(), product.getRecipe().getVersion(),
 				recipeContents ? contents.getOrDefault(product.getRecipe().getId(), List.of()) : null);

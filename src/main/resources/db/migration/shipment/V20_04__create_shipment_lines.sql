@@ -4,7 +4,10 @@
 --
 -- Dokmenin stok bagi: yola cikarken kaynaktan dusen miktar shipped_material_id olur (gonderenin fabrikasinda, kapali;
 -- ozellikleri attribute_values'a kopyalanir), teslimde alanin tankina received_material_id girer (ebeveyni shipped).
--- Tank hareketleri storage_movements.shipment_line_id ile satira baglidir.
+-- Tank, raf ve lot hareketleri shipment_line_id ile satira baglidir.
+--
+-- Hazir urun raftan duser, teslimde alanin raflarina girer. Ambalaj lottan duser, teslimde alan fabrikada ayni lot
+-- numarali lota girer (yoksa acilir: received_packaging_lot_id); lot numarasi ve tedarikci satirda tasinir.
 
 CREATE TABLE shipment_lines (
     id bigint NOT NULL,
@@ -16,6 +19,7 @@ CREATE TABLE shipment_lines (
     slot_id bigint,
     packaging_lot_id bigint,
     production_product_type_id bigint,
+    packaging_item_id bigint,
     description character varying(255) NOT NULL,
     source_label character varying(255),
     quantity numeric(14,4) NOT NULL,
@@ -25,6 +29,9 @@ CREATE TABLE shipment_lines (
     attribute_values jsonb,
     shipped_material_id bigint,
     received_material_id bigint,
+    lot_code character varying(100),
+    product_supplier_id bigint,
+    received_packaging_lot_id bigint,
     target_label character varying(255),
     CONSTRAINT shipment_lines_kind_check CHECK (kind IN ('bulk', 'product', 'packaging', 'other')),
     CONSTRAINT shipment_lines_quantity_check CHECK (quantity > 0 AND received_quantity >= 0)
@@ -73,6 +80,26 @@ ALTER TABLE ONLY shipment_lines
 
 ALTER TABLE ONLY storage_movements
     ADD CONSTRAINT storage_movements_shipment_line_id_fkey FOREIGN KEY (shipment_line_id)
+        REFERENCES shipment_lines(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY shipment_lines
+    ADD CONSTRAINT shipment_lines_packaging_item_id_fkey FOREIGN KEY (packaging_item_id)
+        REFERENCES packaging_items(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY shipment_lines
+    ADD CONSTRAINT shipment_lines_product_supplier_id_fkey FOREIGN KEY (product_supplier_id)
+        REFERENCES product_suppliers(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY shipment_lines
+    ADD CONSTRAINT shipment_lines_received_packaging_lot_id_fkey FOREIGN KEY (received_packaging_lot_id)
+        REFERENCES packaging_lots(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY finished_product_stock_movements
+    ADD CONSTRAINT finished_product_stock_movements_shipment_line_id_fkey FOREIGN KEY (shipment_line_id)
+        REFERENCES shipment_lines(id) ON DELETE RESTRICT;
+
+ALTER TABLE ONLY packaging_lot_movements
+    ADD CONSTRAINT packaging_lot_movements_shipment_line_id_fkey FOREIGN KEY (shipment_line_id)
         REFERENCES shipment_lines(id) ON DELETE RESTRICT;
 
 CREATE INDEX shipment_lines_shipped_material_index ON shipment_lines USING btree (shipped_material_id);

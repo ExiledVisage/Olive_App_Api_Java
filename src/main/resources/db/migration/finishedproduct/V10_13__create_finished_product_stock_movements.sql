@@ -16,7 +16,8 @@ CREATE TABLE finished_product_stock_movements (
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone,
     finished_product_run_id bigint,
-    order_id bigint
+    order_id bigint,
+    shipment_line_id bigint
 );
 
 CREATE SEQUENCE finished_product_stock_movements_id_seq
@@ -41,6 +42,8 @@ CREATE INDEX finished_product_stock_movements_finished_product_storage_id_mo ON 
 
 CREATE INDEX finished_product_stock_movements_transfer_reference_index ON finished_product_stock_movements
     USING btree (transfer_reference);
+
+CREATE INDEX fp_stock_mov_shipment_line_idx ON finished_product_stock_movements USING btree (shipment_line_id);
 
 CREATE INDEX fp_stock_mov_order_idx ON finished_product_stock_movements USING btree (order_id);
 

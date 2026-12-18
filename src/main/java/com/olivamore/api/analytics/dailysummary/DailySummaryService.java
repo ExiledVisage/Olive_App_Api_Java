@@ -12,6 +12,7 @@ import com.olivamore.api.analytics.dailysummary.DailySummaryResponse.RunRow;
 import com.olivamore.api.analytics.dailysummary.DailySummaryResponse.Stages;
 import com.olivamore.api.analytics.dailysummary.DailySummaryResponse.Stock;
 import com.olivamore.api.analytics.dailysummary.DailySummaryResponse.Unplaced;
+import com.olivamore.api.finishedproduct.FinishedProductDirectory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -104,18 +105,20 @@ class DailySummaryService {
 			return totalStock == null ? 0 : totalStock;
 		}
 
-		long unstored() {
+		long unstored(long elsewhere) {
 			long stored = storedStock == null ? 0 : storedStock;
 			long awaiting = awaitingShipmentStock == null ? 0 : awaitingShipmentStock;
-			return Math.max(0, total() - stored - awaiting);
+			return Math.max(0, total() - stored - awaiting - elsewhere);
 		}
 
 	}
 
 	private final JdbcClient jdbc;
+	private final FinishedProductDirectory finishedProducts;
 
-	DailySummaryService(JdbcClient jdbc) {
+	DailySummaryService(JdbcClient jdbc, FinishedProductDirectory finishedProducts) {
 		this.jdbc = jdbc;
+		this.finishedProducts = finishedProducts;
 	}
 
 	/**
@@ -233,8 +236,10 @@ class DailySummaryService {
 			""").query(StockRow.class).list();
 		List<OutOfStock> outOfStock = products.stream().filter(p -> p.total() <= 0)
 			.map(p -> new OutOfStock(p.id(), p.name(), p.total())).toList();
-		List<Unplaced> unplaced = products.stream().filter(p -> p.unstored() > 0)
-			.map(p -> new Unplaced(p.id(), p.name(), p.total(), p.unstored())).toList();
+		Map<Long, Long> elsewhere = finishedProducts.elsewhere(products.stream().map(StockRow::id).toList());
+		List<Unplaced> unplaced = products.stream()
+			.map(p -> new Unplaced(p.id(), p.name(), p.total(), p.unstored(elsewhere.getOrDefault(p.id(), 0L))))
+			.filter(p -> p.unstoredStock() > 0).toList();
 		return new Stock(outOfStock, unplaced);
 	}
 

@@ -19,6 +19,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * Geri cagirmanin ileri izi (docs/QUALITY.md 3).
@@ -32,7 +33,7 @@ import java.util.UUID;
  * firmaya giden yuk listede kalir. Izin fabrika sinirini gecmesi icin cagiran butun fabrikalari gormeli.</li>
  * </ul>
  * Dolumdan siparise: raflar kosu bazinda tutulmadigi icin kosunun konuldugu raftan, raf bosalana kadar cikan
- * siparisler. Raf o sure boyunca yalnizca bu kosunun siseleriyle doluysa (oncesi bos, araya giris yok) kesin, degilse
+ * siparisler ve sevkiyatlar; kendi fabrikamiza giden sevkiyat girdigi raflarda surer. Raf o sure boyunca yalnizca bu kosunun siseleriyle doluysa (oncesi bos, araya giris yok) kesin, degilse
  * olasi. Raflar arasi aktarma izlenir.
  */
 @Component
@@ -49,9 +50,10 @@ class RecallTrace {
 		String factory) {
 	}
 
-	/** Izli yukun ciktigi sevkiyat satiri. @param toPartner baska sirkete gitti: aranmasi gereken firma */
+	/** Izli yukun ciktigi sevkiyat satiri. @param toPartner baska sirkete gitti: aranmasi gereken firma
+	 * @param definite izin yuke girdigi kesin; raftan cikan urunde rafta baska sise de varsa degil */
 	record Shipped(long shipmentId, String number, String destination, String phone, boolean toPartner,
-		String description, BigDecimal quantity, String unit, String status, LocalDateTime departedAt) {
+		String description, BigDecimal quantity, String unit, String status, LocalDateTime departedAt, boolean definite) {
 	}
 
 	record OrderLine(long orderId, String orderStatus, long customerId, String customer, String phone,
@@ -65,8 +67,12 @@ class RecallTrace {
 	private record Entry(long materialId, Long storageUnitId, LocalDateTime movedAt) {
 	}
 
+	/** Raflardan cikanlar. @param shipments yuk satiri: kesin mi */
+	private record ShelfTrace(List<Pick> picks, Map<Long, Boolean> shipments) {
+	}
+
 	private record Move(long id, long slotId, long productId, String movementType, long quantity,
-		UUID transferReference, Long orderId, LocalDateTime movedAt) {
+		UUID transferReference, Long orderId, Long shipmentLineId, LocalDateTime movedAt) {
 	}
 
 	private record Pick(long orderId, long productId, long quantity, boolean definite) {
@@ -217,17 +223,20 @@ class RecallTrace {
 		return lines;
 	}
 
-	private List<Shipped> shipments(Set<Long> lineIds) {
-		return lineIds.isEmpty() ? List.of() : jdbc.sql("""
+	/** @param lines yuk satiri: kesin mi */
+	private List<Shipped> shipments(Map<Long, Boolean> lines) {
+		return lines.isEmpty() ? List.of() : jdbc.sql("""
 			select s.id as shipment_id, s.number, concat_ws(' · ', coalesce(f.name, p.name), ps.name) as destination,
-				p.phone, p.id is not null as to_partner, l.description, l.quantity, l.unit, s.status, s.departed_at
+				p.phone, p.id is not null as to_partner, l.description, l.quantity, l.unit, s.status, s.departed_at,
+				l.id in (:definite) as definite
 			from shipment_lines l
 			join shipments s on s.id = l.shipment_id
 			left join factories f on f.id = s.to_factory_id
 			left join partners p on p.id = s.to_partner_id
 			left join partner_sites ps on ps.id = s.to_site_id
 			where l.id in (:ids) order by s.departed_at, l.id
-			""").param("ids", lineIds).query(Shipped.class).list();
+			""").param("ids", lines.keySet()).param("definite", Stream.concat(Stream.of(0L),
+				lines.entrySet().stream().filter(Map.Entry::getValue).map(Map.Entry::getKey)).toList()).query(Shipped.class).list();
 	}
 
 	private Result result(String label, List<Batch> batches, Map<Long, Entry> entries, Set<Long> runIds,
@@ -258,26 +267,34 @@ class RecallTrace {
 			join factories f on f.id = r.factory_id
 			where r.id in (:ids) and r.status <> 'cancelled' order by coalesce(r.completed_at, r.created_at), r.id
 			""").param("ids", runIds).query(Run.class).list();
-		return new Result(label, batches, tanks, runs, orders(runs), shipments(shipmentLineIds));
+		ShelfTrace shelves = shelves(runs);
+		Map<Long, Boolean> shipped = new HashMap<>(shelves.shipments());
+		shipmentLineIds.forEach(id -> shipped.put(id, true));
+		return new Result(label, batches, tanks, runs, orders(shelves.picks()), shipments(shipped));
 	}
 
-	/** Kosularin siselerinin cikabildigi siparisler, siparis ve urun basina. */
-	private List<OrderLine> orders(List<Run> runs) {
+	/** Kosularin siselerinin raflardan cikabildigi siparisler ve sevkiyatlar. */
+	private ShelfTrace shelves(List<Run> runs) {
 		Map<String, List<Move>> cache = new HashMap<>();
 		Set<Long> visited = new HashSet<>();
-		List<Pick> picks = new ArrayList<>();
+		ShelfTrace found = new ShelfTrace(new ArrayList<>(), new HashMap<>());
 		for (Run run : runs) {
 			List<Move> placements = jdbc.sql("""
 				select id, finished_product_storage_slot_id as slot_id, finished_product_id as product_id,
 					movement_type,
-					quantity, transfer_reference, order_id, moved_at
+					quantity, transfer_reference, order_id, shipment_line_id, moved_at
 				from finished_product_stock_movements
 				where finished_product_run_id = :run and movement_type = 'stock_in' order by moved_at, id
 				""").param("run", run.id()).query(Move.class).list();
 			for (Move placement : placements) {
-				walk(placement, true, cache, visited, picks);
+				walk(placement, true, cache, visited, found);
 			}
 		}
+		return found;
+	}
+
+	/** Siparis ve urun basina. */
+	private List<OrderLine> orders(List<Pick> picks) {
 		Map<String, Pick> merged = new LinkedHashMap<>();
 		for (Pick pick : picks) {
 			merged.merge(pick.orderId() + ":" + pick.productId(), pick, (a, b) -> new Pick(a.orderId(), a.productId(),
@@ -313,13 +330,14 @@ class RecallTrace {
 	 * Giris hareketinden itibaren rafin bu urundeki hareketleri, raf bosalana kadar: siparis cikislari toplanir,
 	 * aktarmalar karsi rafta surdurulur. Oncesinde stok ya da araya giris varsa kesinlik duser.
 	 */
-	private void walk(Move start, boolean exact, Map<String, List<Move>> cache, Set<Long> visited, List<Pick> picks) {
+	private void walk(Move start, boolean exact, Map<String, List<Move>> cache, Set<Long> visited,
+		ShelfTrace found) {
 		if (!visited.add(start.id())) {
 			return;
 		}
 		List<Move> moves = cache.computeIfAbsent(start.slotId() + ":" + start.productId(), k -> jdbc.sql("""
 			select id, finished_product_storage_slot_id as slot_id, finished_product_id as product_id, movement_type,
-				quantity, transfer_reference, order_id, moved_at
+				quantity, transfer_reference, order_id, shipment_line_id, moved_at
 			from finished_product_stock_movements
 			where finished_product_storage_slot_id = :slot and finished_product_id = :product order by moved_at, id
 			""").param("slot", start.slotId()).param("product", start.productId()).query(Move.class).list());
@@ -340,15 +358,21 @@ class RecallTrace {
 		for (int i = index + 1; i < moves.size() && balance > 0; i++) {
 			Move move = moves.get(i);
 			switch (move.movementType()) {
-				case "stock_in", "transfer_in", "order_return" -> certain = false;
+				case "stock_in", "transfer_in", "order_return", "shipment_in" -> certain = false;
 				case "order_pick" -> {
 					if (move.orderId() != null) {
-						picks.add(new Pick(move.orderId(), move.productId(), move.quantity(), certain));
+						found.picks().add(new Pick(move.orderId(), move.productId(), move.quantity(), certain));
 					}
 				}
 				case "transfer_out" -> {
 					boolean carried = certain;
-					counterpart(move).ifPresent(in -> walk(in, carried, cache, visited, picks));
+					counterpart(move).ifPresent(in -> walk(in, carried, cache, visited, found));
+				}
+				case "shipment_out" -> {
+					found.shipments().merge(move.shipmentLineId(), certain, Boolean::logicalAnd);
+					for (Move in : arrivals(move.shipmentLineId())) {
+						walk(in, certain, cache, visited, found);
+					}
 				}
 				default -> {
 				}
@@ -364,16 +388,26 @@ class RecallTrace {
 		}
 		return jdbc.sql("""
 			select id, finished_product_storage_slot_id as slot_id, finished_product_id as product_id, movement_type,
-				quantity, transfer_reference, order_id, moved_at
+				quantity, transfer_reference, order_id, shipment_line_id, moved_at
 			from finished_product_stock_movements
 			where transfer_reference = :ref and movement_type = 'transfer_in' and finished_product_id = :product
 			order by id limit 1
 			""").param("ref", out.transferReference()).param("product", out.productId()).query(Move.class).optional();
 	}
 
+	/** Sevkiyat satirinin alan fabrikada girdigi raflar; firmaya gidende ve yoldayken bos. */
+	private List<Move> arrivals(long shipmentLineId) {
+		return jdbc.sql("""
+			select id, finished_product_storage_slot_id as slot_id, finished_product_id as product_id, movement_type,
+				quantity, transfer_reference, order_id, shipment_line_id, moved_at
+			from finished_product_stock_movements
+			where shipment_line_id = :line and movement_type = 'shipment_in' order by id
+			""").param("line", shipmentLineId).query(Move.class).list();
+	}
+
 	private static long signed(Move move) {
 		return switch (move.movementType()) {
-			case "stock_in", "transfer_in", "order_return" -> move.quantity();
+			case "stock_in", "transfer_in", "order_return", "shipment_in" -> move.quantity();
 			default -> -move.quantity();
 		};
 	}

@@ -6,6 +6,7 @@ CREATE TABLE packaging_lot_movements (
     packaging_lot_id bigint NOT NULL,
     packaging_item_id bigint NOT NULL,
     finished_product_run_id bigint,
+    shipment_line_id bigint,
     user_id bigint,
     source_type character varying(50) NOT NULL,
     movement_type character varying(50) NOT NULL,

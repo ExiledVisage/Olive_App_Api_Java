@@ -79,7 +79,8 @@ class PackagingItemService {
 	private static PackagingItemResponse response(PackagingItem item,
 		Map<Long, PackagingItemRepository.LotCounts> counts) {
 		PackagingItemRepository.LotCounts count = counts.get(item.getId());
-		return PackagingItemResponse.of(item, count == null ? 0 : count.getTotal(),
+		return PackagingItemResponse.of(item, count == null ? 0 : count.getRemaining(),
+			count == null ? 0 : count.getTotal(),
 			count == null ? 0 : count.getActive());
 	}
 

@@ -13,8 +13,9 @@ record PackagingItemResponse(
 	LocalDateTime createdAt,
 	LocalDateTime updatedAt) {
 
-	static PackagingItemResponse of(PackagingItem item, long lotCount, long activeLotCount) {
-		return new PackagingItemResponse(item.getId(), item.getName(), item.getType(), item.getCurrentStock(),
+	/** @param remaining secili fabrikanin lotlarinda kalan; kalemdeki onbellek butun fabrikalar icin ortak */
+	static PackagingItemResponse of(PackagingItem item, int remaining, long lotCount, long activeLotCount) {
+		return new PackagingItemResponse(item.getId(), item.getName(), item.getType(), remaining,
 			lotCount, activeLotCount, item.isActive(), item.getCreatedAt(), item.getUpdatedAt());
 	}
 

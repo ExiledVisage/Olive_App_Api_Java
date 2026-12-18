@@ -68,6 +68,10 @@ class OrderStockQueries {
 	}
 
 	/** Raftan alinmis, sevk bekleyen adetler. */
+	Map<Long, Long> elsewhere(Collection<Long> productIds) {
+		return directory.elsewhere(productIds);
+	}
+
 	Map<Long, Long> awaitingShipment(Collection<Long> productIds) {
 		return directory.awaitingShipment(productIds);
 	}

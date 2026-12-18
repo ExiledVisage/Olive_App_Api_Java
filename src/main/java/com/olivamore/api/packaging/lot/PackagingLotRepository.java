@@ -34,6 +34,10 @@ interface PackagingLotRepository extends JpaRepository<PackagingLot, Long>, JpaS
 	List<PackagingLot> findByItemIdAndStatusAndQuantityRemainingGreaterThanOrderByReceivedAtAscIdAsc(long itemId,
 		Status status, int quantity);
 
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select l from PackagingLot l join fetch l.item where l.item.id = :itemId and l.lotCode = :lotCode")
+	Optional<PackagingLot> findForUpdate(long itemId, String lotCode);
+
 	boolean existsByItemId(long itemId);
 
 	boolean existsByItemIdAndLotCode(long itemId, String lotCode);

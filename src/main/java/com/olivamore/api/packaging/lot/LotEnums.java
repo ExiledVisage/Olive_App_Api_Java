@@ -58,7 +58,8 @@ final class LotEnums {
 
 		SUPPLIER_DELIVERY,
 		MANUAL_ADJUSTMENT,
-		FINISHED_PRODUCT_RUN;
+		FINISHED_PRODUCT_RUN,
+		SHIPMENT;
 
 		@Override
 		public String value() {

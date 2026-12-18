@@ -292,11 +292,7 @@ public class FinishedProductStorageService {
 		long quantity = request.quantity();
 		assertSlotBelongsToStorage(slot, storage);
 		removeFromSlot(slot, product, quantity);
-		if (product.getTotalStock() < quantity) {
-			throw new BusinessRuleException("'" + product.getName() + "' için total_stock (" + product.getTotalStock()
-				+ ") depodaki stoktan az; kayıtlar tutarsız. Çıkış yapılamadı.");
-		}
-		product.releaseStock((int) quantity);
+		releaseTotal(product, quantity);
 		recordMovement(storage.getId(), slot.getId(), product.getId(), MovementType.STOCK_OUT, quantity,
 			actorId, null, null,
 			null, null, null);
@@ -345,6 +341,62 @@ public class FinishedProductStorageService {
 				"Siparis #" + orderId + " iptal edildi, rafa geri konuldu.", null, null, null, orderId);
 		}
 		slots.flush();
+	}
+
+	// ---- sevkiyat ----------------------------------------------------------------
+
+	/**
+	 * Yola cikis: urun raftan duser. @param leavesCompany firmaya gidiyorsa {@code total_stock} da simdi duser; kendi
+	 * fabrikamiza giden yolda da bizimdir
+	 */
+	@Transactional
+	public void shipOut(long slotId, long productId, long quantity, long shipmentLineId, boolean leavesCompany,
+		Long actorId, String note) {
+		StorageSlot slot = lockSlot(slotId);
+		FinishedProduct product = lockProduct(productId);
+		removeFromSlot(slot, product, quantity);
+		if (leavesCompany) {
+			releaseTotal(product, quantity);
+		}
+		movements.save(new StockMovement(slot.getStorageId(), slotId, productId, MovementType.SHIPMENT_OUT, quantity,
+			actorId, note, null, null, null, null, Timestamps.now()).ofShipment(shipmentLineId));
+		slots.flush();
+	}
+
+	/**
+	 * Teslim: gelen urun secilen raflara girer. @param carried {@code total_stock} icinde yolda sayilan adet (firmadan
+	 * gelende 0); gelenle farki sirket stogundan duser ya da eklenir
+	 */
+	@Transactional
+	public void receiveShipment(long productId, long carried, List<SlotQuantity> placements, long shipmentLineId,
+		Long actorId, String note) {
+		long received = 0;
+		List<StorageSlot> locked = placements.stream().map(SlotQuantity::slotId).distinct().sorted()
+			.map(this::lockSlot).toList();
+		FinishedProduct product = lockProduct(productId);
+		for (SlotQuantity placement : placements) {
+			StorageSlot slot = locked.stream().filter(s -> s.getId() == placement.slotId()).findFirst().orElseThrow();
+			assertStorageActive(find(slot.getStorageId()));
+			assertSlotAccepts(slot, product, placement.quantity());
+			addToSlot(slot, product, placement.quantity());
+			movements.save(new StockMovement(slot.getStorageId(), slot.getId(), productId, MovementType.SHIPMENT_IN,
+				placement.quantity(), actorId, note, null, null, null, null, Timestamps.now())
+				.ofShipment(shipmentLineId));
+			received += placement.quantity();
+		}
+		product.releaseStock((int) (carried - received));
+		slots.flush();
+	}
+
+	private static void releaseTotal(FinishedProduct product, long quantity) {
+		if (product.getTotalStock() < quantity) {
+			throw new BusinessRuleException("'" + product.getName() + "' için total_stock (" + product.getTotalStock()
+				+ ") depodaki stoktan az; kayıtlar tutarsız. Çıkış yapılamadı.");
+		}
+		product.releaseStock((int) quantity);
+	}
+
+	public record SlotQuantity(long slotId, long quantity) {
 	}
 
 	private static String key(StockMovement movement) {
@@ -456,10 +508,12 @@ public class FinishedProductStorageService {
 		long stored = storageStocks.storedTotal(product.getId());
 		long awaiting = directory.awaitingShipment(List.of(product.getId())).getOrDefault(product.getId(), 0L);
 		long total = product.getTotalStock();
-		long unstored = total - stored - awaiting;
+		long elsewhere = directory.elsewhere(List.of(product.getId())).getOrDefault(product.getId(), 0L);
+		long unstored = total - stored - awaiting - elsewhere;
 		if (quantity > unstored) {
 			throw new BusinessRuleException("'" + product.getName() + "' için depoya yerleştirilecek yeterli şişe yok. "
-				+ "Fabrikada: " + total + ", depolarda: " + stored + ", sevkiyat bekleyen: " + awaiting + ", açıkta: "
+				+ "Fabrikada: " + total + ", depolarda: " + stored + ", sevkiyat bekleyen: " + awaiting
+				+ (elsewhere == 0 ? "" : ", başka fabrikada ya da yolda: " + elsewhere) + ", açıkta: "
 				+ Math.max(0, unstored) + ", istenen: " + quantity + ". Depolar arası taşıma için transfer kullanın.");
 		}
 	}

@@ -39,6 +39,9 @@ class StockMovement extends AuditedEntity {
 
 	private Long orderId;
 
+	/** Sevkiyatla cikan ya da giren urunun yuk satiri. */
+	private Long shipmentLineId;
+
 	@Column(nullable = false)
 	@Convert(converter = MovementType.TypeConverter.class)
 	private MovementType movementType;
@@ -72,6 +75,11 @@ class StockMovement extends AuditedEntity {
 		finishedProductRunId = runId;
 		this.orderId = orderId;
 		this.movedAt = movedAt;
+	}
+
+	StockMovement ofShipment(long lineId) {
+		shipmentLineId = lineId;
+		return this;
 	}
 
 }

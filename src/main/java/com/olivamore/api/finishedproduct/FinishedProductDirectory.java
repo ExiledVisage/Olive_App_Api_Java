@@ -1,5 +1,6 @@
 package com.olivamore.api.finishedproduct;
 
+import com.olivamore.api.shared.tenant.CompanyWideReads;
 import com.olivamore.api.shared.time.Timestamps;
 import com.olivamore.api.shared.validation.ValidationErrors;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -43,10 +44,12 @@ public class FinishedProductDirectory {
 
 	private final JdbcClient jdbc;
 	private final OrderDirectory orders;
+	private final CompanyWideReads company;
 
-	FinishedProductDirectory(JdbcClient jdbc, OrderDirectory orders) {
+	FinishedProductDirectory(JdbcClient jdbc, OrderDirectory orders, CompanyWideReads company) {
 		this.jdbc = jdbc;
 		this.orders = orders;
+		this.company = company;
 	}
 
 	/** Bulunamayan id'ler haritada yok. */
@@ -107,6 +110,34 @@ public class FinishedProductDirectory {
 		return totals;
 	}
 
+	/**
+	 * {@code total_stock} icinde olup bu fabrikada olmayanlar: obur fabrikalarimizin raflarinda duran ve sevk bekleyen,
+	 * fabrikalarimiz arasinda yolda olan. Bunlar burada "rafa konmamis" sayilmaz. Sifir olanlar haritada yok.
+	 */
+	public Map<Long, Long> elsewhere(Collection<Long> productIds) {
+		List<Long> present = ValidationErrors.present(productIds);
+		if (present.isEmpty()) {
+			return Map.of();
+		}
+		Map<Long, Long> totals = new HashMap<>(company.read(() -> {
+			Map<Long, Long> all = new HashMap<>(inStorages(present));
+			awaitingShipment(present).forEach((id, quantity) -> all.merge(id, quantity, Long::sum));
+			jdbc.sql("""
+				select l.finished_product_id as product_id, sum(l.quantity)::bigint as total
+				from shipment_lines l join shipments s on s.id = l.shipment_id
+				where l.kind = 'product' and l.finished_product_id in (:ids) and s.status = 'in_transit'
+					and s.from_factory_id is not null and s.to_factory_id is not null
+				group by l.finished_product_id
+				""").param("ids", present).query(TotalRow.class).list()
+				.forEach(row -> all.merge(row.productId(), row.total(), Long::sum));
+			return all;
+		}));
+		inStorages(present).forEach((id, quantity) -> totals.merge(id, -quantity, Long::sum));
+		awaitingShipment(present).forEach((id, quantity) -> totals.merge(id, -quantity, Long::sum));
+		totals.values().removeIf(quantity -> quantity == 0);
+		return totals;
+	}
+
 	/** Urunlerin bulundugu raflar; sira verilmez. */
 	public List<ShelfLocation> shelfLocations(Collection<Long> productIds) {
 		List<Long> present = ValidationErrors.present(productIds);
@@ -132,7 +163,7 @@ public class FinishedProductDirectory {
 			order by (select min(m.moved_at) from finished_product_stock_movements m
 				where m.finished_product_storage_slot_id = s.finished_product_storage_slot_id
 				and m.finished_product_id = s.finished_product_id
-				and m.movement_type in ('stock_in', 'transfer_in', 'order_return')) asc nulls last, s.id
+				and m.movement_type in ('stock_in', 'transfer_in', 'order_return', 'shipment_in')) asc nulls last, s.id
 			""").param("product", productId).query(SlotStock.class).list();
 	}
 

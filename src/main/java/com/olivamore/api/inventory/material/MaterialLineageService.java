@@ -309,7 +309,8 @@ class MaterialLineageService {
 		long productId = placement.finishedProductId();
 		List<Long> feeding = jdbc.sql("""
 			select distinct finished_product_run_id from finished_product_stock_movements
-			where finished_product_storage_id = :storage and finished_product_id = :product and movement_type = 'stock_in'
+			where finished_product_storage_id = :storage and finished_product_id = :product
+				and movement_type in ('stock_in', 'shipment_in')
 			""").param("storage", storageId).param("product", productId).query(Long.class).list();
 		if (feeding.size() != 1 || feeding.getFirst() == null) {
 			return;

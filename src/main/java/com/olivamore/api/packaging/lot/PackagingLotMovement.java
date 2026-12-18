@@ -35,6 +35,9 @@ class PackagingLotMovement extends AuditedEntity {
 
 	private Long finishedProductRunId;
 
+	/** Sevkiyatla cikan ya da giren miktarin yuk satiri. */
+	private Long shipmentLineId;
+
 	private Long userId;
 
 	@Column(nullable = false)
@@ -68,6 +71,11 @@ class PackagingLotMovement extends AuditedEntity {
 		this.quantity = quantity;
 		this.note = note;
 		this.movedAt = movedAt;
+	}
+
+	PackagingLotMovement ofShipment(long lineId) {
+		shipmentLineId = lineId;
+		return this;
 	}
 
 	/** Dolum kosusunda kirik / hatali ambalaj. */

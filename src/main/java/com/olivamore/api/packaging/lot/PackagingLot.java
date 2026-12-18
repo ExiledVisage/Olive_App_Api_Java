@@ -89,6 +89,12 @@ class PackagingLot extends AuditedEntity {
 		status = Status.forRemaining(remaining);
 	}
 
+	/** Ayni lotun sevkiyatla gelen devami. */
+	void arrive(int quantity) {
+		quantityReceived += quantity;
+		changeRemaining(quantityRemaining + quantity);
+	}
+
 	boolean untouched() {
 		return quantityRemaining == quantityReceived;
 	}

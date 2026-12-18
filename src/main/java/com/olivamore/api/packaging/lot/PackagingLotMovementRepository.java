@@ -11,6 +11,8 @@ interface PackagingLotMovementRepository extends JpaRepository<PackagingLotMovem
 
 	List<PackagingLotMovement> findByPackagingLotIdInOrderByMovedAtAscIdAsc(Collection<Long> lotIds);
 
+	boolean existsByPackagingLotIdAndSourceType(long lotId, LotEnums.Source sourceType);
+
 	@Modifying
 	@Query("delete from PackagingLotMovement m where m.packagingLotId = :lotId")
 	void deleteForLot(long lotId);

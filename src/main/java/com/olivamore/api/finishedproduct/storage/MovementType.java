@@ -13,9 +13,11 @@ enum MovementType implements ValueEnum {
 	TRANSFER_IN("transfer_in"),
 	TRANSFER_OUT("transfer_out"),
 	ORDER_PICK("order_pick"),
-	ORDER_RETURN("order_return");
+	ORDER_RETURN("order_return"),
+	SHIPMENT_IN("shipment_in"),
+	SHIPMENT_OUT("shipment_out");
 
-	private static final Set<MovementType> INCOMING = Set.of(STOCK_IN, TRANSFER_IN, ORDER_RETURN);
+	private static final Set<MovementType> INCOMING = Set.of(STOCK_IN, TRANSFER_IN, ORDER_RETURN, SHIPMENT_IN);
 
 	private final String value;
 

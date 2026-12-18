@@ -1,5 +1,6 @@
 package com.olivamore.api.shipment;
 
+import com.olivamore.api.finishedproduct.ShelfOperations;
 import com.olivamore.api.identity.CurrentUser;
 import com.olivamore.api.inventory.MaterialAttribute;
 import com.olivamore.api.shared.validation.MessageKeys;
@@ -10,6 +11,8 @@ import com.olivamore.api.shared.web.ListResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
@@ -54,7 +57,21 @@ class ShipmentController {
 		}
 	}
 
-	/** @param storageUnitId fabrikamiza gelen dokme satirda girecegi tank */
+	/** Hazir urunun konacagi raf ve adet. */
+	record PlacementRequest(
+		@NotNull(message = MessageKeys.REQUIRED)
+		Long slotId,
+
+		@NotNull(message = MessageKeys.REQUIRED)
+		@Min(value = 1, message = MessageKeys.MIN)
+		@Max(value = 999_999_999, message = MessageKeys.MAX)
+		Integer quantity) {
+	}
+
+	/**
+	 * Yalniz fabrikamiza gelende: @param storageUnitId dokmenin girecegi tank, {@code placements} hazir urunun raflari
+	 * (toplami gelen adet), {@code lotCode} firmadan gelen ambalajin lot numarasi
+	 */
 	record ReceivedLine(
 		@NotNull(message = MessageKeys.REQUIRED)
 		Long id,
@@ -67,11 +84,19 @@ class ShipmentController {
 		Long storageUnitId,
 
 		@Valid
-		List<ReceivedAttribute> attributeValues) {
+		List<ReceivedAttribute> attributeValues,
+
+		@Valid
+		List<PlacementRequest> placements,
+
+		@Size(max = 100, message = MessageKeys.SIZE_MAX)
+		String lotCode) {
 
 		Shipments.Received received() {
 			return new Shipments.Received(receivedQuantity, storageUnitId, attributeValues == null ? List.of()
-				: attributeValues.stream().map(ReceivedAttribute::attribute).toList());
+				: attributeValues.stream().map(ReceivedAttribute::attribute).toList(), placements == null ? List.of()
+				: placements.stream().map(p -> new ShelfOperations.Placement(p.slotId(), p.quantity())).toList(),
+				Texts.trim(lotCode));
 		}
 	}
 
@@ -171,7 +196,7 @@ class ShipmentController {
 		return DataResponse.of(shipments.depart(id, request.grossKg(), request.tareKg(), user.id()));
 	}
 
-	/** Teslim formu: dokme satirlarin girebilecegi tanklar; firmadan gelende olculebilecek ozellikler. */
+	/** Teslim formu: dokmenin tanklari, hazir urunun raflari; firmadan gelende ozellikler ve lot numarasi. */
 	@GetMapping("/api/shipments/{id}/receiving")
 	@PreAuthorize("hasAuthority('shipment.receive')")
 	ListResponse<Shipments.ReceivingLine> receiving(@PathVariable long id) {

@@ -39,9 +39,12 @@ class Readiness {
 	record Filling(int days, int completedRuns, int checkedRuns, int checks, int failedChecks) {
 	}
 
-	/** @param unplaced dolup rafa konmayan; difference rafa giren - cikan - stok (0 olmali) */
+	/**
+	 * @param shipmentIn sevkiyatla rafa giren, {@code shipmentOut} sevkiyatla raftan cikan
+	 * @param unplaced dolup rafa konmayan; difference rafa giren - cikan - stok (0 olmali)
+	 */
 	record Balance(long finishedProductId, String name, long filled, long placed, long shipped, long otherOut,
-		long stock, long unplaced, long difference) {
+		long shipmentIn, long shipmentOut, long stock, long unplaced, long difference) {
 	}
 
 	record Panel(List<Item> items, Documents documents, Drill drill, int openRecalls, Laboratory laboratory,
@@ -186,6 +189,8 @@ class Readiness {
 				coalesce(sum(m.quantity) filter (where m.movement_type = 'order_pick'), 0)
 					- coalesce(sum(m.quantity) filter (where m.movement_type = 'order_return'), 0) as shipped,
 				coalesce(sum(m.quantity) filter (where m.movement_type = 'stock_out'), 0) as other_out,
+				coalesce(sum(m.quantity) filter (where m.movement_type = 'shipment_in'), 0) as shipment_in,
+				coalesce(sum(m.quantity) filter (where m.movement_type = 'shipment_out'), 0) as shipment_out,
 				coalesce((select sum(s.quantity) from finished_product_storage_slot_stocks s
 					where s.finished_product_id = p.id), 0) as stock
 			from finished_products p
@@ -197,10 +202,13 @@ class Readiness {
 				long placed = rs.getLong("placed");
 				long shipped = rs.getLong("shipped");
 				long otherOut = rs.getLong("other_out");
+				long shipmentIn = rs.getLong("shipment_in");
+				long shipmentOut = rs.getLong("shipment_out");
 				long stock = rs.getLong("stock");
 				return new Balance(rs.getLong("finished_product_id"), rs.getString("name"), filled, placed, shipped,
-					otherOut, stock, filled - placed, placed - shipped - otherOut - stock);
-			}).list().stream().filter(b -> b.filled() > 0 || b.placed() > 0 || b.stock() > 0).toList();
+					otherOut, shipmentIn, shipmentOut, stock, filled - placed,
+					placed + shipmentIn - shipped - otherOut - shipmentOut - stock);
+			}).list().stream().filter(b -> b.filled() > 0 || b.placed() > 0 || b.shipmentIn() > 0 || b.stock() > 0).toList();
 	}
 
 }

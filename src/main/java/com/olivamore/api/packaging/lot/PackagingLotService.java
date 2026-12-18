@@ -73,6 +73,45 @@ public class PackagingLotService {
 		return lot.getId();
 	}
 
+	/** Sevkiyatin yola cikisi: lottan duser. */
+	@Transactional
+	public ShipmentLot shipOut(long lotId, int quantity, long shipmentLineId, String note, long userId) {
+		PackagingLot lot = lots.findForUpdate(lotId).orElseThrow(() -> new ModelNotFoundException("PackagingLot", lotId));
+		if (lot.getQuantityRemaining() < quantity) {
+			throw new BusinessRuleException("'" + lot.getLotCode() + "' lotunda " + lot.getQuantityRemaining()
+				+ " adet kaldı; " + quantity + " adet gönderilemez.");
+		}
+		lot.changeRemaining(lot.getQuantityRemaining() - quantity);
+		movements.save(new PackagingLotMovement(lot, MovementType.OUT, Source.SHIPMENT, quantity, note, Timestamps.now(),
+			userId, null).ofShipment(shipmentLineId));
+		recalculateItemStock(lot.getItem().getId());
+		lots.flush();
+		return new ShipmentLot(lot.getItem().getId(), lot.getLotCode(),
+			lot.getSupplier() == null ? null : lot.getSupplier().getId());
+	}
+
+	/** Lotun fabrikalar arasi kunyesi. */
+	public record ShipmentLot(long itemId, String lotCode, Long supplierId) {
+	}
+
+	/** Sevkiyatin teslimi: bu fabrikada ayni numarali lot varsa ona eklenir, yoksa acilir. @return lot */
+	@Transactional
+	public long receiveShipment(ShipmentLot source, int quantity, long shipmentLineId, String note, long userId) {
+		PackagingLot lot = lots.findForUpdate(source.itemId(), source.lotCode()).orElse(null);
+		if (lot == null) {
+			lot = lots.save(new PackagingLot(item(source.itemId()), supplier(source.supplierId()), source.lotCode(),
+				quantity, Timestamps.now(), note));
+		}
+		else {
+			lot.arrive(quantity);
+		}
+		movements.save(new PackagingLotMovement(lot, MovementType.IN, Source.SHIPMENT, quantity, note, Timestamps.now(),
+			userId, null).ofShipment(shipmentLineId));
+		recalculateItemStock(source.itemId());
+		lots.flush();
+		return lot.getId();
+	}
+
 	/** Kunye duzeltmesi: lot numarasi, tedarikci, giris zamani, not. */
 	@Transactional
 	void update(long lotId, UpdatePackagingLotRequest request) {
@@ -120,6 +159,10 @@ public class PackagingLotService {
 		}
 		if (packagings.existsByPackagingLotId(lotId)) {
 			throw new BusinessRuleException("'" + code + "' lotu bir dolum koşusuna tahsis edilmiş, silinemez.");
+		}
+		if (movements.existsByPackagingLotIdAndSourceType(lotId, Source.SHIPMENT)) {
+			throw new BusinessRuleException("'" + code + "' lotu sevkiyatla geldi, silinemez. "
+				+ "Kalan miktarı sayım düzeltmesiyle sıfırlayabilirsiniz.");
 		}
 		long itemId = lot.getItem().getId();
 		movements.deleteForLot(lotId);

@@ -147,6 +147,7 @@ class OrderService {
 		Map<Long, Long> inStorages = stock.inStorages(productIds);
 		Map<Long, Long> committed = stock.committed(productIds, id);
 		Map<Long, Long> awaiting = stock.awaitingShipment(productIds);
+		Map<Long, Long> elsewhere = stock.elsewhere(productIds);
 		var locations = stock.locations(productIds);
 		List<Item> out = new ArrayList<>();
 		boolean fulfillable = true;
@@ -161,7 +162,8 @@ class OrderService {
 			out.add(new Item(item.getId(),
 				new Product(product.id(), product.name(), product.volumeLitre().doubleValue()), requested,
 				product.totalStock(), stored,
-				Math.max(0, product.totalStock() - stored - awaiting.getOrDefault(product.id(), 0L)), reserved, available,
+				Math.max(0, product.totalStock() - stored - awaiting.getOrDefault(product.id(), 0L)
+					- elsewhere.getOrDefault(product.id(), 0L)), reserved, available,
 				shortage, shortage == 0, locations.getOrDefault(product.id(), List.of())));
 		}
 		return new StockCheckResponse(id, order.getStatus(), fulfillable, out);
