@@ -43,6 +43,13 @@ record ShipmentRequest(
 	@Size(max = 30, message = MessageKeys.SIZE_MAX)
 	String driverPhone,
 
+	@Size(max = 255, message = MessageKeys.SIZE_MAX)
+	String carrierName,
+
+	/** Kargonun takip numarasi ya da baglantisi; varsa plaka ve sofor aranmaz. */
+	@Size(max = 255, message = MessageKeys.SIZE_MAX)
+	String trackingNumber,
+
 	LocalDateTime plannedAt,
 
 	String note,
@@ -62,6 +69,8 @@ record ShipmentRequest(
 		vehiclePlate = vehiclePlate == null ? null : vehiclePlate.replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
 		driverName = Texts.trim(driverName);
 		driverPhone = Texts.trim(driverPhone);
+		carrierName = Texts.trim(carrierName);
+		trackingNumber = Texts.trim(trackingNumber);
 		note = Texts.trim(note);
 		lines = lines == null ? List.of() : lines;
 	}
@@ -69,7 +78,7 @@ record ShipmentRequest(
 	/** Siparisin sevkiyatinda varis siparisten gelir. */
 	ShipmentRequest toPartner(long partnerId) {
 		return new ShipmentRequest(orderId, null, null, null, partnerId, toSiteId, vehicleId, vehiclePlate, driverUserId,
-			driverName, driverPhone, plannedAt, note, lossPercentLimit, lossPieceLimit, lines);
+			driverName, driverPhone, carrierName, trackingNumber, plannedAt, note, lossPercentLimit, lossPieceLimit, lines);
 	}
 
 	record Line(

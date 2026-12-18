@@ -2,6 +2,8 @@
 -- tesisi); en az biri fabrika. Iki ucun fabrikasi da satiri gorur. Plaka ve sofor adi kayda kopyalanir: arac ya da
 -- hesap silinse de sevkiyatta kalir. origin_company ve origin_token: firmadan gelende gonderenin okutulan paylasimi
 -- (OleOS kullanan baska sirketin kisa adi ve anahtari); icerigi kopyalanmaz, her acilista gonderenden okunur. order_id: siparisten acilan sevkiyat (5b).
+-- carrier_name: nakliye ya da kargo firmasi,
+-- tracking_number: kargonun takip numarasi ya da baglantisi; varsa plaka ve sofor aranmaz.
 -- is_pickup: zeytin toplama seferi (7); cikis ucu ve yuk satiri yok, duraklari pickup_stops. arrived_at: soforun fabrikamiza varisi; teslim alininca durum degisir. Stok bu tablodan degismez (5. ve 6. asama).
 
 CREATE TABLE shipments (
@@ -22,6 +24,8 @@ CREATE TABLE shipments (
     driver_user_id bigint,
     driver_name character varying(255),
     driver_phone character varying(30),
+    carrier_name character varying(255),
+    tracking_number character varying(255),
     status character varying(20) DEFAULT 'preparing'::character varying NOT NULL,
     planned_at timestamp(0) without time zone,
     note text,
@@ -64,6 +68,7 @@ CREATE TABLE shipments (
     CONSTRAINT shipments_limits_check CHECK (loss_percent_limit BETWEEN 0 AND 100 AND loss_piece_limit >= 0),
     CONSTRAINT shipments_origin_check CHECK (num_nonnulls(origin_company, origin_token) <> 1
         AND (origin_token IS NULL OR from_partner_id IS NOT NULL)),
+    CONSTRAINT shipments_tracking_check CHECK (tracking_number IS NULL OR carrier_name IS NOT NULL),
     CONSTRAINT shipments_number_unique UNIQUE (number)
 );
 

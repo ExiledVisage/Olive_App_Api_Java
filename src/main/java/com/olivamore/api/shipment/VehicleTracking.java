@@ -34,7 +34,7 @@ import java.util.Map;
 class VehicleTracking {
 
 	/** Aydinlatma metninin surumu; metin degisirse artar ve soforlere yeniden sorulur. */
-	private static final int NOTICE_VERSION = 1;
+	static final int NOTICE_VERSION = 1;
 
 	/** Cevrimdisi telefonun gonderebilecegi en eski nokta. */
 	private static final int LATE_DAYS = 7;
@@ -111,9 +111,9 @@ class VehicleTracking {
 	}
 
 	@Transactional(readOnly = true)
-	Notice notice(long userId) {
+	String noticeText() {
 		String company = TenantContext.company().map(TenantContext.Company::name).orElse("Şirketiniz");
-		String text = """
+		return """
 			%s, sevkiyatın nerede olduğunu görmek ve teslimi planlamak için telefonunuzun konumunu işler.
 
 			• Konum yalnız "Yola çıktım" ile "Vardım" ya da "Teslim ettim" arasında alınır; sefer dışında alınmaz. \
@@ -126,7 +126,11 @@ class VehicleTracking {
 			• Paylaşımı istediğiniz an bu ekrandan kapatabilirsiniz. Bilgilerinize erişmek, düzeltilmesini ya da \
 			silinmesini istemek için şirket yönetimine başvurabilirsiniz.""".formatted(company,
 			settings().retentionDays());
-		return new Notice(text, jdbc.sql(
+	}
+
+	@Transactional(readOnly = true)
+	Notice notice(long userId) {
+		return new Notice(noticeText(), jdbc.sql(
 			"select accepted_at from location_notices where user_id = :user and version = :version")
 			.param("user", userId).param("version", NOTICE_VERSION).query(LocalDateTime.class).optional().orElse(null));
 	}
@@ -153,6 +157,16 @@ class VehicleTracking {
 		if (notice(userId).acceptedAt() == null) {
 			throw new BusinessRuleException("Konum paylaşmak için önce aydınlatma metnini onaylayın.");
 		}
+		return write(readings, "s.driver_user_id = :key", userId);
+	}
+
+	/** Hesabi olmayan soforun baglantisi yalniz bu sevkiyata yazar; onayi cagiran denetler ({@link GuestTrips}). */
+	@Transactional
+	Stored storeFor(long shipmentId, List<Reading> readings) {
+		return write(readings, "s.id = :key", shipmentId);
+	}
+
+	private Stored write(List<Reading> readings, String condition, long key) {
 		Instant now = Timestamps.now().toInstant(ZoneOffset.UTC);
 		List<Map<String, Object>> points = new ArrayList<>();
 		for (Reading reading : readings) {
@@ -165,14 +179,16 @@ class VehicleTracking {
 			select s.id, p.at, p.lat, p.lon, p.speed, p.accuracy
 			from jsonb_to_recordset(cast(:points as jsonb))
 				as p(lat float8, lon float8, speed float8, accuracy float8, at timestamp)
-			join shipments s on s.driver_user_id = :user and s.departed_at <= p.at
+			join shipments s on
+			""" + condition + """
+				and s.departed_at <= p.at
 				and p.at <= coalesce(s.arrived_at, s.delivered_at, s.cancelled_at, 'infinity')
 			on conflict do nothing
-			""").param("points", json.writeValueAsString(points)).param("user", userId).update();
+			""").param("points", json.writeValueAsString(points)).param("key", key).update();
 		boolean tracking = jdbc.sql("""
-			select exists (select 1 from shipments
-				where driver_user_id = :user and status = 'in_transit' and arrived_at is null)
-			""").param("user", userId).query(Boolean.class).single();
+			select exists (select 1 from shipments s
+				where s.status = 'in_transit' and s.arrived_at is null and
+			""" + condition + ")").param("key", key).query(Boolean.class).single();
 		return new Stored(stored, tracking);
 	}
 

@@ -143,6 +143,7 @@ class Shipments {
 	 * @param hasOrigin gonderen firmanin gelis yolu bagli ({@link ShipmentShares})
 	 * @param arrivedAt soforun fabrikamiza varisini bildirdigi an ({@link Trips}); teslim alinana dek durum yolda
 	 * @param hasPhoto teslim fotografi var
+	 * @param carrierName nakliye ya da kargo firmasi @param trackingNumber kargonun takip numarasi ya da baglantisi
 	 * @param pickup yalniz zeytin toplama seferinde; seferin cikis ucu ve yuk satiri yoktur
 	 */
 	record Shipment(long id, String number, String direction, End from, End to, Long vehicleId, String vehiclePlate,
@@ -152,7 +153,7 @@ class Shipments {
 		String receiverName, boolean isDiscrepant, String discrepancyReason, LocalDateTime cancelledAt,
 		boolean preparesHere, boolean receivesHere, int lineCount, BigDecimal linesWeightKg, List<Line> lines,
 		LocalDateTime createdAt, Long orderId, boolean hasOrigin, LocalDateTime arrivedAt, boolean hasPhoto,
-		Pickup pickup) {
+		Pickup pickup, String carrierName, String trackingNumber) {
 	}
 
 	private record ShipmentRecord(long id, String number, Long fromFactoryId, Long fromPartnerId, Long fromSiteId,
@@ -164,7 +165,7 @@ class Shipments {
 		LocalDateTime deliveredAt, String deliveredByName, String receiverName, boolean isDiscrepant,
 		String discrepancyReason, LocalDateTime cancelledAt, int lineCount, BigDecimal linesWeightKg,
 		LocalDateTime createdAt, Long orderId, String originToken, LocalDateTime arrivedAt, boolean hasPhoto,
-		boolean isPickup, String releaseMode, String weighingMode) {
+		boolean isPickup, String releaseMode, String weighingMode, String carrierName, String trackingNumber) {
 
 		Shipment shipment(Long here, List<Line> lines, List<Stop> stops) {
 			return new Shipment(id, number, Objects.equals(fromFactoryId, here) ? "outgoing" : "incoming",
@@ -176,7 +177,7 @@ class Shipments {
 				receiverName, isDiscrepant, discrepancyReason, cancelledAt,
 				here != null && here.equals(preparingFactory()), here != null && here.equals(receivingFactory()),
 				lineCount, linesWeightKg, lines, createdAt, orderId, originToken != null, arrivedAt,
-				hasPhoto, isPickup ? new Pickup(releaseMode, weighingMode, stops) : null);
+				hasPhoto, isPickup ? new Pickup(releaseMode, weighingMode, stops) : null, carrierName, trackingNumber);
 		}
 
 		Long preparingFactory() {
@@ -399,10 +400,10 @@ class Shipments {
 		LocalDateTime now = Timestamps.now();
 		long id = jdbc.sql("""
 			insert into shipments (number, order_id, from_factory_id, from_partner_id, from_site_id, to_factory_id, to_partner_id,
-				to_site_id, vehicle_id, vehicle_plate, driver_user_id, driver_name, driver_phone, planned_at, note,
-				loss_percent_limit, loss_piece_limit, created_by, created_at, updated_at)
+				to_site_id, vehicle_id, vehicle_plate, driver_user_id, driver_name, driver_phone, carrier_name,
+				tracking_number, planned_at, note, loss_percent_limit, loss_piece_limit, created_by, created_at, updated_at)
 			values (:number, :order, :fromFactory, :fromPartner, :fromSite, :toFactory, :toPartner, :toSite, :vehicle, :plate,
-				:driverUser, :driverName, :driverPhone, :planned, :note, :lossPercent, :lossPieces, :user, :now, :now)
+				:driverUser, :driverName, :driverPhone, :carrier, :tracking, :planned, :note, :lossPercent, :lossPieces, :user, :now, :now)
 			returning id
 			""").params(columns).param("number", nextNumber("SVK", now))
 			.param("order", request.orderId()).param("user", userId).param("now", now)
@@ -429,7 +430,7 @@ class Shipments {
 			update shipments set from_factory_id = :fromFactory, from_partner_id = :fromPartner,
 				from_site_id = :fromSite, to_factory_id = :toFactory, to_partner_id = :toPartner, to_site_id = :toSite,
 				vehicle_id = :vehicle, vehicle_plate = :plate, driver_user_id = :driverUser, driver_name = :driverName,
-				driver_phone = :driverPhone, planned_at = :planned, note = :note, loss_percent_limit = :lossPercent,
+				driver_phone = :driverPhone, carrier_name = :carrier, tracking_number = :tracking, planned_at = :planned, note = :note, loss_percent_limit = :lossPercent,
 				loss_piece_limit = :lossPieces, updated_at = :now
 			where id = :id
 			""").params(columns).param("now", Timestamps.now()).param("id", id).update();
@@ -454,7 +455,7 @@ class Shipments {
 		return request.toPartner(partner);
 	}
 
-	/** Yola cikar: satir, plaka ve sofor zorunlu; tartim istege bagli. Sofor bos ise aractaki sofor yazilir. */
+	/** Yola cikar: satir, plaka ve sofor zorunlu (takip numarali kargoda plaka ve sofor aranmaz); tartim istege bagli. Sofor bos ise aractaki sofor yazilir. */
 	@Transactional
 	Shipment depart(long id, BigDecimal gross, BigDecimal tare, long userId) {
 		ShipmentRecord shipment = preparing(id, "yola çıkarılamaz");
@@ -469,11 +470,12 @@ class Shipments {
 			driverUser = aboard == null ? null : aboard.userId();
 			driverName = aboard == null ? null : aboard.name();
 		}
+		boolean cargo = shipment.trackingNumber() != null;
 		if (shipment.fromFactoryId() != null) {
-			if (shipment.vehiclePlate() == null) {
+			if (shipment.vehiclePlate() == null && !cargo) {
 				throw new BusinessRuleException("Yola çıkmadan önce aracı seçin ya da plakasını yazın.");
 			}
-			if (driverName == null) {
+			if (driverName == null && !cargo) {
 				throw new BusinessRuleException("Yola çıkmadan önce şoförü yazın ya da şoför kabin QR kodunu okutsun.");
 			}
 			recheckSources(lines(id));
@@ -826,6 +828,9 @@ class Shipments {
 			.query(Boolean.class).single()) {
 			errors.add("vehicle_id", MessageKeys.EXISTS);
 		}
+		if (request.trackingNumber() != null && request.carrierName() == null) {
+			errors.add("carrier_name", "Takip numarası için kargo firmasını da yazın.");
+		}
 		if (request.driverUserId() != null && userName(request.driverUserId()) == null) {
 			errors.add("driver_user_id", MessageKeys.EXISTS);
 		}
@@ -869,6 +874,8 @@ class Shipments {
 		params.put("driverUser", driverUser);
 		params.put("driverName", driverName);
 		params.put("driverPhone", request.driverPhone());
+		params.put("carrier", request.carrierName());
+		params.put("tracking", request.trackingNumber());
 		params.put("planned", request.plannedAt());
 		params.put("note", request.note());
 		params.put("lossPercent", request.lossPercentLimit() == null ? defaults.lossPercent()

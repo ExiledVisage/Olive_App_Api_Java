@@ -58,34 +58,53 @@ class Trips {
 	}
 
 	Shipments.Shipment depart(long userId, long id, BigDecimal gross, BigDecimal tare) {
-		Shipments.Shipment trip = get(userId, id);
-		return atFactoryOf(trip, () -> trip.pickup() != null ? pickups.depart(id, userId)
-			: shipments.depart(id, gross, tare, userId));
+		return depart(get(userId, id), gross, tare, userId);
+	}
+
+	Shipments.Shipment depart(Shipments.Shipment trip, BigDecimal gross, BigDecimal tare, long userId) {
+		return atFactoryOf(trip, () -> trip.pickup() != null ? pickups.depart(trip.id(), userId)
+			: shipments.depart(trip.id(), gross, tare, userId));
 	}
 
 	/** Toplama seferinde duragin zeytini yuklendi. */
 	Shipments.Shipment collect(long userId, long id, long stopId, BigDecimal estimatedKg) {
-		return atFactoryOf(pickup(userId, id), () -> pickups.collect(id, stopId, estimatedKg));
+		return collect(get(userId, id), stopId, estimatedKg);
+	}
+
+	Shipments.Shipment collect(Shipments.Shipment trip, long stopId, BigDecimal estimatedKg) {
+		requirePickup(trip);
+		return atFactoryOf(trip, () -> pickups.collect(trip.id(), stopId, estimatedKg));
 	}
 
 	Shipments.Shipment skip(long userId, long id, long stopId, String reason) {
-		return atFactoryOf(pickup(userId, id), () -> pickups.skip(id, stopId, reason, userId));
+		return skip(get(userId, id), stopId, reason, userId);
 	}
 
-	private Shipments.Shipment pickup(long userId, long id) {
-		Shipments.Shipment trip = get(userId, id);
+	Shipments.Shipment skip(Shipments.Shipment trip, long stopId, String reason, long userId) {
+		requirePickup(trip);
+		return atFactoryOf(trip, () -> pickups.skip(trip.id(), stopId, reason, userId));
+	}
+
+	private static void requirePickup(Shipments.Shipment trip) {
 		if (trip.pickup() == null) {
-			throw new ModelNotFoundException("Pickup", id);
+			throw new ModelNotFoundException("Pickup", trip.id());
 		}
-		return trip;
 	}
 
 	Shipments.Shipment arrive(long userId, long id) {
-		return atFactoryOf(get(userId, id), () -> shipments.arrive(id));
+		return arrive(get(userId, id));
+	}
+
+	Shipments.Shipment arrive(Shipments.Shipment trip) {
+		return atFactoryOf(trip, () -> shipments.arrive(trip.id()));
 	}
 
 	Shipments.Shipment deliver(long userId, long id, Delivery delivery) {
-		Shipments.Shipment trip = get(userId, id);
+		return deliver(get(userId, id), delivery, userId);
+	}
+
+	Shipments.Shipment deliver(Shipments.Shipment trip, Delivery delivery, long userId) {
+		long id = trip.id();
 		if (trip.to().factoryId() != null) {
 			throw new BusinessRuleException("Fabrikaya gelen yükü fabrika teslim alır; siz varışı bildirin.");
 		}
@@ -107,7 +126,8 @@ class Trips {
 		}));
 	}
 
-	private static Shipments.Shipment atFactoryOf(Shipments.Shipment trip, Supplier<Shipments.Shipment> work) {
+	/** Isin islenecegi fabrika: hazirlayan uc. */
+	static Shipments.Shipment atFactoryOf(Shipments.Shipment trip, Supplier<Shipments.Shipment> work) {
 		return TenantContext.withFactory(trip.from().factoryId() != null ? trip.from().factoryId()
 			: trip.to().factoryId(), work);
 	}

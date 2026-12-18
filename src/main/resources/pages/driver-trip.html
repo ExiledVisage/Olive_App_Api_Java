@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Seferiniz - OleOS</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;margin:0;background:#f6f5ef;color:#262b20;line-height:1.45}
+main{max-width:560px;margin:0 auto;padding:16px}
+.hero{background:#2f3b22;color:#fff;border-radius:20px;padding:18px;margin-bottom:14px}
+.hero small{color:#c9dc9a;font-weight:600}
+.hero h1{font-size:21px;margin:6px 0 4px}
+.hero p{margin:0;color:#d5dbc8;font-size:14px}
+section{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px}
+.item{padding:10px 0;border-top:1px solid #ecebe2}
+.item:first-of-type{border-top:0}
+.row{display:flex;justify-content:space-between;gap:12px}
+.muted{color:#666b5c;font-size:14px}
+.warn{background:#fff3d6}
+.error{background:#fbe1dc;color:#7c1d0f;border-radius:12px;padding:12px;margin-bottom:14px}
+button,.button{display:block;width:100%;min-height:48px;border:0;border-radius:14px;background:#556b2f;color:#fff;
+ font:600 16px system-ui,sans-serif;margin-top:10px;padding:12px;text-align:center;text-decoration:none;cursor:pointer}
+button.plain,.button.plain{background:#e9eddd;color:#36451c}
+button:disabled{opacity:.5}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b98a1c;outline-offset:2px}
+label{display:block;font-size:14px;margin-top:12px}
+input{display:block;width:100%;min-height:46px;font-size:16px;padding:10px;margin-top:4px;border:1px solid #a9ac9c;border-radius:10px;background:#fff;color:inherit}
+.pre{white-space:pre-wrap;font-size:14px}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"><p>Yükleniyor…</p></main>
+<noscript><main>Bu sayfa için tarayıcınızda JavaScript açık olmalı.</main></noscript>
+<script>
+(function () {
+  'use strict';
+  var base = location.pathname.replace(/\/+$/, '');
+  var app = document.getElementById('app');
+  var trip = null, notice = null, error = '', busy = false, form = null;
+  var watch = null, waiting = [], sending = false, lastSent = null, locationProblem = '', wakeLock = null;
+  var number = new Intl.NumberFormat('tr-TR', {maximumFractionDigits: 2});
+  var units = {KG: 'kg', LITRE: 'L', ADET: 'adet'};
+  var statuses = {preparing: 'Hazırlanıyor', in_transit: 'Yolda', delivered: 'Teslim edildi', cancelled: 'İptal edildi'};
+
+  function h(tag, props) {
+    var node = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (key) {
+      if (key === 'onclick' || key === 'onchange') node[key] = props[key];
+      else if (props[key] === true) node.setAttribute(key, '');
+      else if (props[key] !== false && props[key] != null) node.setAttribute(key, props[key]);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      [].concat(arguments[i]).forEach(function (child) {
+        if (child != null) node.append(child);
+      });
+    }
+    return node;
+  }
+
+  function call(method, path, body) {
+    return fetch(base + path, {
+      method: method,
+      headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+      body: method === 'GET' ? undefined : JSON.stringify(body || {})
+    }).catch(function () {
+      throw {message: 'Bağlantı yok; internet gelince yeniden deneyin.', status: 0};
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (json) {
+        if (response.ok) return json.data;
+        var first = json.errors && Object.values(json.errors)[0];
+        throw {
+          message: response.status === 404 ? 'Bu bağlantı artık geçerli değil. Yeni bağlantıyı fabrikadan isteyin.'
+            : (first && first[0]) || json.detail || 'İşlem yapılamadı, yeniden deneyin.',
+          status: response.status
+        };
+      });
+    });
+  }
+
+  function run(work) {
+    if (busy) return;
+    busy = true;
+    error = '';
+    render();
+    work().catch(function (e) { error = e.message; }).then(function () {
+      busy = false;
+      render();
+      if (error) window.scrollTo(0, 0);
+      follow();
+    });
+  }
+
+  function act(path, body) {
+    run(function () {
+      return call('POST', path, body).then(function (updated) { trip = updated; form = null; });
+    });
+  }
+
+  function button(text, onclick, plain) {
+    return h('button', {type: 'button', onclick: onclick, 'class': plain ? 'plain' : null, disabled: busy}, text);
+  }
+
+  function amount(value, unit) { return number.format(value) + ' ' + (units[unit] || unit); }
+
+  function end(e) { return e.name + (e.site_name ? ' (' + e.site_name + ')' : ''); }
+
+  function onRoad() { return trip && trip.status === 'in_transit' && !trip.arrived_at; }
+
+  // ---- konum ----
+
+  function follow() {
+    if (onRoad() && notice && notice.accepted_at && window.isSecureContext && navigator.geolocation) {
+      if (watch === null) {
+        watch = navigator.geolocation.watchPosition(function (p) {
+          locationProblem = '';
+          waiting.push({lat: p.coords.latitude, lon: p.coords.longitude, speed: p.coords.speed,
+            accuracy: p.coords.accuracy, at: new Date(p.timestamp).toISOString()});
+          if (waiting.length > 5000) waiting.shift();
+        }, function (e) {
+          locationProblem = e.code === 1 ? 'Konum izni verilmedi. Tarayıcının site ayarlarından izin verin.'
+            : 'Konum alınamıyor; telefonun konumunun açık olduğuna bakın.';
+          render();
+        }, {enableHighAccuracy: true, maximumAge: 5000});
+        keepAwake();
+      }
+    } else if (watch !== null) {
+      navigator.geolocation.clearWatch(watch);
+      watch = null;
+      if (wakeLock) wakeLock.release();
+      wakeLock = null;
+    }
+  }
+
+  function keepAwake() {
+    if (watch === null || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(function (lock) { wakeLock = lock; }).catch(function () {});
+  }
+
+  function send() {
+    if (sending || !waiting.length) return;
+    sending = true;
+    var batch = waiting.slice(0, 500);
+    call('POST', '/positions', {points: batch}).then(function () {
+      waiting.splice(0, batch.length);
+      lastSent = new Date();
+      var line = document.getElementById('sent');
+      if (line) line.textContent = sentText();
+    }).catch(function (e) {
+      // Bağlantı gelince yeniden denenir; onay geri alındıysa ya da bağlantı kapandıysa bırakılır
+      if (e.status === 422 || e.status === 404) waiting = [];
+    }).then(function () { sending = false; });
+  }
+
+  function sentText() {
+    return lastSent ? 'Son gönderim ' + lastSent.toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'}) + '.'
+      : 'Konum bekleniyor.';
+  }
+
+  setInterval(send, 10000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    keepAwake();
+    if (!busy && !form) refresh();
+  });
+
+  function refresh() {
+    return call('GET', '/trip').then(function (t) { trip = t; render(); follow(); }).catch(function (e) {
+      if (e.status === 404) { trip = null; error = e.message; render(); follow(); }
+    });
+  }
+
+  // ---- ekran ----
+
+  function appLink() {
+    if (!/Android/i.test(navigator.userAgent)) return null;
+    var missing = new URLSearchParams(location.search).get('app') === 'yok';
+    if (missing) {
+      return [h('p', {'class': 'muted'}, 'Uygulama telefonda yüklü değil. İndirip kurduktan sonra bu bağlantıyı yeniden açın.'),
+        h('a', {'class': 'button plain', href: '/api/app/download'}, 'Uygulamayı indir')];
+    }
+    return h('a', {'class': 'button plain', href: 'intent://trip' + base + '#Intent;scheme=oleos;S.browser_fallback_url='
+      + encodeURIComponent(location.origin + base + '?app=yok') + ';end'}, 'Uygulamada aç');
+  }
+
+  function locationCard() {
+    if (!onRoad()) return null;
+    if (!window.isSecureContext || !navigator.geolocation) {
+      var link = appLink();
+      return h('section', {'class': 'warn'}, h('h2', {}, 'Konum'),
+        link ? 'Bu sayfa konum gönderemiyor. Konumunuzu paylaşmak için seferi uygulamada açın.'
+          : 'Bu tarayıcıdan konum paylaşılamıyor. Seferi yine buradan yürütebilirsiniz.', link);
+    }
+    if (!notice) return null;
+    if (!notice.accepted_at) {
+      return h('section', {'class': 'warn'}, h('h2', {}, 'Konum paylaşımı'), h('div', {'class': 'pre'}, notice.text),
+        button('Okudum, konumumu paylaş', function () {
+          run(function () { return call('PUT', '/notice').then(function (n) { notice = n; }); });
+        }), h('p', {'class': 'muted'}, 'Paylaşmadan da seferi yürütebilirsiniz.'));
+    }
+    return h('section', {'class': locationProblem ? 'warn' : null}, h('h2', {}, 'Konum'),
+      locationProblem || 'Konumunuz paylaşılıyor. Bu sayfayı ve ekranı açık tutun.',
+      h('p', {'class': 'muted', id: 'sent'}, sentText()), appLink(),
+      button('Paylaşımı kapat', function () {
+        waiting = [];
+        run(function () { return call('DELETE', '/notice').then(function (n) { notice = n; }); });
+      }, true));
+  }
+
+  function lines() {
+    return h('section', {}, h('h2', {}, 'Yük'), trip.lines.length ? trip.lines.map(function (line) {
+      return h('div', {'class': 'item row'}, h('span', {}, line.description), h('strong', {}, amount(line.quantity, line.unit)));
+    }) : 'Yük henüz yazılmadı.');
+  }
+
+  function stops() {
+    return h('section', {}, h('h2', {}, 'Duraklar'), trip.pickup.stops.map(function (stop, i) {
+      var open = !stop.skipped_at && !stop.weighed_at;
+      var state = stop.skipped_at ? 'Alınmadı: ' + stop.skip_reason : stop.weighed_at ? 'Tartıldı'
+        : stop.collected_at ? 'Yüklendi' + (stop.collected_kg ? ', yaklaşık ' + amount(stop.collected_kg, 'KG') : '') : 'Bekliyor';
+      return h('div', {'class': 'item'}, h('strong', {}, (i + 1) + '. ' + stop.supplier_name),
+        h('div', {'class': 'muted'}, [stop.field_code, stop.field_location, stop.product_type_name].filter(Boolean).join(' • ')),
+        stop.note ? h('div', {}, stop.note) : null, h('div', {'class': 'muted'}, state),
+        open && stop.supplier_phone ? h('a', {'class': 'button plain', href: 'tel:' + stop.supplier_phone}, 'Ara: ' + stop.supplier_phone) : null,
+        open && onRoad() ? [
+          button(stop.collected_at ? 'Tahmini düzelt' : 'Yüklendi', function () {
+            var text = prompt('Yaklaşık kaç kilo? Bilmiyorsanız boş bırakın.', '');
+            if (text === null) return;
+            var kg = text.trim() === '' ? null : Number(text.trim().replace(/\./g, '').replace(',', '.'));
+            if (kg !== null && !(kg > 0)) { error = 'Kiloyu rakamla yazın.'; render(); return; }
+            act('/stops/' + stop.id + '/collect', {estimated_kg: kg});
+          }),
+          button('Alınmadı', function () {
+            var reason = prompt('Neden alınmadı?', '');
+            if (reason && reason.trim()) act('/stops/' + stop.id + '/skip', {reason: reason.trim()});
+          }, true)] : null);
+    }));
+  }
+
+  function actions() {
+    if (trip.status === 'preparing') {
+      var ready = trip.pickup || trip.lines.length;
+      var start = button('Yola çıktım', function () {
+        if (confirm(trip.pickup ? 'Zeytin toplamaya çıktığınız kaydedilsin mi?'
+          : 'Yola çıktığınız kaydedilsin mi? Yük bundan sonra değişmez.')) act('/depart');
+      });
+      if (!ready) start.disabled = true;
+      return start;
+    }
+    if (!onRoad()) return null;
+    if (trip.to.factory_id) {
+      return button('Vardım', function () {
+        if (confirm(end(trip.to) + ' varışınız kaydedilsin mi? Konum paylaşımı durur.')) {
+          send();
+          act('/arrive');
+        }
+      });
+    }
+    return button('Teslim ettim', function () { form = buildForm(); render(); });
+  }
+
+  function buildForm() {
+    var fields = trip.lines.map(function (line) {
+      return {line: line, input: h('input', {type: 'number', step: 'any', min: '0', inputmode: 'decimal', value: line.quantity})};
+    });
+    var receiver = h('input', {type: 'text', maxlength: '255', autocomplete: 'off'});
+    var reason = h('input', {type: 'text', autocomplete: 'off'});
+    var photo = h('input', {type: 'file', accept: 'image/*', capture: 'environment'});
+    return h('section', {}, h('h2', {}, 'Teslim'), fields.map(function (f) {
+      return h('label', {}, f.line.description + ' (' + (units[f.line.unit] || f.line.unit) + ')', f.input);
+    }), h('label', {}, 'Teslim alanın adı *', receiver), h('label', {}, 'Eksik ya da fazla varsa nedeni', reason),
+      h('label', {}, 'Fotoğraf (isteğe bağlı)', photo),
+      h('button', {type: 'button', onclick: function () {
+        if (!receiver.value.trim()) { alert('Teslim alanın adını yazın.'); receiver.focus(); return; }
+        if (fields.some(function (f) { return f.input.value === '' || !(Number(f.input.value) >= 0); })) {
+          alert('Her satırın miktarını yazın.');
+          return;
+        }
+        send();
+        run(function () {
+          return shrink(photo.files[0]).then(function (picture) {
+            return call('POST', '/deliver', {
+              receiver_name: receiver.value.trim(), reason: reason.value.trim() || null, photo: picture,
+              lines: fields.map(function (f) { return {id: f.line.id, received_quantity: Number(f.input.value)}; })
+            });
+          }).then(function (updated) { trip = updated; form = null; });
+        });
+      }}, 'Teslimi kaydet'),
+      h('button', {type: 'button', 'class': 'plain', onclick: function () { form = null; render(); }}, 'Vazgeç'));
+  }
+
+  /** Zayıf bağlantıda da gitsin: uzun kenar 1280, JPEG. */
+  function shrink(file) {
+    if (!file) return Promise.resolve(null);
+    return new Promise(function (resolve, reject) {
+      var image = new Image();
+      image.onload = function () {
+        var scale = Math.min(1, 1280 / Math.max(image.width, image.height));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(image.width * scale);
+        canvas.height = Math.round(image.height * scale);
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(image.src);
+        resolve(canvas.toDataURL('image/jpeg', 0.7).split(',')[1]);
+      };
+      image.onerror = function () { reject({message: 'Fotoğraf okunamadı; yeniden çekin.'}); };
+      image.src = URL.createObjectURL(file);
+    });
+  }
+
+  function render() {
+    var problem = error ? h('div', {'class': 'error', role: 'alert'}, error) : null;
+    if (!trip) {
+      app.replaceChildren(problem || h('p', {}, 'Yükleniyor…'),
+        problem ? h('button', {type: 'button', onclick: load}, 'Yeniden dene') : '');
+      return;
+    }
+    var status = trip.status === 'in_transit' && trip.arrived_at ? 'Vardınız' : statuses[trip.status];
+    var plan = trip.planned_at ? new Date(trip.planned_at).toLocaleString('tr-TR', {dateStyle: 'medium', timeStyle: 'short'}) : null;
+    var parts = [problem, h('div', {'class': 'hero'}, h('small', {}, trip.number + ' · ' + status),
+      h('h1', {}, (trip.pickup ? 'Zeytin toplama' : end(trip.from)) + ' → ' + end(trip.to)),
+      h('p', {}, [trip.vehicle_plate, trip.driver && trip.driver.name, plan && 'Plan: ' + plan].filter(Boolean).join(' · ')))];
+    if (form) {
+      parts.push(form);
+      form.querySelectorAll('button').forEach(function (b) { b.disabled = busy; });
+    } else {
+      parts.push(locationCard(), trip.pickup ? stops() : lines(),
+        trip.note ? h('section', {}, h('h2', {}, 'Not'), h('div', {'class': 'pre'}, trip.note)) : null, actions());
+      if (trip.status === 'delivered' || trip.arrived_at) parts.push(h('p', {'class': 'muted'}, 'Seferiniz tamamlandı, teşekkürler. Bu sayfayı kapatabilirsiniz.'));
+    }
+    app.replaceChildren.apply(app, parts.filter(Boolean));
+  }
+
+  function load() {
+    error = '';
+    Promise.all([call('GET', '/trip'), call('GET', '/notice')]).then(function (loaded) {
+      trip = loaded[0];
+      notice = loaded[1];
+      render();
+      follow();
+    }).catch(function (e) { error = e.message; render(); });
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>

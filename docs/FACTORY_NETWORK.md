@@ -1,7 +1,7 @@
 # Fabrika agi: fabrika turleri, firmalar, araclar, sevkiyat, GPS
 
 Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 tamam (API 108723a), asama 3 tamam (API 656fc62), asama 4 tamam (API a5a31c1),
-asama 5 tamam (API af6b7b8), asama 6 tamam (API 81bc637), asama 8 tamam (API d289c39), asama 9 tamam (API 8ecd7b7), asama 9b yazildi.
+asama 5 tamam (API af6b7b8), asama 6 tamam (API 81bc637), asama 8 tamam (API d289c39), asama 9 tamam (API 8ecd7b7), asama 9b tamam (API e190d84), asama 10 tamam (hesapsiz sofor).
 
 Kullanici kararlari (2026-12-17):
 - Fabrika turleri menuleri de gizler (secenek B).
@@ -392,6 +392,17 @@ Her asama API + Flutter + test; her asama ayri commit, push yok.
      iptal edilebilir. Duraklar yola cikana kadar degisir.
    - Yapilmadi: 7'deki "Birlikte isleme" secenegi; birden fazla seferi kapsayan "gunun toplama grubu".
 10. Hesabi olmayan sofor: SMS/baglanti ile takip izni, misafir sofor; kargo takip no.
+    10 YAZILDI: `driver_links` (V20_13), `shipments.carrier_name` ve `tracking_number`. Yeni izin yok. Uclar
+    `GET|PUT|DELETE /api/shipments/{id}/driver-link` (shipment.create) ve `/api/pickups/{id}/driver-link`
+    (production_batch.create); girissiz `/api/public/{sirket}/trips/{anahtar}` (sayfa) ve altinda `trip`, `depart`,
+    `arrive`, `deliver`, `stops/{id}/collect|skip`, `route`, `positions`, `notice`.
+    - Baglantiyi seferi hazirlayan fabrika verir; telefondaki WhatsApp ya da SMS uygulamasi hazir mesajla acilir.
+      Saglayici uzerinden kendiliginden SMS yapilmadi (saglayici hesabi ve onayli baslik yok).
+    - Sofor degisince, fabrika kapatinca ve sefer bittikten bir gun sonra gecersizdir. Sofor stok kaynagini, olcumleri,
+      siparisi, calisan adlarini ve fire sinirini gormez. Stok hareketi baglantiyi verenin adina yazilir.
+    - Tarayicilar konumu yalniz HTTPS sayfada verir: alan adi ve sertifika gelene kadar sayfa seferi yurutur ama konum
+      gonderemez; konum icin "Uygulamada ac" (`oleos://trip/...`, misafir ekrani, giris yok).
+    - Kargo: takip numarasi varsa plaka ve sofor aranmaz. Firma takip adresleri gomulu degil; alana baglanti da yazilir.
 11. Demo veri (iki fabrikali sirketlerde turler, araclar, soforler, firmalar, sevkiyatlar, ornek rotalar) ve
     sunucu kurulumu (istenirse).
 
