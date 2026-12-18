@@ -3,6 +3,7 @@ package com.olivamore.api.quality;
 import com.olivamore.api.shared.error.BusinessRuleException;
 import com.olivamore.api.shared.error.ModelNotFoundException;
 import com.olivamore.api.shared.error.ValidationFailedException;
+import com.olivamore.api.shared.tenant.CompanyWideReads;
 import com.olivamore.api.shared.time.Timestamps;
 import com.olivamore.api.shared.validation.MessageKeys;
 import com.olivamore.api.shared.validation.ValidationErrors;
@@ -24,7 +25,7 @@ import java.util.stream.Collectors;
 /**
  * Geri cagirma ve izlenebilirlik tatbikati (docs/QUALITY.md 3). Olusturulurken ileri iz ({@link RecallTrace})
  * hesaplanir, ozeti kayda ve siparisleri satirlara yazilir; yeniden hesaplamada aranan ya da geri donen satirlar
- * korunur. Tatbikatin hedefi 4 saat; tamamlaninca sure hedefe gore gecti / kaldi.
+ * korunur. Iz ve siparisler sevkiyatla baska fabrikalarimiza gecebilir; onlar sirket genelinde okunur. Tatbikatin hedefi 4 saat; tamamlaninca sure hedefe gore gecti / kaldi.
  */
 @Service
 class Recalls {
@@ -49,7 +50,7 @@ class Recalls {
 
 	record OrderRow(long id, long orderId, String orderStatus, long customerId, String customer, String phone,
 		long finishedProductId, String product, int quantity, String certainty, LocalDateTime contactedAt,
-		Integer returnedQuantity, String note) {
+		Integer returnedQuantity, String note, String factory) {
 	}
 
 	record Detail(Recall recall, JsonNode trace, List<OrderRow> orders) {
@@ -80,9 +81,10 @@ class Recalls {
 		select ro.id, ro.order_id, o.status as order_status, c.id as customer_id,
 			case when coalesce(c.company_name, '') in ('', '0') then c.name else c.company_name end as customer,
 			c.phone, ro.finished_product_id, p.name as product, ro.quantity, ro.certainty, ro.contacted_at,
-			ro.returned_quantity, ro.note
+			ro.returned_quantity, ro.note, f.name as factory
 		from recall_orders ro
 		join orders o on o.id = ro.order_id
+		join factories f on f.id = o.factory_id
 		join customers c on c.id = o.customer_id
 		join finished_products p on p.id = ro.finished_product_id
 		""";
@@ -90,11 +92,13 @@ class Recalls {
 	private final JdbcClient jdbc;
 	private final RecallTrace tracer;
 	private final JsonMapper json;
+	private final CompanyWideReads company;
 
-	Recalls(JdbcClient jdbc, RecallTrace tracer, JsonMapper json) {
+	Recalls(JdbcClient jdbc, RecallTrace tracer, JsonMapper json, CompanyWideReads company) {
 		this.jdbc = jdbc;
 		this.tracer = tracer;
 		this.json = json;
+		this.company = company;
 	}
 
 	/** En yeni once; {@code kind} ve {@code status} suzgec. */
@@ -163,7 +167,7 @@ class Recalls {
 	Detail retrace(long id) {
 		RecallRow row = row(id);
 		requireOpen(row);
-		RecallTrace.Result result = tracer.trace(row.sourceType(), row.sourceId());
+		RecallTrace.Result result = company.read(() -> tracer.trace(row.sourceType(), row.sourceId()));
 		LocalDateTime now = Timestamps.now();
 		jdbc.sql("update recalls set trace = cast(:trace as jsonb), traced_at = :now, updated_at = :now where id = :id")
 			.param("trace", json.writeValueAsString(result)).param("now", now).param("id", id).update();
@@ -251,7 +255,7 @@ class Recalls {
 	private Map<Long, List<OrderRow>> ordersOf(List<Long> recallIds) {
 		record Keyed(long recallId, OrderRow row) {
 		}
-		return jdbc.sql(ORDERS.replace("select ro.id,", "select ro.recall_id, ro.id,")
+		return company.read(() -> jdbc.sql(ORDERS.replace("select ro.id,", "select ro.recall_id, ro.id,")
 				+ " where ro.recall_id in (:ids) order by ro.certainty, customer, ro.order_id")
 			.param("ids", recallIds)
 			.query((rs, n) -> new Keyed(rs.getLong("recall_id"), new OrderRow(rs.getLong("id"), rs.getLong("order_id"),
@@ -259,9 +263,10 @@ class Recalls {
 				rs.getString("phone"), rs.getLong("finished_product_id"), rs.getString("product"),
 				rs.getInt("quantity"), rs.getString("certainty"),
 				rs.getObject("contacted_at", LocalDateTime.class),
-				(Integer) rs.getObject("returned_quantity"), rs.getString("note"))))
+				(Integer) rs.getObject("returned_quantity"), rs.getString("note"),
+				rs.getString("factory"))))
 			.list().stream().collect(Collectors.groupingBy(Keyed::recallId,
-				Collectors.mapping(Keyed::row, Collectors.toList())));
+				Collectors.mapping(Keyed::row, Collectors.toList()))));
 	}
 
 	private Recall recall(RecallRow row, List<OrderRow> orders) {

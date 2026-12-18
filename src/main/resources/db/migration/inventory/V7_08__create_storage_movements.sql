@@ -18,6 +18,7 @@ CREATE TABLE storage_movements (
     updated_at timestamp(0) without time zone,
     finished_product_run_id bigint,
     source_material_id bigint,
+    shipment_line_id bigint,
     CONSTRAINT storage_movements_unit_check CHECK (unit IN ('KG', 'LITRE'))
 );
 
@@ -49,6 +50,8 @@ CREATE INDEX storage_movements_material_id_index ON storage_movements USING btre
 CREATE INDEX storage_movements_moved_at_index ON storage_movements USING btree (moved_at);
 
 CREATE INDEX storage_movements_source_material_id_index ON storage_movements USING btree (source_material_id);
+
+CREATE INDEX storage_movements_shipment_line_id_index ON storage_movements USING btree (shipment_line_id);
 
 CREATE INDEX storage_movements_source_type_index ON storage_movements USING btree (source_type);
 

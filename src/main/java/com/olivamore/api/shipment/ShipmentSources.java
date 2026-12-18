@@ -20,7 +20,7 @@ class ShipmentSources {
 
 	/** @param kgPerUnit birimin agirligi; bilinmiyorsa bos (adetli urun, yogunlugu girilmemis tur) */
 	record Source(String kind, Long materialId, Long finishedProductId, Long slotId, Long packagingLotId,
-		String description, String sourceLabel, BigDecimal available, String unit, BigDecimal kgPerUnit) {
+		Long productionProductTypeId, String description, String sourceLabel, BigDecimal available, String unit, BigDecimal kgPerUnit) {
 
 		boolean matches(ShipmentRequest.Line line) {
 			return switch (kind) {
@@ -31,9 +31,13 @@ class ShipmentSources {
 		}
 	}
 
+	/**
+	 * Son tanktaki ve partideki ciktilar. Gorunmeyenler: on dinlendirme tanki (cikisi Boşalt), birden fazla tipin
+	 * karistigi tank (icinden tek tip cekilemez), partinin girdisi (islenmemis zeytin).
+	 */
 	private static final String BULK_SQL = """
 		select 'bulk' as kind, m.id as material_id, null::bigint as finished_product_id, null::bigint as slot_id,
-			null::bigint as packaging_lot_id, t.name as description,
+			null::bigint as packaging_lot_id, t.id as production_product_type_id, t.name as description,
 			case when u.id is not null then 'Tank ' || u.code else 'Parti ' || b.batch_code end as source_label,
 			m.quantity as available, m.unit,
 			case when m.unit = 'KG' then 1 else t.density_kg_per_litre end as kg_per_unit
@@ -41,13 +45,18 @@ class ShipmentSources {
 		join production_product_types t on t.id = m.production_product_type_id
 		left join storage_units u on m.current_location_type = 'storage_unit' and u.id = m.current_location_id
 		left join production_batches b on m.current_location_type = 'production_batch' and b.id = m.current_location_id
-		where m.status = 'active' and m.quantity > 0 and (u.id is not null or b.id is not null)
+		where m.status = 'active' and m.quantity > 0 and (
+			(u.kind = 'final' and not exists (select 1 from materials o where o.id <> m.id and o.status = 'active'
+				and o.current_location_type = 'storage_unit' and o.current_location_id = u.id))
+			or (b.id is not null and not exists (
+				select 1 from production_batch_input_production_product_types i
+				where i.production_batch_id = b.id and i.production_product_type_id = m.production_product_type_id)))
 		order by u.code nulls last, b.batch_code, t.name, m.id
 		""";
 
 	private static final String PRODUCT_SQL = """
 		select 'product' as kind, null::bigint as material_id, p.id as finished_product_id, s.id as slot_id,
-			null::bigint as packaging_lot_id, p.name as description,
+			null::bigint as packaging_lot_id, null::bigint as production_product_type_id, p.name as description,
 			d.name || coalesce(' · ' || s.name, '') as source_label, k.quantity::numeric as available,
 			'ADET' as unit, null::numeric as kg_per_unit
 		from finished_product_storage_slot_stocks k
@@ -60,7 +69,8 @@ class ShipmentSources {
 
 	private static final String PACKAGING_SQL = """
 		select 'packaging' as kind, null::bigint as material_id, null::bigint as finished_product_id,
-			null::bigint as slot_id, l.id as packaging_lot_id, i.name as description,
+			null::bigint as slot_id, l.id as packaging_lot_id, null::bigint as production_product_type_id,
+			i.name as description,
 			'Lot ' || l.lot_code as source_label, l.quantity_remaining::numeric as available, 'ADET' as unit,
 			null::numeric as kg_per_unit
 		from packaging_lots l

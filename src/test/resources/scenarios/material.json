@@ -16602,6 +16602,8 @@
           "delivery_batch_code" : null,
           "stage_name" : null,
           "storage_unit" : "FILL-BLEND-50",
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : true,
           "depth" : 0
@@ -16686,6 +16688,8 @@
           "delivery_batch_code" : null,
           "stage_name" : "İkinci Tartım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 0
@@ -16704,6 +16708,8 @@
           "delivery_batch_code" : "P-261002-01",
           "stage_name" : "İkinci Tartım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 1
@@ -16722,6 +16728,8 @@
           "delivery_batch_code" : "P-261002-01",
           "stage_name" : "Sıkım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 2
@@ -16740,6 +16748,8 @@
           "delivery_batch_code" : "P-261002-01",
           "stage_name" : "Sıkım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 2
@@ -16758,6 +16768,8 @@
           "delivery_batch_code" : null,
           "stage_name" : null,
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : [ {
             "movement_id" : 20,
             "source_material_id" : 27,
@@ -16831,6 +16843,8 @@
           "delivery_batch_code" : "P-261002-01",
           "stage_name" : "Ön Dinlenme",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : true,
           "depth" : 3
@@ -17013,6 +17027,8 @@
           "delivery_batch_code" : null,
           "stage_name" : "İkinci Tartım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 0
@@ -17031,6 +17047,8 @@
           "delivery_batch_code" : "P-261004-01",
           "stage_name" : "İkinci Tartım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 1
@@ -17049,6 +17067,8 @@
           "delivery_batch_code" : "P-261004-01",
           "stage_name" : "Sıkım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : true,
           "depth" : 2
@@ -17067,6 +17087,8 @@
           "delivery_batch_code" : "P-261004-01",
           "stage_name" : "Sıkım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 2
@@ -17085,6 +17107,8 @@
           "delivery_batch_code" : null,
           "stage_name" : null,
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : [ {
             "movement_id" : 53,
             "source_material_id" : 44,
@@ -17158,6 +17182,8 @@
           "delivery_batch_code" : "P-261004-01",
           "stage_name" : "Ön Dinlenme",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 3
@@ -17316,6 +17342,8 @@
           "delivery_batch_code" : null,
           "stage_name" : "İkinci Tartım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 0
@@ -17334,6 +17362,8 @@
           "delivery_batch_code" : "P-261009-02",
           "stage_name" : "İkinci Tartım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 1
@@ -17352,6 +17382,8 @@
           "delivery_batch_code" : "P-261009-02",
           "stage_name" : "Sıkım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : true,
           "depth" : 2
@@ -17370,6 +17402,8 @@
           "delivery_batch_code" : "P-261009-02",
           "stage_name" : "Sıkım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 2
@@ -17388,6 +17422,8 @@
           "delivery_batch_code" : null,
           "stage_name" : null,
           "storage_unit" : "TOPLAMA-GEM-01",
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : [ {
             "movement_id" : 85,
             "source_material_id" : 88,
@@ -17425,6 +17461,8 @@
           "delivery_batch_code" : "P-261009-02",
           "stage_name" : "Ön Dinlenme",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 3
@@ -17548,6 +17586,8 @@
           "delivery_batch_code" : null,
           "stage_name" : "İkinci Tartım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 0
@@ -17566,6 +17606,8 @@
           "delivery_batch_code" : "P-261001-01",
           "stage_name" : "İkinci Tartım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : true,
           "depth" : 1
@@ -17584,6 +17626,8 @@
           "delivery_batch_code" : "P-261001-01",
           "stage_name" : "Sıkım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 2
@@ -17602,6 +17646,8 @@
           "delivery_batch_code" : "P-261001-01",
           "stage_name" : "Sıkım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 2
@@ -17620,6 +17666,8 @@
           "delivery_batch_code" : null,
           "stage_name" : null,
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : [ {
             "movement_id" : 16,
             "source_material_id" : 19,
@@ -17693,6 +17741,8 @@
           "delivery_batch_code" : "P-261001-01",
           "stage_name" : "Ön Dinlenme",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 3
@@ -17875,6 +17925,8 @@
           "delivery_batch_code" : null,
           "stage_name" : "İkinci Tartım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 0
@@ -17893,6 +17945,8 @@
           "delivery_batch_code" : "P-261103-01",
           "stage_name" : "İkinci Tartım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 1
@@ -17911,6 +17965,8 @@
           "delivery_batch_code" : "P-261103-01",
           "stage_name" : "Sıkım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : true,
           "depth" : 2
@@ -17929,6 +17985,8 @@
           "delivery_batch_code" : "P-261103-01",
           "stage_name" : "Sıkım",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 2
@@ -17947,6 +18005,8 @@
           "delivery_batch_code" : "P-261103-01",
           "stage_name" : "Ön Dinlenme",
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : false,
           "depth" : 3
@@ -17965,6 +18025,8 @@
           "delivery_batch_code" : null,
           "stage_name" : null,
           "storage_unit" : "TOPLAMA-GEM-01",
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : [ {
             "movement_id" : 290,
             "source_material_id" : 263,
@@ -18100,6 +18162,8 @@
           "delivery_batch_code" : null,
           "stage_name" : null,
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : true,
           "depth" : 0
@@ -18118,6 +18182,8 @@
           "delivery_batch_code" : null,
           "stage_name" : null,
           "storage_unit" : "FILL-GEM-03",
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : [ {
             "movement_id" : 1,
             "source_material_id" : 1,

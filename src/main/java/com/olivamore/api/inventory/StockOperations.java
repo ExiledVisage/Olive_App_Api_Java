@@ -3,6 +3,7 @@ package com.olivamore.api.inventory;
 import com.olivamore.api.inventory.material.Material;
 import com.olivamore.api.inventory.material.MaterialAttributeValue;
 import com.olivamore.api.inventory.material.MaterialAttributeValueRepository;
+import com.olivamore.api.inventory.material.MaterialQueries;
 import com.olivamore.api.inventory.material.MaterialRepository;
 import com.olivamore.api.inventory.material.MaterialUnit;
 import com.olivamore.api.inventory.storagemovement.StorageMovementService;
@@ -14,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Stok hareketlerinin diger modullere acik kismi: uretim asamasinin (depo hareketi, on dinlendirme) yaptigi tank
@@ -30,18 +33,24 @@ public class StockOperations {
 		JsonNode valueJson) {
 	}
 
+	/** Yola cikan materyal ve alan tarafa tasinacak ozellikleri. */
+	public record Shipped(long materialId, List<MaterialAttribute> attributes) {
+	}
+
 	private final StorageMovementService movements;
 	private final MaterialRepository materials;
 	private final MaterialAttributeValueRepository attributeValues;
+	private final MaterialQueries queries;
 
 	@PersistenceContext
 	private EntityManager entityManager;
 
 	StockOperations(StorageMovementService movements, MaterialRepository materials,
-		MaterialAttributeValueRepository attributeValues) {
+		MaterialAttributeValueRepository attributeValues, MaterialQueries queries) {
 		this.movements = movements;
 		this.materials = materials;
 		this.attributeValues = attributeValues;
+		this.queries = queries;
 	}
 
 	/** Partideki materyalin (ya da bir kisminin) tanka alinmasi. */
@@ -73,6 +82,33 @@ public class StockOperations {
 	/** Dinlenmedeki asamanin iptali: prosesin tankta duran materyalleri partiye doner. */
 	public void cancelPreSettling(long batchProcessId, String note) {
 		movements.cancelPreSettling(batchProcessId, note);
+	}
+
+	/** Sevkiyatin yola cikisi: miktar son tanktan ya da partiden duser. */
+	@Transactional
+	public Shipped ship(long materialId, BigDecimal quantity, long shipmentLineId, boolean entersOurTank, String note) {
+		long shipped = movements.shipOut(materialId, quantity, shipmentLineId, entersOurTank, note).getId();
+		List<MaterialAttributeValue> values = attributeValues.findByMaterialIdOrderByIdAsc(shipped);
+		Map<Long, MaterialQueries.Definition> definitions = queries.definitions(
+			values.stream().map(MaterialAttributeValue::getDefinitionId).toList());
+		return new Shipped(shipped, values.stream().map(value -> {
+			MaterialQueries.Definition definition = definitions.get(value.getDefinitionId());
+			return new MaterialAttribute(value.getDefinitionId(), definition == null ? null : definition.label(),
+				definition == null ? null : definition.unit(), value.getValueBoolean(), value.getValueInteger(),
+				value.getValueDecimal(), value.getValueText(), value.getValueJson());
+		}).toList());
+	}
+
+	/** Sevkiyatin teslimi: gelen miktar son tanka girer. @return giren materyal */
+	public long receiveShipment(long unitId, long typeId, Long shippedId, BigDecimal quantity, String unit,
+		List<MaterialAttribute> attributes, long shipmentLineId, String note) {
+		return movements.receiveShipment(unitId, typeId, shippedId, quantity, unit, attributes, shipmentLineId, note)
+			.getId();
+	}
+
+	/** Tipi kabul edebilecek, bos yeri olan son tanklar. */
+	public List<ReceivingTank> receivingTanks(long typeId) {
+		return movements.receivingTanks(typeId);
 	}
 
 	/** Uretim prosesinin yarattigi, partinin icindeki materyal. @return materyal id */

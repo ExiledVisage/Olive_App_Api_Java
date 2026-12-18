@@ -1,6 +1,7 @@
 # Fabrika agi: fabrika turleri, firmalar, araclar, sevkiyat, GPS
 
-Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 tamam (API 108723a), asama 3 tamam (API 656fc62), asama 4 yazildi.
+Durum: plan onaylandi (2026-12-17). Asama 1 tamam (API 0307092), asama 2 tamam (API 108723a), asama 3 tamam (API 656fc62), asama 4 tamam (API a5a31c1),
+asama 5 yazildi.
 
 Kullanici kararlari (2026-12-17):
 - Fabrika turleri menuleri de gizler (secenek B).
@@ -293,6 +294,22 @@ Her asama API + Flutter + test; her asama ayri commit, push yok.
    - Arac listede yoksa plaka yazilir; sofor yazilmadiysa aractaki (QR ile binmis) sofor alinir.
 5. Dokme/materyal satirlarinin stok baglantisi (tank ve partideki cikti, pirina dahil); fabrikalar arasi geri
    cagirma; alan tarafin sinirli gorunumu.
+   YAZILDI: `shipment_lines` + urun tipi, ozellik kopyasi (`attribute_values`), `shipped_material_id`,
+   `received_material_id`, `target_label`; `storage_movements.shipment_line_id`; kaynak turu `SHIPMENT`. Yeni izin
+   yok. Yeni uc `GET /api/shipments/{id}/receiving` (satir basina girebilecegi tanklar, firmadan gelende ozellik
+   alanlari); `deliver` satirinda `storage_unit_id` ve `attribute_values`; `shipment-options` urun tiplerini verir.
+   - Yola cikista tanktan ya da partiden duser, teslimde alanin sectigi tanka tank girisinin kurallariyla girer.
+     Firmaya gidende teslim stogu degistirmez. Firmadan gelen dokmede urun tipi zorunlu, ozellikler teslimde
+     yazilir. Hic gelmeyen (0) satir tanka girmez.
+   - Plandan farklar: yoldaki materyal acik beklemez, cikista kapali acilir (alan fabrika gonderenin satirini RLS
+     yuzunden kapatamaz; yoldaki yuku sevkiyat satiri gosterir). Birden fazla tip duran tanktan sevkiyat yok
+     (karisimin icinden tek tip cekilemez). Bir satir tek tanka girer. On dinlendirme tanki ve partinin islenmemis
+     zeytini kaynak listesinde yok.
+   - Kendi fabrikamiza giden yukte zorunlu olcumu eksik materyal yola cikmaz; kapida kalmasin.
+   - Soy agaci, geri cagirma ve sisedeki QR izi fabrika sinirini gecer (`CompanyWideReads`: once kayit kendi
+     fabrikasinda dogrulanir, sonra sirket geneli okunur). Geri cagirma izinde `shipments`: firmaya giden yuk
+     aranacak firma olarak listelenir.
+   - Baska sirketten alici hicbir sey gormez; 8. asamadaki QR'a kadar boyle.
 6. Hazir urun (raf) ve ambalaj (lot) satirlarinin stok baglantisi.
 7. Siparislerde "satis mi", yeni kalem turleri, siparisten sevkiyat, fatura.
 8. Sevkiyat paylasim QR'i ve okutunca gelis yolu (OleOS kullanan alici dahil).

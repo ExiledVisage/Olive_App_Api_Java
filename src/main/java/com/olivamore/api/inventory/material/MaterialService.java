@@ -175,7 +175,8 @@ class MaterialService {
 	private static MaterialDetailResponse.QuantityBreakdown quantityBreakdown(MaterialRow m,
 		List<MaterialRow> children) {
 		BigDecimal own = m.quantity();
-		BigDecimal splitOut = children.stream()
+		// tank materyalinin cocuklari yalniz sevk edilenler; diger cikislari cocuk acmaz, toplam eksik kalirdi
+		BigDecimal splitOut = children.stream().filter(c -> !"TANK".equals(m.originType()))
 			.filter(c -> Objects.equals(c.productionProductTypeId(), m.productionProductTypeId()))
 			.map(MaterialRow::quantity).reduce(BigDecimal.ZERO, BigDecimal::add);
 		boolean active = "active".equals(m.status());
@@ -253,6 +254,7 @@ class MaterialService {
 			case "STORAGE_OPENING" -> "root_opening";
 			case "STORAGE_ADJUSTMENT" -> "root_adjustment";
 			case "TANK" -> "tank";
+			case "SHIPMENT" -> "root_shipment";
 			default -> "root_other";
 		};
 	}

@@ -66,6 +66,11 @@ class TankQueries {
 		this.batches = batches;
 	}
 
+	/** Tanki olmayan materyalin eszamanli cekislerine karsi satir kilidi. */
+	void lockMaterial(long id) {
+		jdbc.sql("select id from materials where id = :id for update").param("id", id).query(Long.class).optional();
+	}
+
 	/** Transfer referansinin sira numarasi. */
 	long nextTransferNumber() {
 		return jdbc.sql("select nextval('transfer_references_seq')").query(Long.class).single();

@@ -11,7 +11,8 @@ public enum MovementSource implements ValueEnum {
 	STORAGE_OPENING("STORAGE_OPENING"),
 	INTERNAL_TRANSFER("INTERNAL_TRANSFER"),
 	STORAGE_ADJUSTMENT("STORAGE_ADJUSTMENT"),
-	MANUAL("MANUAL");
+	MANUAL("MANUAL"),
+	SHIPMENT("SHIPMENT");
 
 	private final String value;
 

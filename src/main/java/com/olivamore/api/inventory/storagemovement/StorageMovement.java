@@ -42,6 +42,9 @@ public class StorageMovement extends AuditedEntity {
 
 	private Long counterpartyStorageUnitId;
 
+	/** Sevkiyatla cikan ya da giren miktarin yuk satiri. */
+	private Long shipmentLineId;
+
 	@Column(nullable = false)
 	@Convert(converter = MovementSource.SourceConverter.class)
 	private MovementSource sourceType;
@@ -79,6 +82,11 @@ public class StorageMovement extends AuditedEntity {
 		this.unit = unit;
 		this.note = note;
 		this.movedAt = movedAt;
+	}
+
+	StorageMovement ofShipment(long lineId) {
+		shipmentLineId = lineId;
+		return this;
 	}
 
 }

@@ -1,11 +1,16 @@
 package com.olivamore.api.shipment;
 
+import com.olivamore.api.inventory.MaterialDirectory;
+import com.olivamore.api.shared.tenant.CompanyDirectory;
+import com.olivamore.api.shared.tenant.TenantContext;
 import com.olivamore.api.support.Api;
 import com.olivamore.api.support.ApiClient.Response;
 import com.olivamore.api.support.ApiIntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
@@ -13,12 +18,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Sevkiyat kaydi (docs/FACTORY_NETWORK.md 4): iki fabrika arasinda cikis ve kabul, firmaya ve firmadan sevkiyat,
- * yuk kaynaklari, tartim, fire siniri, hangi ucun neyi yapabildigi. Demo: Anadolu Zeytin, Ayvalik (1) ve Akhisar (2).
+ * yuk kaynaklari, tartim, fire siniri, hangi ucun neyi yapabildigi; dokmenin stok bagi ve izinin fabrika sinirini gecmesi. Demo: Anadolu Zeytin, Ayvalik (1) ve Akhisar (2).
  */
 @ApiIntegrationTest
 class ShipmentIT {
@@ -28,8 +35,19 @@ class ShipmentIT {
 	private static final String ADMIN = "admin@anadoluzeytin.test";
 	private static final String PLANNER = "planner@anadoluzeytin.test";
 
+	private static final AtomicInteger CODES = new AtomicInteger();
+
 	@LocalServerPort
 	int port;
+
+	@Autowired
+	MaterialDirectory materials;
+
+	@Autowired
+	CompanyDirectory companies;
+
+	@Autowired
+	JdbcClient jdbc;
 
 	/** Token'lar testler arasinda ortak: giris dakikada 5 ile sinirli. */
 	private static Api admin;
@@ -86,7 +104,17 @@ class ShipmentIT {
 			.isEqualTo(422);
 
 		// fire siniri asilinca neden zorunlu
+		long tank = tank(akhisar);
 		Map<String, Object> short1 = received(incoming, "9", "3");
+		Response noTank = akhisar.post("/api/shipments/" + id + "/deliver", short1);
+		assertThat(noTank.status()).isEqualTo(422);
+		assertThat(noTank.body()).contains("storage_unit_id");
+		JsonNode receiving = Api.data(akhisar.get("/api/shipments/" + id + "/receiving"));
+		assertThat(receiving).hasSize(1);
+		assertThat(receiving.get(0).get("tanks").toString()).contains("\"id\":" + tank + ",");
+		assertThat(receiving.get(0).get("attributes")).isEmpty();
+		assertThat(Api.data(ayvalik.get("/api/shipments/" + id + "/receiving"))).isEmpty();
+		intoTank(short1, 0, tank);
 		Response refused = akhisar.post("/api/shipments/" + id + "/deliver", short1);
 		assertThat(refused.status()).isEqualTo(422);
 		assertThat(refused.body()).contains("Fire sınırı aşıldı");
@@ -98,8 +126,101 @@ class ShipmentIT {
 		assertThat(delivered.get("lines").get(0).get("received_quantity").decimalValue()).isEqualByComparingTo("9");
 		assertThat(akhisar.post("/api/shipments/" + id + "/deliver", short1).status()).isEqualTo(422);
 
-		// stok bu asamada degismez
-		assertThat(source("bulk").get("available").decimalValue()).isEqualByComparingTo(stock);
+		// gonderenden giden kadar duser, alanin tankina gelen kadar girer
+		assertThat(available(oil.get("material_id").asLong())).isEqualByComparingTo(stock.subtract(BigDecimal.TEN));
+		JsonNode line = delivered.get("lines").get(0);
+		assertThat(line.get("target_label").asString()).startsWith("Tank SVK-T");
+		JsonNode entry = history(akhisar, tank).get(0);
+		assertThat(entry.get("direction").asString()).isEqualTo("in");
+		assertThat(entry.get("source_type").asString()).isEqualTo("SHIPMENT");
+		assertThat(entry.get("balance_after").decimalValue()).isEqualByComparingTo("9");
+		JsonNode shipment = entry.get("shipment");
+		assertThat(shipment.get("number")).isEqualTo(created.get("number"));
+		assertThat(shipment.get("counterparty")).isEqualTo(created.get("from").get("name"));
+		assertThat(shipment.get("sent_quantity").decimalValue()).isEqualByComparingTo("10");
+		assertThat(shipment.get("received_quantity").decimalValue()).isEqualByComparingTo("9");
+	}
+
+	/** Gonderenin tankina giren partiler, alanin tankindan geriye dogru da bulunur; ileri iz alan tanka ulasir. */
+	@Test
+	void traceCrossesTheFactoryBorder() {
+		JsonNode oil = source("bulk");
+		long sourceMaterial = oil.get("material_id").asLong();
+		long tank = tank(akhisar);
+		long id = departed(toFactory(AKHISAR, List.of(bulk(oil, "4"))), Map.of());
+		Map<String, Object> body = received(Api.data(akhisar.get("/api/shipments/" + id)), "4");
+		intoTank(body, 0, tank);
+		Api.data(akhisar.post("/api/shipments/" + id + "/deliver", body));
+		long partner = Api.id(ayvalik.post("/api/partners", Map.of("name", "İz Gıda", "code", "IZ-S", "is_buyer", true)));
+		Map<String, Object> sale = shipment(List.of(bulk(oil, "2")));
+		sale.put("to_partner_id", partner);
+		long sold = departed(sale, Map.of());
+
+		JsonNode entry = history(akhisar, tank).get(0);
+		long mix = entry.get("material_id").asLong();
+		long arrived = entry.get("source_material_id").asLong();
+		TenantContext.Company company = companies.findBySlug("anadoluzeytin").orElseThrow();
+		Set<Long> origins = TenantContext.allFactories(company, () -> materials.originBatchIds(0, List.of(sourceMaterial)));
+		assertThat(origins).isNotEmpty();
+		assertThat(TenantContext.allFactories(company, () -> materials.originBatchIds(0, List.of(mix)))).isEqualTo(origins);
+
+		JsonNode lineage = Api.data(akhisar.get("/api/materials/" + arrived + "/lineage"));
+		JsonNode from = node(lineage, sourceMaterial);
+		assertThat(from.get("factory_name").asString()).isEqualTo(Api.data(akhisar.get("/api/shipments/" + id))
+			.get("from").get("name").asString());
+		assertThat(node(lineage, arrived).get("factory_name").isNull()).isTrue();
+		assertThat(node(lineage, arrived).get("shipment_number").asString()).startsWith("SVK-");
+		assertThat(node(lineage, mix)).isNotNull();
+		// obur fabrikanin materyali yalniz agacta gorunur
+		assertThat(akhisar.get("/api/materials/" + sourceMaterial).status()).isEqualTo(404);
+		assertThat(akhisar.get("/api/materials/" + sourceMaterial + "/lineage").status()).isEqualTo(404);
+
+		JsonNode trace = Api.data(ayvalik.post("/api/quality/recalls", Map.of("kind", "recall", "source_type", "tank_material",
+			"source_id", sourceMaterial, "reason", "Sevkiyat izi"))).get("trace");
+		assertThat(trace.get("tanks").toString()).contains("\"material_id\":" + mix + ",");
+		boolean partnerFound = false;
+		for (JsonNode shipped : trace.get("shipments")) {
+			partnerFound |= shipped.get("shipment_id").asLong() == sold && shipped.get("to_partner").asBoolean();
+		}
+		assertThat(partnerFound).isTrue();
+	}
+
+	/** Yola cikista reddedilenler stogu degistirmez: zorunlu olcumu eksik materyal, sonradan karisan tank. */
+	@Test
+	void unmeasuredAndMixedTanksDoNotLeave() {
+		long tank = Api.id(ayvalik.post("/api/storage-units", Map.of("name", "Karışık tank", "code",
+			"SVK-T" + CODES.incrementAndGet(), "capacity", 50000, "capacity_unit", "KG",
+			"allow_multiple_production_product_types", true)));
+		long material = open(tank, 3);
+		JsonNode created = Api.data(ayvalik.post("/api/shipments", toFactory(AKHISAR, List.of(line("bulk", "5",
+			Map.of("material_id", material))))));
+		String depart = "/api/shipments/" + created.get("id").asLong() + "/depart";
+
+		acidityRequired(true);
+		try {
+			assertThat(ayvalik.post(depart, Map.of()).status()).isEqualTo(422);
+		} finally {
+			acidityRequired(false);
+		}
+		assertThat(available(material)).isEqualByComparingTo("100");
+
+		open(tank, 4);
+		Response mixed = ayvalik.post(depart, Map.of());
+		assertThat(mixed.status()).as(mixed.body()).isEqualTo(422);
+		assertThat(history(ayvalik, tank)).hasSize(2);
+	}
+
+	/** Zeytinyaginin asitligi (eslesme 4) zorunlu mu. */
+	private void acidityRequired(boolean required) {
+		int updated = TenantContext.allFactories(companies.findBySlug("anadoluzeytin").orElseThrow(), () -> jdbc
+			.sql("update production_product_attribute_definitions set is_required = :required where id = 4")
+			.param("required", required).update());
+		assertThat(updated).isEqualTo(1);
+	}
+
+	private long open(long tank, long type) {
+		return Api.data(ayvalik.post("/api/storage-movements/opening", Map.of("storage_unit_id", tank,
+			"production_product_type_id", type, "quantity", 100, "unit", "KG"))).get("material_id").asLong();
 	}
 
 	@Test
@@ -175,13 +296,35 @@ class ShipmentIT {
 		assertThat(Api.data(ayvalik.post("/api/shipments/" + outgoing + "/deliver", received(sent, "1")))
 			.get("status").asString()).isEqualTo("delivered");
 
-		// firmadan: kaynak yok, aciklama zorunlu; yola cikisi gorulmeden teslim alinir
+		// firmadan: kaynak yok, dokmede urun tipi zorunlu; yola cikisi gorulmeden teslim alinir, ozellikler teslimde
+		JsonNode type = options.get("product_types").get(0);
+		for (JsonNode candidate : options.get("product_types")) {
+			if (candidate.get("name").asString().contains("Zeytinyağı")) {
+				type = candidate;
+			}
+		}
 		Map<String, Object> in = new HashMap<>(Map.of("from_partner_id", partner, "lines",
-			List.of(line("bulk", "500", Map.of("description", "Ham yağ", "unit", "KG")))));
+			List.of(line("bulk", "500", Map.of("production_product_type_id", type.get("id").asLong())))));
 		JsonNode incoming = Api.data(ayvalik.post("/api/shipments", in));
 		assertThat(incoming.get("direction").asString()).isEqualTo("incoming");
 		assertThat(incoming.get("to").get("factory_id").asLong()).isEqualTo(AYVALIK);
-		Api.data(ayvalik.post("/api/shipments/" + incoming.get("id").asLong() + "/deliver", received(incoming, "500")));
+		assertThat(incoming.get("lines").get(0).get("description")).isEqualTo(type.get("name"));
+		assertThat(incoming.get("lines").get(0).get("unit")).isEqualTo(type.get("unit"));
+		String deliver = "/api/shipments/" + incoming.get("id").asLong();
+		JsonNode acidity = null;
+		for (JsonNode field : Api.data(ayvalik.get(deliver + "/receiving")).get(0).get("attributes")) {
+			acidity = field.get("label").asString().equals("Asitlik") ? field : acidity;
+		}
+		assertThat(acidity).isNotNull();
+		long tank = tank(ayvalik);
+		Map<String, Object> arrival = received(incoming, "500");
+		intoTank(arrival, 0, tank);
+		lineOf(arrival, 0).put("attribute_values", List.of(Map.of("production_product_attribute_definition_id",
+			acidity.get("id").asLong(), "value_decimal", 0.6)));
+		Api.data(ayvalik.post(deliver + "/deliver", arrival));
+		JsonNode entry = history(ayvalik, tank).get(0);
+		assertThat(entry.get("shipment").get("counterparty").asString()).isEqualTo("Ege Gıda");
+		assertThat(entry.get("mix_after").get(0).get("value").decimalValue()).isEqualByComparingTo("0.6");
 		in.put("lines", List.of(line("bulk", "500", Map.of())));
 		assertThat(ayvalik.post("/api/shipments", in).status()).isEqualTo(422);
 
@@ -237,6 +380,42 @@ class ShipmentIT {
 		return id;
 	}
 
+	private BigDecimal available(long materialId) {
+		for (JsonNode source : Api.data(ayvalik.get("/api/shipment-sources?kind=bulk"))) {
+			if (source.get("material_id").asLong() == materialId) {
+				return source.get("available").decimalValue();
+			}
+		}
+		return BigDecimal.ZERO;
+	}
+
+	private static long tank(Api factory) {
+		return Api.id(factory.post("/api/storage-units", Map.of("name", "Sevkiyat tankı", "code",
+			"SVK-T" + CODES.incrementAndGet(), "capacity", 50000, "capacity_unit", "KG")));
+	}
+
+	private static JsonNode history(Api factory, long tank) {
+		return factory.get("/api/storage-units/" + tank + "/movement-history").json().get("content");
+	}
+
+	private static JsonNode node(JsonNode lineage, long materialId) {
+		for (JsonNode node : lineage.get("nodes")) {
+			if (node.get("key").asString().equals("material:" + materialId)) {
+				return node;
+			}
+		}
+		throw new AssertionError("Agacta yok: " + materialId + " " + lineage);
+	}
+
+	private static void intoTank(Map<String, Object> delivery, int line, long tank) {
+		lineOf(delivery, line).put("storage_unit_id", tank);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static Map<String, Object> lineOf(Map<String, Object> delivery, int line) {
+		return ((List<Map<String, Object>>) delivery.get("lines")).get(line);
+	}
+
 	private JsonNode source(String kind) {
 		JsonNode sources = Api.data(ayvalik.get("/api/shipment-sources?kind=" + kind));
 		for (JsonNode source : sources) {
@@ -275,8 +454,8 @@ class ShipmentIT {
 	private static Map<String, Object> received(JsonNode shipment, String... quantities) {
 		List<Map<String, Object>> lines = new ArrayList<>();
 		for (int i = 0; i < quantities.length; i++) {
-			lines.add(Map.of("id", shipment.get("lines").get(i).get("id").asLong(), "received_quantity",
-				quantities[i]));
+			lines.add(new HashMap<>(Map.of("id", shipment.get("lines").get(i).get("id").asLong(),
+				"received_quantity", quantities[i])));
 		}
 		return new HashMap<>(Map.of("lines", lines));
 	}

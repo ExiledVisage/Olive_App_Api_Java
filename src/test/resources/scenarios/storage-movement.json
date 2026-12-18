@@ -2031,7 +2031,7 @@
         "quantity" : 54.96,
         "unit" : "KG",
         "note" : null,
-        "moved_at" : "2026-12-03T00:22:19Z",
+        "moved_at" : "2026-12-18T14:42:32Z",
         "material" : {
           "id" : 59,
           "production_batch_id" : null,
@@ -2064,17 +2064,18 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
-        "created_at" : "2026-12-03T00:22:19Z",
-        "updated_at" : "2026-12-03T00:22:19Z",
+        "created_at" : "2026-12-18T14:42:32Z",
+        "updated_at" : "2026-12-18T14:42:32Z",
         "direction" : "out",
         "balance_after" : 6305.95,
         "source" : null,
         "finished_product_run" : null,
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 309,
@@ -2086,11 +2087,11 @@
         "counterparty_storage_unit_id" : 11,
         "source_type" : "INTERNAL_TRANSFER",
         "movement_type" : "TRANSFER_OUT",
-        "transfer_reference" : "TRF-20261203002218-00000Z",
+        "transfer_reference" : "TRF-20261218144232-00000Z",
         "quantity" : 9.39,
         "unit" : "KG",
         "note" : "Toplama",
-        "moved_at" : "2026-12-03T00:22:18Z",
+        "moved_at" : "2026-12-18T14:42:32Z",
         "material" : {
           "id" : 59,
           "production_batch_id" : null,
@@ -2123,7 +2124,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : {
@@ -2131,13 +2132,14 @@
           "name" : "Ayvalık Toplama Tankı",
           "code" : "TOPLAMA-AYV-01"
         },
-        "created_at" : "2026-12-03T00:22:18Z",
-        "updated_at" : "2026-12-03T00:22:18Z",
+        "created_at" : "2026-12-18T14:42:32Z",
+        "updated_at" : "2026-12-18T14:42:32Z",
         "direction" : "out",
         "balance_after" : 6360.91,
         "source" : null,
         "finished_product_run" : null,
         "counterparty_material_id" : 79,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 308,
@@ -2153,7 +2155,7 @@
         "quantity" : 36.64,
         "unit" : "KG",
         "note" : "Dolum",
-        "moved_at" : "2026-12-03T00:22:18Z",
+        "moved_at" : "2026-12-18T14:42:32Z",
         "material" : {
           "id" : 59,
           "production_batch_id" : null,
@@ -2186,7 +2188,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : {
           "id" : 689,
@@ -2195,13 +2197,14 @@
           "status" : "waiting"
         },
         "counterparty_storage_unit" : null,
-        "created_at" : "2026-12-03T00:22:18Z",
-        "updated_at" : "2026-12-03T00:22:18Z",
+        "created_at" : "2026-12-18T14:42:32Z",
+        "updated_at" : "2026-12-18T14:42:32Z",
         "direction" : "out",
         "balance_after" : 6370.3,
         "source" : null,
         "finished_product_run" : null,
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 307,
@@ -2217,7 +2220,7 @@
         "quantity" : 0.5,
         "unit" : "KG",
         "note" : null,
-        "moved_at" : "2026-12-03T00:22:18Z",
+        "moved_at" : "2026-12-18T14:42:32Z",
         "material" : {
           "id" : 59,
           "production_batch_id" : null,
@@ -2250,12 +2253,12 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
-        "created_at" : "2026-12-03T00:22:18Z",
-        "updated_at" : "2026-12-03T00:22:18Z",
+        "created_at" : "2026-12-18T14:42:32Z",
+        "updated_at" : "2026-12-18T14:42:32Z",
         "direction" : "in",
         "balance_after" : 6406.94,
         "source" : {
@@ -2267,6 +2270,7 @@
         },
         "finished_product_run" : null,
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : [ ]
       }, {
         "id" : 306,
@@ -2282,7 +2286,7 @@
         "quantity" : 100.0,
         "unit" : "KG",
         "note" : null,
-        "moved_at" : "2026-12-03T00:22:18Z",
+        "moved_at" : "2026-12-18T14:42:32Z",
         "material" : {
           "id" : 59,
           "production_batch_id" : null,
@@ -2315,7 +2319,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : {
           "id" : 689,
@@ -2324,8 +2328,8 @@
           "status" : "waiting"
         },
         "counterparty_storage_unit" : null,
-        "created_at" : "2026-12-03T00:22:18Z",
-        "updated_at" : "2026-12-03T00:22:18Z",
+        "created_at" : "2026-12-18T14:42:32Z",
+        "updated_at" : "2026-12-18T14:42:32Z",
         "direction" : "in",
         "balance_after" : 6406.44,
         "source" : {
@@ -2337,6 +2341,7 @@
         },
         "finished_product_run" : null,
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : [ {
           "definition_id" : 4,
           "attribute_key" : "acidity",
@@ -2391,7 +2396,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -2407,6 +2412,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 281,
@@ -2455,7 +2461,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -2471,6 +2477,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 278,
@@ -2519,7 +2526,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -2535,6 +2542,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 269,
@@ -2583,7 +2591,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -2599,6 +2607,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 256,
@@ -2647,7 +2656,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -2663,6 +2672,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 249,
@@ -2711,7 +2721,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -2727,6 +2737,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 244,
@@ -2775,7 +2786,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : {
@@ -2796,6 +2807,7 @@
         },
         "finished_product_run" : null,
         "counterparty_material_id" : 79,
+        "shipment" : null,
         "mix_after" : [ ]
       }, {
         "id" : 242,
@@ -2844,7 +2856,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -2860,6 +2872,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 230,
@@ -2908,7 +2921,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -2924,6 +2937,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 224,
@@ -2972,7 +2986,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -2988,6 +3002,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 213,
@@ -3036,7 +3051,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3052,6 +3067,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 200,
@@ -3100,7 +3116,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3116,6 +3132,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 195,
@@ -3164,7 +3181,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3180,6 +3197,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 187,
@@ -3228,7 +3246,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3244,6 +3262,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 183,
@@ -3292,7 +3311,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3308,6 +3327,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 180,
@@ -3356,7 +3376,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3372,6 +3392,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 170,
@@ -3420,7 +3441,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3436,6 +3457,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 160,
@@ -3484,7 +3506,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3500,6 +3522,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 156,
@@ -3548,7 +3571,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : {
@@ -3569,6 +3592,7 @@
         },
         "finished_product_run" : null,
         "counterparty_material_id" : 79,
+        "shipment" : null,
         "mix_after" : [ ]
       }, {
         "id" : 153,
@@ -3617,7 +3641,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3633,6 +3657,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 150,
@@ -3681,7 +3706,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3697,6 +3722,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 136,
@@ -3745,7 +3771,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3761,6 +3787,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 122,
@@ -3809,7 +3836,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3825,6 +3852,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 116,
@@ -3873,7 +3901,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3889,6 +3917,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 105,
@@ -3937,7 +3966,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -3953,6 +3982,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 97,
@@ -4001,7 +4031,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : {
@@ -4022,6 +4052,7 @@
         },
         "finished_product_run" : null,
         "counterparty_material_id" : 79,
+        "shipment" : null,
         "mix_after" : [ ]
       }, {
         "id" : 90,
@@ -4070,7 +4101,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -4086,6 +4117,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 80,
@@ -4134,7 +4166,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -4150,6 +4182,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 77,
@@ -4198,7 +4231,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -4214,6 +4247,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 71,
@@ -4262,7 +4296,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : {
@@ -4283,6 +4317,7 @@
         },
         "finished_product_run" : null,
         "counterparty_material_id" : 79,
+        "shipment" : null,
         "mix_after" : [ ]
       }, {
         "id" : 65,
@@ -4331,7 +4366,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -4347,6 +4382,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 60,
@@ -4395,7 +4431,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -4411,6 +4447,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 50,
@@ -4459,7 +4496,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : null,
@@ -4475,6 +4512,7 @@
           "status" : "completed"
         },
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 45,
@@ -4523,7 +4561,7 @@
           },
           "attribute_values" : [ ],
           "created_at" : "2026-10-06T07:01:00Z",
-          "updated_at" : "2026-12-03T00:22:19Z"
+          "updated_at" : "2026-12-18T14:42:32Z"
         },
         "batch_process" : null,
         "counterparty_storage_unit" : {
@@ -4544,6 +4582,7 @@
         },
         "finished_product_run" : null,
         "counterparty_material_id" : 54,
+        "shipment" : null,
         "mix_after" : [ {
           "definition_id" : 4,
           "attribute_key" : "acidity",
@@ -4848,6 +4887,7 @@
         },
         "finished_product_run" : null,
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : [ {
           "definition_id" : 4,
           "attribute_key" : "acidity",
@@ -5004,6 +5044,7 @@
         },
         "finished_product_run" : null,
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : [ {
           "definition_id" : 4,
           "attribute_key" : "acidity",
@@ -5254,6 +5295,7 @@
         "source" : null,
         "finished_product_run" : null,
         "counterparty_material_id" : 94,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 287,
@@ -5366,6 +5408,7 @@
         "source" : null,
         "finished_product_run" : null,
         "counterparty_material_id" : 94,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 285,
@@ -5610,6 +5653,7 @@
         "source" : null,
         "finished_product_run" : null,
         "counterparty_material_id" : 94,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 283,
@@ -5854,6 +5898,7 @@
         "source" : null,
         "finished_product_run" : null,
         "counterparty_material_id" : 94,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 280,
@@ -6100,6 +6145,7 @@
         },
         "finished_product_run" : null,
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : [ {
           "definition_id" : 4,
           "attribute_key" : "acidity",
@@ -6256,6 +6302,7 @@
         },
         "finished_product_run" : null,
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : [ {
           "definition_id" : 4,
           "attribute_key" : "acidity",
@@ -6508,6 +6555,7 @@
         },
         "finished_product_run" : null,
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : [ {
           "definition_id" : 4,
           "attribute_key" : "acidity",
@@ -6796,6 +6844,7 @@
         },
         "finished_product_run" : null,
         "counterparty_material_id" : null,
+        "shipment" : null,
         "mix_after" : [ {
           "definition_id" : 4,
           "attribute_key" : "acidity",
@@ -7082,6 +7131,7 @@
         "source" : null,
         "finished_product_run" : null,
         "counterparty_material_id" : 94,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 259,
@@ -7326,6 +7376,7 @@
         "source" : null,
         "finished_product_run" : null,
         "counterparty_material_id" : 94,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 257,
@@ -7570,6 +7621,7 @@
         "source" : null,
         "finished_product_run" : null,
         "counterparty_material_id" : 94,
+        "shipment" : null,
         "mix_after" : null
       } ],
       "page" : {
@@ -7714,6 +7766,7 @@
         "source" : null,
         "finished_product_run" : null,
         "counterparty_material_id" : 94,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 285,
@@ -7958,6 +8011,7 @@
         "source" : null,
         "finished_product_run" : null,
         "counterparty_material_id" : 94,
+        "shipment" : null,
         "mix_after" : null
       }, {
         "id" : 283,
@@ -8202,6 +8256,7 @@
         "source" : null,
         "finished_product_run" : null,
         "counterparty_material_id" : 94,
+        "shipment" : null,
         "mix_after" : null
       } ],
       "page" : {
@@ -8319,6 +8374,8 @@
           "delivery_batch_code" : null,
           "stage_name" : null,
           "storage_unit" : null,
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : null,
           "is_focus" : true,
           "depth" : 0
@@ -8337,6 +8394,8 @@
           "delivery_batch_code" : null,
           "stage_name" : null,
           "storage_unit" : "FILL-BLEND-50",
+          "factory_name" : null,
+          "shipment_number" : null,
           "tank_entries" : [ {
             "movement_id" : 6,
             "source_material_id" : 11,

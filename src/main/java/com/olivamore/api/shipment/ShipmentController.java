@@ -1,6 +1,7 @@
 package com.olivamore.api.shipment;
 
 import com.olivamore.api.identity.CurrentUser;
+import com.olivamore.api.inventory.MaterialAttribute;
 import com.olivamore.api.shared.validation.MessageKeys;
 import com.olivamore.api.shared.validation.Texts;
 import com.olivamore.api.shared.validation.ValidationErrors;
@@ -34,6 +35,26 @@ class ShipmentController {
 	record DepartRequest(BigDecimal grossKg, BigDecimal tareKg) {
 	}
 
+	/** Firmadan gelen yukun olculen ozelligi. */
+	record ReceivedAttribute(
+		@NotNull(message = MessageKeys.REQUIRED)
+		Long productionProductAttributeDefinitionId,
+
+		Boolean valueBoolean,
+
+		Long valueInteger,
+
+		BigDecimal valueDecimal,
+
+		String valueText) {
+
+		MaterialAttribute attribute() {
+			return new MaterialAttribute(productionProductAttributeDefinitionId, null, null, valueBoolean, valueInteger,
+				valueDecimal, valueText, null);
+		}
+	}
+
+	/** @param storageUnitId fabrikamiza gelen dokme satirda girecegi tank */
 	record ReceivedLine(
 		@NotNull(message = MessageKeys.REQUIRED)
 		Long id,
@@ -41,7 +62,17 @@ class ShipmentController {
 		@NotNull(message = MessageKeys.REQUIRED)
 		@DecimalMin(value = "0", message = MessageKeys.MIN)
 		@DecimalMax(value = "999999999", message = MessageKeys.MAX)
-		BigDecimal receivedQuantity) {
+		BigDecimal receivedQuantity,
+
+		Long storageUnitId,
+
+		@Valid
+		List<ReceivedAttribute> attributeValues) {
+
+		Shipments.Received received() {
+			return new Shipments.Received(receivedQuantity, storageUnitId, attributeValues == null ? List.of()
+				: attributeValues.stream().map(ReceivedAttribute::attribute).toList());
+		}
 	}
 
 	record DeliverRequest(
@@ -140,12 +171,19 @@ class ShipmentController {
 		return DataResponse.of(shipments.depart(id, request.grossKg(), request.tareKg(), user.id()));
 	}
 
+	/** Teslim formu: dokme satirlarin girebilecegi tanklar; firmadan gelende olculebilecek ozellikler. */
+	@GetMapping("/api/shipments/{id}/receiving")
+	@PreAuthorize("hasAuthority('shipment.receive')")
+	ListResponse<Shipments.ReceivingLine> receiving(@PathVariable long id) {
+		return new ListResponse<>(shipments.receiving(id));
+	}
+
 	@PostMapping("/api/shipments/{id}/deliver")
 	@PreAuthorize("hasAuthority('shipment.receive')")
 	DataResponse<Shipments.Shipment> deliver(@PathVariable long id, @Valid @RequestBody DeliverRequest request,
 		@AuthenticationPrincipal CurrentUser user) {
-		Map<Long, BigDecimal> received = new HashMap<>();
-		request.lines().forEach(line -> received.put(line.id(), line.receivedQuantity()));
+		Map<Long, Shipments.Received> received = new HashMap<>();
+		request.lines().forEach(line -> received.put(line.id(), line.received()));
 		return DataResponse.of(shipments.deliver(id, request.grossKg(), request.tareKg(), received,
 			request.receiverName(), request.reason(), user.id()));
 	}

@@ -4,6 +4,7 @@ import com.olivamore.api.shared.error.ModelNotFoundException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -27,6 +28,8 @@ import java.util.UUID;
  * cekilen dolumlar.</li>
  * <li>Tank materyali: butun dolumlari ve aktarmalari.</li>
  * <li>Dolum: kendisi.</li>
+ * <li>Sevkiyat: iz girdikten sonra tanktan ya da partiden cikan yuk; kendi fabrikamizda girdigi tanktan devam edilir,
+ * firmaya giden yuk listede kalir. Izin fabrika sinirini gecmesi icin cagiran butun fabrikalari gormeli.</li>
  * </ul>
  * Dolumdan siparise: raflar kosu bazinda tutulmadigi icin kosunun konuldugu raftan, raf bosalana kadar cikan
  * siparisler. Raf o sure boyunca yalnizca bu kosunun siseleriyle doluysa (oncesi bos, araya giris yok) kesin, degilse
@@ -39,17 +42,24 @@ class RecallTrace {
 	}
 
 	/** @param enteredAt iz bu tanka ilk ne zaman girdi (tank materyali kaynaksa null: hepsi) */
-	record Tank(long materialId, Long storageUnitId, String name, LocalDateTime enteredAt) {
+	record Tank(long materialId, Long storageUnitId, String name, String factory, LocalDateTime enteredAt) {
 	}
 
-	record Run(long id, long productId, String product, int quantity, String status, LocalDateTime completedAt) {
+	record Run(long id, long productId, String product, int quantity, String status, LocalDateTime completedAt,
+		String factory) {
+	}
+
+	/** Izli yukun ciktigi sevkiyat satiri. @param toPartner baska sirkete gitti: aranmasi gereken firma */
+	record Shipped(long shipmentId, String number, String destination, String phone, boolean toPartner,
+		String description, BigDecimal quantity, String unit, String status, LocalDateTime departedAt) {
 	}
 
 	record OrderLine(long orderId, String orderStatus, long customerId, String customer, String phone,
 		long productId, String product, int quantity, boolean definite) {
 	}
 
-	record Result(String source, List<Batch> batches, List<Tank> tanks, List<Run> runs, List<OrderLine> orders) {
+	record Result(String source, List<Batch> batches, List<Tank> tanks, List<Run> runs, List<OrderLine> orders,
+		List<Shipped> shipments) {
 	}
 
 	private record Entry(long materialId, Long storageUnitId, LocalDateTime movedAt) {
@@ -130,7 +140,12 @@ class RecallTrace {
 				""").param("ids", materials).query(Long.class).list());
 		}
 		runs.addAll(tankRuns(tanks));
-		return result(label, batches, tanks, runs);
+		Set<Long> shipped = tankShipments(tanks);
+		if (!materials.isEmpty()) {
+			shipped.addAll(jdbc.sql("select id from shipment_lines where shipped_material_id in (:ids)")
+				.param("ids", materials).query(Long.class).list());
+		}
+		return result(label, batches, tanks, runs, shipped);
 	}
 
 	private Result tankMaterial(long materialId) {
@@ -141,14 +156,14 @@ class RecallTrace {
 			""").param("id", materialId).query(Long.class).optional().orElse(null);
 		tanks.put(materialId, new Entry(materialId, unit, null));
 		followTransfers(tanks);
-		return result(label, List.of(), tanks, tankRuns(tanks));
+		return result(label, List.of(), tanks, tankRuns(tanks), tankShipments(tanks));
 	}
 
 	private Result run(long runId) {
-		return result(sourceLabel("run", runId), List.of(), Map.of(), Set.of(runId));
+		return result(sourceLabel("run", runId), List.of(), Map.of(), Set.of(runId), Set.of());
 	}
 
-	/** Tank materyalinden aktarmayla girilen tank materyalleri (giristen sonraki aktarmalar). */
+	/** Tank materyalinden aktarmayla ya da sevkiyatla girilen tank materyalleri (giristen sonra cikanlar). */
 	private void followTransfers(Map<Long, Entry> tanks) {
 		Deque<Long> queue = new ArrayDeque<>(tanks.keySet());
 		while (!queue.isEmpty()) {
@@ -158,6 +173,13 @@ class RecallTrace {
 				where source_material_id = :id and movement_type = 'TRANSFER_IN' and material_id is not null
 					and (cast(:after as timestamp) is null or moved_at >= :after)
 				group by material_id, storage_unit_id
+				union all
+				select i.material_id, i.storage_unit_id, min(i.moved_at) from storage_movements o
+				join shipment_lines l on l.id = o.shipment_line_id
+				join storage_movements i on i.source_material_id = l.received_material_id
+				where o.material_id = :id and o.movement_type = 'OUT'
+					and (cast(:after as timestamp) is null or o.moved_at >= :after)
+				group by i.material_id, i.storage_unit_id
 				""").param("id", from.materialId()).param("after", from.movedAt()).query(Entry.class).list();
 			for (Entry entry : next) {
 				Entry known = tanks.get(entry.materialId());
@@ -182,26 +204,61 @@ class RecallTrace {
 		return runs;
 	}
 
-	private Result result(String label, List<Batch> batches, Map<Long, Entry> entries, Set<Long> runIds) {
+	/** Tanklardan iz girdikten sonra yola cikan yuk satirlari. */
+	private Set<Long> tankShipments(Map<Long, Entry> tanks) {
+		Set<Long> lines = new HashSet<>();
+		for (Entry entry : tanks.values()) {
+			lines.addAll(jdbc.sql("""
+				select shipment_line_id from storage_movements
+				where material_id = :id and movement_type = 'OUT' and shipment_line_id is not null
+					and (cast(:after as timestamp) is null or moved_at >= :after)
+				""").param("id", entry.materialId()).param("after", entry.movedAt()).query(Long.class).list());
+		}
+		return lines;
+	}
+
+	private List<Shipped> shipments(Set<Long> lineIds) {
+		return lineIds.isEmpty() ? List.of() : jdbc.sql("""
+			select s.id as shipment_id, s.number, concat_ws(' · ', coalesce(f.name, p.name), ps.name) as destination,
+				p.phone, p.id is not null as to_partner, l.description, l.quantity, l.unit, s.status, s.departed_at
+			from shipment_lines l
+			join shipments s on s.id = l.shipment_id
+			left join factories f on f.id = s.to_factory_id
+			left join partners p on p.id = s.to_partner_id
+			left join partner_sites ps on ps.id = s.to_site_id
+			where l.id in (:ids) order by s.departed_at, l.id
+			""").param("ids", lineIds).query(Shipped.class).list();
+	}
+
+	private Result result(String label, List<Batch> batches, Map<Long, Entry> entries, Set<Long> runIds,
+		Set<Long> shipmentLineIds) {
 		List<Tank> tanks = new ArrayList<>();
 		if (!entries.isEmpty()) {
-			Map<Long, String> names = new HashMap<>();
+			record Unit(Long id, String name, String factory) {
+			}
+			Map<Long, Unit> units = new HashMap<>();
 			List<Long> unitIds = entries.values().stream().map(Entry::storageUnitId).filter(Objects::nonNull)
 				.distinct().toList();
 			if (!unitIds.isEmpty()) {
-				jdbc.sql("select id, name from storage_units where id in (:ids)").param("ids", unitIds)
-					.query((rs, n) -> Map.entry(rs.getLong(1), rs.getString(2))).list()
-					.forEach(e -> names.put(e.getKey(), e.getValue()));
+				jdbc.sql("""
+					select u.id, u.name, f.name as factory from storage_units u join factories f on f.id = u.factory_id
+					where u.id in (:ids)
+					""").param("ids", unitIds).query(Unit.class).list().forEach(u -> units.put(u.id(), u));
 			}
-			entries.values().forEach(e -> tanks.add(new Tank(e.materialId(), e.storageUnitId(),
-				e.storageUnitId() == null ? null : names.get(e.storageUnitId()), e.movedAt())));
+			entries.values().forEach(e -> {
+				Unit unit = units.get(e.storageUnitId());
+				tanks.add(new Tank(e.materialId(), e.storageUnitId(), unit == null ? null : unit.name(),
+					unit == null ? null : unit.factory(), e.movedAt()));
+			});
 		}
 		List<Run> runs = runIds.isEmpty() ? List.of() : jdbc.sql("""
-			select r.id, r.finished_product_id as product_id, p.name as product, r.quantity, r.status, r.completed_at
+			select r.id, r.finished_product_id as product_id, p.name as product, r.quantity, r.status, r.completed_at,
+				f.name as factory
 			from finished_product_runs r join finished_products p on p.id = r.finished_product_id
+			join factories f on f.id = r.factory_id
 			where r.id in (:ids) and r.status <> 'cancelled' order by coalesce(r.completed_at, r.created_at), r.id
 			""").param("ids", runIds).query(Run.class).list();
-		return new Result(label, batches, tanks, runs, orders(runs));
+		return new Result(label, batches, tanks, runs, orders(runs), shipments(shipmentLineIds));
 	}
 
 	/** Kosularin siselerinin cikabildigi siparisler, siparis ve urun basina. */

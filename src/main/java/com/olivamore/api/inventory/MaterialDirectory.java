@@ -125,7 +125,8 @@ public class MaterialDirectory {
 	/**
 	 * Dolum kosusunun yaginin geldigi partiler: kosunun cektigi materyallerden yukari, ebeveynler ve tanka
 	 * girisler uzerinden. Tank materyalinde yalnizca kosunun cekisinden (yoksa simdiden) onceki girisler sayilir;
-	 * tanklar arasi transferde kaynak tankin da transferden onceki girisleri. En fazla 2000 materyal gezilir.
+	 * tanklar arasi transferde kaynak tankin da transferden onceki girisleri, sevkiyatta gonderen tankin da yola
+	 * cikistan onceki girisleri (fabrika siniri ancak cagiran butun fabrikalari goruyorsa gecilir). En fazla 2000 materyal gezilir.
 	 * @return parti id'leri (partisi olmayan acilis stoku gibi materyaller yok)
 	 */
 	public Set<Long> originBatchIds(long runId, Collection<Long> materialIds) {
@@ -136,6 +137,8 @@ public class MaterialDirectory {
 		record Entry(Long id, Long sourceMaterialId, Long materialId) {
 		}
 		record Withdrawal(Long materialId, Long id) {
+		}
+		record Departure(Long materialId, Long id) {
 		}
 		List<Long> start = materialIds.stream().filter(Objects::nonNull).distinct().toList();
 		if (start.isEmpty()) {
@@ -160,6 +163,12 @@ public class MaterialDirectory {
 			Map<Long, Origin> rows = jdbc.sql("select id, production_batch_id, parent_material_id, origin_type from materials"
 				+ " where id in (:ids)").param("ids", fresh.stream().map(Step::materialId).distinct().toList())
 				.query(Origin.class).list().stream().collect(Collectors.toMap(Origin::id, Function.identity()));
+			Map<Long, Long> departures = jdbc.sql("""
+				select l.shipped_material_id as material_id, m.id from shipment_lines l
+				join storage_movements m on m.shipment_line_id = l.id and m.movement_type = 'OUT'
+				where l.shipped_material_id in (:ids)
+				""").param("ids", rows.keySet().isEmpty() ? List.of(0L) : rows.keySet()).query(Departure.class).list()
+				.stream().collect(Collectors.toMap(Departure::materialId, Departure::id));
 			List<Step> next = new ArrayList<>();
 			List<Long> tanks = new ArrayList<>();
 			for (Step step : fresh) {
@@ -175,7 +184,7 @@ public class MaterialDirectory {
 					batches.add(row.productionBatchId());
 				}
 				if (row.parentMaterialId() != null) {
-					next.add(new Step(row.parentMaterialId(), step.until()));
+					next.add(new Step(row.parentMaterialId(), departures.getOrDefault(row.id(), step.until())));
 				}
 			}
 			if (!tanks.isEmpty()) {

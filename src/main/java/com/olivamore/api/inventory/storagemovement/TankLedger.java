@@ -11,6 +11,7 @@ import com.olivamore.api.inventory.material.TankEntrySnapshots;
 import com.olivamore.api.inventory.storagemovement.StorageMovementResponse.HistoryEntry;
 import com.olivamore.api.inventory.storagemovement.StorageMovementResponse.LedgerSummary;
 import com.olivamore.api.inventory.storagemovement.StorageMovementResponse.Run;
+import com.olivamore.api.inventory.storagemovement.StorageMovementResponse.Shipment;
 import com.olivamore.api.inventory.storagemovement.StorageMovementResponse.Source;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -81,6 +82,14 @@ class TankLedger implements TankEntrySnapshots {
 	private record NameRow(Long id, String name) {
 	}
 
+	private record ShipmentRow(Long lineId, Long id, String number, String fromName, String toName,
+		BigDecimal quantity, BigDecimal receivedQuantity, String unit) {
+
+		Shipment counterpartyOf(boolean in) {
+			return new Shipment(id, number, in ? fromName : toName, quantity, receivedQuantity, unit);
+		}
+	}
+
 	/** Bir materyalin yeniden oynatilmis hareketleri: hareket id -> bakiye ve (giriste) karisim. */
 	private record Replay(Map<Long, BigDecimal> balances, Map<Long, Map<Long, BigDecimal>> mixes) {
 	}
@@ -141,6 +150,8 @@ class TankLedger implements TankEntrySnapshots {
 		List<Counterpart> counterparts = counterparts(rows.stream().map(StorageMovement::getTransferReference)
 			.filter(Objects::nonNull).distinct().toList());
 
+		Map<Long, ShipmentRow> shipments = shipments(column(rows, StorageMovement::getShipmentLineId));
+
 		List<HistoryEntry> entries = new ArrayList<>();
 		for (int i = 0; i < rows.size(); i++) {
 			StorageMovement row = rows.get(i);
@@ -148,11 +159,13 @@ class TankLedger implements TankEntrySnapshots {
 			MaterialRow source = lookup(sources, entered(row));
 			RunRow run = lookup(runs, row.getFinishedProductRunId());
 			Map<Long, BigDecimal> mix = in ? mixes.get(row.getId()) : null;
+			ShipmentRow shipment = lookup(shipments, row.getShipmentLineId());
 			entries.add(new HistoryEntry(responses.get(i), direction(row.getMovementType()),
 				balances.get(row.getId()), source(source, batches, stages),
 				run == null ? null : new Run(run.id(), name(products, run.finishedProductId()), run.quantity(),
 					run.status()),
-				counterpartyMaterial(row, in, counterparts), mix == null ? null : mixValues(mix, definitions)));
+				counterpartyMaterial(row, in, counterparts),
+				shipment == null ? null : shipment.counterpartyOf(in), mix == null ? null : mixValues(mix, definitions)));
 		}
 		return entries;
 	}
@@ -381,6 +394,25 @@ class TankLedger implements TankEntrySnapshots {
 			}
 		}
 		return values;
+	}
+
+	/** Iki ucun fabrikasi da satiri gorur. */
+	private Map<Long, ShipmentRow> shipments(List<Long> lineIds) {
+		if (lineIds.isEmpty()) {
+			return Map.of();
+		}
+		return jdbc.sql("""
+			select l.id as line_id, s.id, s.number, coalesce(ff.name, fp.name) as from_name,
+				coalesce(tf.name, tp.name) as to_name, l.quantity, l.received_quantity, l.unit
+			from shipment_lines l
+			join shipments s on s.id = l.shipment_id
+			left join factories ff on ff.id = s.from_factory_id
+			left join partners fp on fp.id = s.from_partner_id
+			left join factories tf on tf.id = s.to_factory_id
+			left join partners tp on tp.id = s.to_partner_id
+			where l.id in (:ids)
+			""").param("ids", lineIds).query(ShipmentRow.class).list().stream()
+			.collect(Collectors.toMap(ShipmentRow::lineId, Function.identity()));
 	}
 
 	private List<Counterpart> counterparts(List<String> references) {

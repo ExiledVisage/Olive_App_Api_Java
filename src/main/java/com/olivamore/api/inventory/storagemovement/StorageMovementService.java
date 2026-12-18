@@ -1,7 +1,9 @@
 package com.olivamore.api.inventory.storagemovement;
 
 import com.olivamore.api.inventory.MixShares;
+import com.olivamore.api.inventory.MaterialAttribute;
 import com.olivamore.api.inventory.PreSettlingTankEmptied;
+import com.olivamore.api.inventory.ReceivingTank;
 import com.olivamore.api.inventory.material.LocationType;
 import com.olivamore.api.inventory.material.Material;
 import com.olivamore.api.inventory.material.MaterialAttributeValue;
@@ -48,6 +50,7 @@ import java.math.MathContext;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -416,6 +419,115 @@ public class StorageMovementService {
 		recalculate(from.getId(), material);
 		flush();
 		return new Transfer(reference, List.of(out), List.of(in));
+	}
+
+	// ======================================================================
+	// Sevkiyat
+	// ======================================================================
+
+	/**
+	 * Sevkiyatin yola cikisi: son tanktaki ya da partideki materyalden miktar duser, ayni ozelliklerde kapali bir
+	 * materyal olur ({@link Material#shipped}); tanktan cikis hareketi satira baglanir. Karisimin icinden tek tip
+	 * cekilemeyecegi icin birden fazla tip duran tank reddedilir.
+	 * @param entersOurTank kendi fabrikamizin tankina girecek: tankin isteyecegi yogunluk ve zorunlu ozellikler yola
+	 * cikmadan aranir, yuk kapida kalmasin
+	 */
+	@Transactional
+	public Material shipOut(long materialId, BigDecimal quantity, long shipmentLineId, boolean entersOurTank,
+		String note) {
+		assertPositiveQuantity(quantity);
+		Long tankId = tankOf(fresh(materialId));
+		StorageUnit unit = null;
+		if (tankId == null) {
+			queries.lockMaterial(materialId);
+		}
+		else {
+			unit = lock(tankId).get(tankId);
+			assertFinal(unit);
+		}
+		Material material = fresh(materialId);
+		assertActive(material);
+		if (!Objects.equals(tankOf(material), tankId)) {
+			throw new BusinessRuleException("Materyalin yeri bu sırada değişti; tekrar deneyin.");
+		}
+		if (unit != null && queries.activeMaterialIds(tankId).size() > 1) {
+			throw new BusinessRuleException("'" + unit.getCode() + "' tankında birden fazla ürün tipi karışık duruyor; "
+				+ "içinden tek tip sevk edilemez.");
+		}
+		assertEnough(material, quantity);
+		Material shipped = materials.save(Material.shipped(material, quantity, note));
+		flush();
+		queries.copyAttributeValues(material.getId(), shipped.getId(), Timestamps.now());
+		if (entersOurTank) {
+			ProductType type = productType(material.getProductionProductTypeId());
+			assertDensityDefined(type);
+			assertRequiredAttributes(shipped, type);
+		}
+		material.drain(quantity, MaterialStatus.CONSUMED, null);
+		if (unit != null) {
+			createMovement(tankId, material, null, null, null, MovementSource.SHIPMENT, MovementType.OUT, null, quantity,
+				note, null).ofShipment(shipmentLineId);
+			recalculate(tankId, material);
+		}
+		flush();
+		return shipped;
+	}
+
+	/**
+	 * Sevkiyatin teslimi: gelen miktar verilen ozelliklerle yeni materyal olur ve son tankin tip materyaline eklenir.
+	 * Tank girisinin butun kurallari gecerli. @param shippedId yola cikan materyal; firmadan gelende null
+	 */
+	@Transactional
+	public Material receiveShipment(long unitId, long typeId, Long shippedId, BigDecimal quantity, String unitName,
+		List<MaterialAttribute> attributes, long shipmentLineId, String note) {
+		assertPositiveQuantity(quantity);
+		ProductType type = productType(typeId);
+		StorageUnit unit = lock(unitId).get(unitId);
+		assertFinal(unit);
+		assertAccepts(unit, type, quantity, unitName);
+		Material material = materials.save(Material.receivedByShipment(typeId, shippedId, quantity,
+			MaterialUnit.of(unitName), note));
+		applyAttributeValues(material.getId(), type, attributes.stream().map(a -> new AttributeValueInput(
+			a.definitionId(), a.valueBoolean(), a.valueInteger(), a.valueDecimal(), a.valueText(), a.valueJson())).toList());
+		assertFits(unit, material, type, quantity);
+		enterMix(unit, material, quantity, type, null, null, MovementSource.SHIPMENT, MovementType.IN, null, note)
+			.ofShipment(shipmentLineId);
+		material.drain(quantity, MaterialStatus.CONSUMED, null);
+		flush();
+		return material;
+	}
+
+	/** Tipi kabul edebilecek acik son tanklar (bos yeri olanlar), koda gore. */
+	@Transactional(readOnly = true)
+	public List<ReceivingTank> receivingTanks(long typeId) {
+		ProductType type = productType(typeId);
+		List<ReceivingTank> tanks = new ArrayList<>();
+		for (StorageUnit unit : units.findAll()) {
+			if (!unit.isActive() || !isFinal(unit) || !allowance.allowsProduct(unit.getId(), type.productionProductId())
+				|| !allowance.allowsProductType(unit.getId(), typeId)) {
+				continue;
+			}
+			List<Content> contents = queries.contents(unit.getId());
+			Map<Long, ProductType> types = queries.productTypes(
+				contents.stream().map(Content::productionProductTypeId).toList());
+			boolean otherType = contents.stream().anyMatch(c -> c.productionProductTypeId() != typeId);
+			boolean otherProduct = types.values().stream().anyMatch(t -> productIdOf(t) != productIdOf(type));
+			if ((otherType && !unit.isAllowMultipleTypes()) || (otherProduct && !unit.isAllowMultipleProducts())) {
+				continue;
+			}
+			String capacityUnit = unit.getCapacityUnit().value();
+			BigDecimal free = unit.getCapacity();
+			for (Content content : contents) {
+				free = free.subtract(toUnit(content.quantity(), content.unit(), capacityUnit,
+					types.get(content.productionProductTypeId())));
+			}
+			if (free.signum() > 0) {
+				tanks.add(new ReceivingTank(unit.getId(), unit.getName(), unit.getCode(), Quantities.balance(free),
+					capacityUnit, types.values().stream().map(ProductType::name).sorted().toList()));
+			}
+		}
+		tanks.sort(Comparator.comparing(ReceivingTank::code));
+		return tanks;
 	}
 
 	// ======================================================================

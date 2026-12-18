@@ -41,11 +41,21 @@ public record StorageMovementResponse(
 	 * @param source giriste tanka giren materyal (on dinlendirmede materyalin kendisi) ve partisi; cikista null
 	 * @param finishedProductRun dolum cikisinda kosu; yoksa null
 	 * @param counterpartyMaterialId transferde karsi tanktaki materyal; yoksa null
+	 * @param shipment sevkiyatla cikan ya da giren miktarda sevkiyat; yoksa null
 	 * @param mixAfter giristen sonra tank materyalinin sayisal attribute degerleri; cikista null
 	 */
 	public record HistoryEntry(@JsonUnwrapped StorageMovementResponse movement, String direction,
 		BigDecimal balanceAfter, Source source, Run finishedProductRun, Long counterpartyMaterialId,
-		List<MixValue> mixAfter) {
+		Shipment shipment, List<MixValue> mixAfter) {
+	}
+
+	/**
+	 * Hareketin sevkiyati.
+	 * @param counterparty cikista alan, giriste gonderen fabrika ya da firma
+	 * @param sentQuantity ile {@code receivedQuantity} arasindaki fark sevkiyat firesi; teslim edilmediyse ikincisi null
+	 */
+	public record Shipment(Long id, String number, String counterparty, BigDecimal sentQuantity,
+		BigDecimal receivedQuantity, String unit) {
 	}
 
 	/** Giriste gelen materyal: parti, teslimat ve asama (partiden gelmiyorsa bos). */

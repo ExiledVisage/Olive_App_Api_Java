@@ -18,7 +18,8 @@ import java.util.Locale;
 /**
  * Sevkiyatin butun bilgisi (olusturma ve duzenleme ayni; gelmeyen alan bosalir). Secili fabrika hep bir uctur:
  * {@code from_partner_id} gelirse alan, gelmezse gonderen. Satirda kaynak id'leri yalniz gonderen fabrikadan cikan
- * yukte; firmadan gelende ve {@code other} turunde aciklama ve birim yazilir.
+ * yukte; firmadan gelende ve {@code other} turunde aciklama ve birim yazilir. Firmadan gelen dokmede urun tipi secilir
+ * (tanka girecegi icin), aciklama ve birim ondan gelir.
  */
 record ShipmentRequest(
 	Long fromPartnerId,
@@ -70,6 +71,7 @@ record ShipmentRequest(
 		Long finishedProductId,
 		Long slotId,
 		Long packagingLotId,
+		Long productionProductTypeId,
 
 		@Size(max = 255, message = MessageKeys.SIZE_MAX)
 		String description,

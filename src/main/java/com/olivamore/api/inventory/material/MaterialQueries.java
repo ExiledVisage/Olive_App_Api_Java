@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 @Component
 public class MaterialQueries {
 
-	public record MaterialRow(Long id, Long productionBatchId, Long productionProductTypeId, Long parentMaterialId,
+	public record MaterialRow(Long id, Long factoryId, Long productionBatchId, Long productionProductTypeId, Long parentMaterialId,
 		String originType, BigDecimal quantity, String unit, String status, String currentLocationType,
 		Long currentLocationId, Long sourceProductionStageId, Long createdByBatchProcessId,
 		Long closedByBatchProcessId, String note, LocalDateTime createdAt, LocalDateTime updatedAt) {

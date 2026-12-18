@@ -98,6 +98,23 @@ public class Material extends AuditedEntity {
 		return material;
 	}
 
+	/** Sevkiyatla yola cikan miktar: partisiz ve konumsuz, kapali acilir; yoldaki yuku sevkiyat satiri gosterir. */
+	public static Material shipped(Material source, BigDecimal quantity, String note) {
+		Material material = new Material(null, source.productionProductTypeId, MaterialOrigin.SHIPMENT, quantity,
+			source.unit, null, null, note);
+		material.parentMaterialId = source.id;
+		material.status = MaterialStatus.CONSUMED;
+		return material;
+	}
+
+	/** Teslim alinan miktar; ebeveyni yola cikan materyal (firmadan gelende yok). */
+	public static Material receivedByShipment(long typeId, Long shippedId, BigDecimal quantity, MaterialUnit unit,
+		String note) {
+		Material material = new Material(null, typeId, MaterialOrigin.SHIPMENT, quantity, unit, null, null, note);
+		material.parentMaterialId = shippedId;
+		return material;
+	}
+
 	public void add(BigDecimal added) {
 		quantity = Quantities.material(quantity.add(added));
 	}

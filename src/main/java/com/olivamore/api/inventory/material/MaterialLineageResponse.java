@@ -23,15 +23,21 @@ record MaterialLineageResponse(String focus, List<Node> nodes, List<Edge> edges,
 
 	}
 
-	/** @param tankEntries tank materyalinde bu agactan yapilan girislerin snapshot'lari; digerlerinde null */
+	/**
+	 * @param tankEntries tank materyalinde bu agactan yapilan girislerin snapshot'lari; digerlerinde null
+	 * @param factoryName materyal baska fabrikadaysa onun adi; secili fabrikadaysa null
+	 * @param shipmentNumber sevkiyatla yola cikan ya da teslim alinan materyalde
+	 */
 	record MaterialNode(String key, String kind, Long id, String title, String subtitle, Number quantity, String unit,
 		String status, String lineageRole, String originType, String batchCode, String deliveryBatchCode, String stageName,
-		String storageUnit, List<TankEntrySnapshots.EntrySnapshot> tankEntries, boolean isFocus, int depth) implements Node {
+		String storageUnit, String factoryName, String shipmentNumber,
+		List<TankEntrySnapshots.EntrySnapshot> tankEntries, boolean isFocus, int depth) implements Node {
 
 		@Override
 		public Node withDepth(int value) {
 			return new MaterialNode(key, kind, id, title, subtitle, quantity, unit, status, lineageRole, originType,
-				batchCode, deliveryBatchCode, stageName, storageUnit, tankEntries, isFocus, value);
+				batchCode, deliveryBatchCode, stageName, storageUnit, factoryName, shipmentNumber, tankEntries, isFocus,
+				value);
 		}
 
 	}

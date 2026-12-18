@@ -9,6 +9,8 @@ import com.olivamore.api.inventory.material.MaterialQueries.MaterialRow;
 import com.olivamore.api.inventory.material.MaterialQueries.ProductType;
 import com.olivamore.api.inventory.material.MaterialQueries.Unit;
 import com.olivamore.api.shared.error.ModelNotFoundException;
+import com.olivamore.api.shared.tenant.CompanyWideReads;
+import com.olivamore.api.shared.tenant.TenantContext;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
@@ -37,6 +39,9 @@ import static com.olivamore.api.inventory.material.MaterialResponses.lookup;
  * genisletilmez; dugumde buradan yapilan girislerin snapshot'i ({@link TankEntrySnapshots.EntrySnapshot}) vardir. Odak
  * tank materyaliyse graf cizilmez, cevap tankin defterine isaret eder ({@code tank_ledger}).
  * Dugumlere kokten en uzun yol derinligi verilir.
+ * <p>
+ * Materyal secili fabrikada olmali; oradan sirketin obur fabrikalarina sevkiyatla gecilir (yola cikan -> teslim
+ * alinan), baska fabrikadaki dugumde fabrikanin adi yazar.
  */
 @Service
 class MaterialLineageService {
@@ -63,11 +68,14 @@ class MaterialLineageService {
 	private final MaterialQueries queries;
 	private final JdbcClient jdbc;
 	private final TankEntrySnapshots ledger;
+	private final CompanyWideReads company;
 
-	MaterialLineageService(MaterialQueries queries, JdbcClient jdbc, TankEntrySnapshots ledger) {
+	MaterialLineageService(MaterialQueries queries, JdbcClient jdbc, TankEntrySnapshots ledger,
+		CompanyWideReads company) {
 		this.queries = queries;
 		this.jdbc = jdbc;
 		this.ledger = ledger;
+		this.company = company;
 	}
 
 	MaterialLineageResponse build(long id) {
@@ -75,6 +83,11 @@ class MaterialLineageService {
 		if (isTank(material)) {
 			return tankFocus(material);
 		}
+		Long here = TenantContext.factoryId().orElse(null);
+		return company.read(() -> graph(material, here));
+	}
+
+	private MaterialLineageResponse graph(MaterialRow material, Long here) {
 		Map<Long, MaterialRow> found = collect(material);
 		List<MaterialRow> materials = found.values().stream().sorted(Comparator.comparingLong(MaterialRow::id))
 			.toList();
@@ -98,23 +111,45 @@ class MaterialLineageService {
 			}
 		});
 
+		Map<Long, String> factories = names("factories",
+			column(materials, MaterialRow::factoryId).stream().filter(f -> !f.equals(here)).toList());
+		Map<Long, String> shipments = shipmentNumbers(found.keySet());
+
 		Map<String, Node> nodes = new LinkedHashMap<>();
 		List<Edge> edges = new ArrayList<>();
 		for (MaterialRow m : materials) {
 			nodes.put("material:" + m.id(), materialNode(m, m.id().equals(material.id()), types, batches, stages, units,
-				tankEntries.get(m.id())));
+				lookup(factories, m.factoryId()), shipments.get(m.id()), tankEntries.get(m.id())));
 		}
 		for (MaterialRow m : materials) {
 			if (m.parentMaterialId() != null && nodes.containsKey("material:" + m.parentMaterialId())) {
 				StageRow stage = lookup(stages, m.sourceProductionStageId());
 				edges.add(new Edge("material:" + m.parentMaterialId(), "material:" + m.id(),
-					stage == null ? null : stage.name(), Quantities.number(m.quantity()), m.unit()));
+					shipments.containsKey(m.id()) ? shipmentEdge(m, found) : stage == null ? null : stage.name(),
+					Quantities.number(m.quantity()), m.unit()));
 			}
 		}
 		appendMovementLinks(entries, edges);
 		appendRuns(materials.stream().filter(m -> !isTank(m)).toList(), nodes, edges);
 		return new MaterialLineageResponse("material:" + material.id(), withDepths(nodes, edges), edges, truncated,
 			null);
+	}
+
+	private static String shipmentEdge(MaterialRow m, Map<Long, MaterialRow> found) {
+		MaterialRow parent = found.get(m.parentMaterialId());
+		return MaterialOrigin.SHIPMENT.value().equals(parent.originType()) ? "Teslim alındı" : "Yola çıktı";
+	}
+
+	/** Sevkiyatla yola cikan ve teslim alinan materyallerin sevkiyat numarasi. */
+	private Map<Long, String> shipmentNumbers(Collection<Long> materialIds) {
+		record ShipmentRow(Long materialId, String number) {
+		}
+		return jdbc.sql("""
+			select x.material_id, s.number from shipment_lines l join shipments s on s.id = l.shipment_id
+			cross join lateral (values (l.shipped_material_id), (l.received_material_id)) as x (material_id)
+			where x.material_id in (:ids)
+			""").param("ids", materialIds).query(ShipmentRow.class).list().stream()
+			.collect(Collectors.toMap(ShipmentRow::materialId, ShipmentRow::number));
 	}
 
 	/** Tank materyali odakta: graf yok, yalnizca kendi dugumu ve tankin defterine isaret. */
@@ -125,7 +160,7 @@ class MaterialLineageService {
 		List<MaterialRow> one = List.of(material);
 		Node node = materialNode(material, true, queries.productTypes(column(one,
 			MaterialRow::productionProductTypeId)), Map.of(), Map.of(), queries.units(column(one,
-			MaterialRow::currentLocationId)), null);
+			MaterialRow::currentLocationId)), null, null, null);
 		return new MaterialLineageResponse(node.key(), List.of(node), List.of(), false,
 			new MaterialLineageResponse.TankLedgerRef(unitId, material.id()));
 	}
@@ -310,7 +345,7 @@ class MaterialLineageService {
 
 	private static MaterialNode materialNode(MaterialRow m, boolean focus, Map<Long, ProductType> types,
 		Map<Long, Batch> batches, Map<Long, StageRow> stages, Map<Long, Unit> units,
-		List<TankEntrySnapshots.EntrySnapshot> tankEntries) {
+		String factoryName, String shipmentNumber, List<TankEntrySnapshots.EntrySnapshot> tankEntries) {
 		ProductType type = lookup(types, m.productionProductTypeId());
 		Batch batch = lookup(batches, m.productionBatchId());
 		StageRow stage = lookup(stages, m.sourceProductionStageId());
@@ -320,8 +355,8 @@ class MaterialLineageService {
 			Quantities.number(m.quantity()), m.unit(), m.status(), MaterialService.lineageRole(m), m.originType(),
 			batch == null ? null : batch.batchCode(), batch == null ? null : batch.deliveryBatchCode(),
 			stage == null ? null : stage.name(),
-			"storage_unit".equals(m.currentLocationType()) && unit != null ? unit.code() : null, tankEntries, focus,
-			0);
+			"storage_unit".equals(m.currentLocationType()) && unit != null ? unit.code() : null, factoryName,
+			shipmentNumber, tankEntries, focus, 0);
 	}
 
 	/** "1.234 L", "12,5 kg": tam sayiysa ondaliksiz, degilse 2 basamak ve sondaki sifirlar atilir. */
