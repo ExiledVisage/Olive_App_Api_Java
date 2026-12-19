@@ -4,6 +4,7 @@ import com.olivamore.api.shared.web.DataResponse;
 import com.olivamore.api.shared.web.ListResponse;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -19,10 +20,23 @@ class TrackingController {
 
 	private final VehicleTracking tracking;
 	private final ShipmentPhotos photos;
+	private final VehicleStatuses statuses;
 
-	TrackingController(VehicleTracking tracking, ShipmentPhotos photos) {
+	TrackingController(VehicleTracking tracking, ShipmentPhotos photos, VehicleStatuses statuses) {
 		this.tracking = tracking;
 		this.photos = photos;
+		this.statuses = statuses;
+	}
+
+	/** Her arac su an ne yapiyor; yuk {@code shipment.view}, konum {@code vehicle.track} ister. */
+	@GetMapping("/api/vehicle-statuses")
+	@PreAuthorize("hasAuthority('vehicle.view')")
+	ListResponse<VehicleStatuses.Status> statuses(Authentication user) {
+		return new ListResponse<>(statuses.all(has(user, "shipment.view"), has(user, "vehicle.track")));
+	}
+
+	private static boolean has(Authentication user, String permission) {
+		return user.getAuthorities().stream().anyMatch(a -> permission.equals(a.getAuthority()));
 	}
 
 	@GetMapping("/api/vehicle-positions")

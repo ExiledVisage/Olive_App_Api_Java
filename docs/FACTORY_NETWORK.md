@@ -411,6 +411,11 @@ Her asama API + Flutter + test; her asama ayri commit, push yok.
     3 firma, 5 arac; son uc haftada fabrikalar arasi sevkiyatlar ve rotalari, bitmis toplama seferi, kargo; son gun
     yolda tanker ve toplama seferi, yarina hesapsiz sofor baglantisi. Konumlar yol boyunca hazir noktalardan; yoldaki
     araclar seed gununde kalir, sonradan ilerlemez.
+12. Arac durum paneli (kullanici istegi, 2026-12-19): menudeki Araclar karti. `GET /api/vehicle-statuses`
+    (`vehicle.view`; yuk `shipment.view`, konum `vehicle.track` ister), yeni tablo ve izin yok. Durum seferlerden ve
+    acik binisten cikar: yolda, vardi (teslim alinmadi), donuste (disariya teslim etti, sofor hala aracta, en cok 12
+    saat), sofor aracta, garajda. Garaj olculmez: seferi ve soforu olmayan arac garajda sayilir; nakliyecinin araci
+    "Seferde degil". `here`: fabrikanin kendi araci, ortak ve kiralik araclar, seferi bu fabrikaya degen baska arac.
 
 ## Acik sorular
 
