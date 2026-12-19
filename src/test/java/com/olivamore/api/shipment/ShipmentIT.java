@@ -593,6 +593,30 @@ class ShipmentIT {
 		Api.data(ayvalik.post("/api/me/vehicle/board", Map.of("code", code)));
 		JsonNode departed = Api.data(ayvalik.post("/api/shipments/" + bare + "/depart", Map.of()));
 		assertThat(departed.get("driver").get("user_id").isNull()).isFalse();
+
+		// formun soforleri: hesapli olan bindigi aracla, hesapsiz olan son seferindeki bilgilerle gelir
+		long userId = departed.get("driver").get("user_id").asLong();
+		Map<String, Object> guest = toFactory(AKHISAR, List.of(other("Parça", "1", "adet")));
+		guest.putAll(Map.of("driver_name", "Misafir Şoför", "driver_phone", "0555 111 22 33", "vehicle_plate",
+			"35 MSF 35", "carrier_name", "Ege Nakliye"));
+		Api.data(ayvalik.post("/api/shipments", guest));
+		guest.put("driver_name", "misafir Şoför");
+		guest.remove("driver_phone");
+		Api.data(ayvalik.post("/api/shipments", guest));
+		List<JsonNode> guests = new ArrayList<>();
+		JsonNode account = null;
+		for (JsonNode driver : Api.data(ayvalik.get("/api/shipment-options")).get("drivers")) {
+			if (driver.get("name").asString().equalsIgnoreCase("misafir şoför")) {
+				guests.add(driver);
+			}
+			account = driver.get("user_id").asLong(0) == userId ? driver : account;
+		}
+		assertThat(account.get("vehicle_id").asLong()).isEqualTo(vehicle);
+		assertThat(guests).hasSize(1);
+		assertThat(guests.getFirst().get("user_id").isNull()).isTrue();
+		assertThat(guests.getFirst().get("phone").asString()).isEqualTo("0555 111 22 33");
+		assertThat(guests.getFirst().get("vehicle_plate").asString()).isEqualTo("35 MSF 35");
+		assertThat(guests.getFirst().get("carrier_name").asString()).isEqualTo("Ege Nakliye");
 	}
 
 	@Test
@@ -605,7 +629,11 @@ class ShipmentIT {
 		Api.data(ayvalik.post("/api/shipments/" + first + "/cancel", Map.of()));
 		assertThat(ids(ayvalik.get("/api/shipments?status=open"))).contains(second).doesNotContain(first);
 		assertThat(ids(ayvalik.get("/api/shipments?status=cancelled&search=34%20tst"))).contains(first);
+		assertThat(ids(ayvalik.get("/api/shipments?status=preparing,cancelled"))).contains(first, second);
+		assertThat(ids(ayvalik.get("/api/shipments?status=delivered,cancelled"))).contains(first)
+			.doesNotContain(second);
 		assertThat(ayvalik.get("/api/shipments?status=nope").status()).isEqualTo(422);
+		assertThat(ayvalik.get("/api/shipments?status=preparing,nope").status()).isEqualTo(422);
 
 		Api planner = ayvalik.as(PLANNER);
 		assertThat(planner.get("/api/shipments").status()).isEqualTo(403);

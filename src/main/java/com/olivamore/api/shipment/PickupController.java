@@ -67,7 +67,8 @@ class PickupController {
 		String reason) {
 	}
 
-	record Options(List<ShipmentOptions.VehicleOption> vehicles, Pickups.Settings settings) {
+	record Options(List<ShipmentOptions.VehicleOption> vehicles, List<ShipmentOptions.DriverOption> drivers,
+		Pickups.Settings settings) {
 	}
 
 	private final Pickups pickups;
@@ -93,11 +94,11 @@ class PickupController {
 		return DataResponse.of(pickups.get(id));
 	}
 
-	/** Formun araclari ve fabrikanin varsayilanlari. */
+	/** Formun araclari, soforleri ve fabrikanin varsayilanlari. */
 	@GetMapping("/api/pickup-options")
 	@PreAuthorize("hasAuthority('production_batch.create')")
 	DataResponse<Options> options() {
-		return DataResponse.of(new Options(options.vehicles(), pickups.settings()));
+		return DataResponse.of(new Options(options.vehicles(), options.drivers(), pickups.settings()));
 	}
 
 	@PutMapping("/api/pickup-settings")

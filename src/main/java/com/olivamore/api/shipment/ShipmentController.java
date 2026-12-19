@@ -132,11 +132,12 @@ class ShipmentController {
 		this.options = options;
 	}
 
-	/** {@code ?direction=outgoing|incoming}, {@code ?status=open|preparing|in_transit|delivered|cancelled}. */
+	/** {@code ?direction=outgoing|incoming}, {@code ?status=open|preparing|in_transit|delivered|cancelled},
+	 * virgulle birden cok. */
 	@GetMapping("/api/shipments")
 	@PreAuthorize("hasAuthority('shipment.view')")
 	ListResponse<Shipments.Shipment> index(@RequestParam(required = false) String direction,
-		@RequestParam(required = false) String status, @RequestParam(required = false) String search,
+		@RequestParam(required = false) List<String> status, @RequestParam(required = false) String search,
 		@RequestParam(name = "order_id", required = false) Long orderId) {
 		return new ListResponse<>(shipments.all(direction, status, search, orderId));
 	}

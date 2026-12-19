@@ -25,11 +25,19 @@ class ShipmentOptions {
 	record VehicleOption(long id, String plate, String typeName, String driverName) {
 	}
 
+	/**
+	 * Form soforu secince dolanlar; telefon hesapta tutulmaz, son seferinden gelir. @param userId hesabi yoksa bos
+	 * @param vehicleId bindigi, yoksa son surdugu aktif arac @param vehiclePlate kayitli arac degilse son plakasi
+	 */
+	record DriverOption(Long userId, String name, String phone, Long vehicleId, String vehiclePlate,
+		String carrierName) {
+	}
+
 	record ProductTypeOption(long id, String name, String unit) {
 	}
 
 	record Options(List<Named> factories, List<PartnerOption> partners, List<VehicleOption> vehicles,
-		List<ProductTypeOption> productTypes, List<Named> finishedProducts, List<Named> packagingItems) {
+		List<DriverOption> drivers, List<ProductTypeOption> productTypes, List<Named> finishedProducts, List<Named> packagingItems) {
 	}
 
 	private record Site(long id, long partnerId, String name) {
@@ -62,7 +70,7 @@ class ShipmentOptions {
 			.query(Named.class).list();
 		List<Named> packaging = jdbc.sql("select id, name from packaging_items where is_active order by name, id")
 			.query(Named.class).list();
-		return new Options(factories, partners, vehicles, types, finished, packaging);
+		return new Options(factories, partners, vehicles, drivers(), types, finished, packaging);
 	}
 
 	@Transactional(readOnly = true)
@@ -75,6 +83,45 @@ class ShipmentOptions {
 			left join users u on u.id = b.user_id
 			where v.is_active order by v.plate, v.id
 			""").query(VehicleOption.class).list();
+	}
+
+	/**
+	 * Sefer yurutebilen hesaplar (admin rolu butun izinlere sahip oldugu icin tek basina sayilmaz), sefer yapmis
+	 * hesaplar ve secili fabrikanin kayitlarinda adi yazilmis hesapsiz soforler.
+	 */
+	@Transactional(readOnly = true)
+	List<DriverOption> drivers() {
+		return jdbc.sql("""
+			with people as (
+				select u.id as user_id, u.name from users u
+				where exists (select 1 from user_roles ur join roles r on r.id = ur.role_id and r.name <> 'admin'
+						join role_permissions rp on rp.role_id = r.id
+						join permissions p on p.id = rp.permission_id and p.name = 'shipment.drive'
+						where ur.user_id = u.id)
+					or exists (select 1 from shipments s where s.driver_user_id = u.id)
+				union all
+				select null, g.name from (
+					select distinct on (lower(s.driver_name)) s.driver_name as name from shipments s
+					where s.driver_user_id is null and s.driver_name is not null
+					order by lower(s.driver_name), s.id desc) g
+			), trips as (
+				select p.user_id, p.name, s.id, s.driver_phone, s.vehicle_id, s.vehicle_plate, s.carrier_name
+				from people p join shipments s on s.driver_user_id = p.user_id
+					or (p.user_id is null and s.driver_user_id is null and lower(s.driver_name) = lower(p.name))
+			)
+			select p.user_id, p.name,
+				(select t.driver_phone from trips t where t.user_id is not distinct from p.user_id and t.name = p.name
+					and t.driver_phone is not null order by t.id desc limit 1) as phone,
+				coalesce(b.vehicle_id, v.id) as vehicle_id,
+				case when b.vehicle_id is null and v.id is null then l.vehicle_plate end as vehicle_plate,
+				l.carrier_name
+			from people p
+			left join vehicle_boardings b on b.user_id = p.user_id and b.left_at is null
+			left join lateral (select t.vehicle_id, t.vehicle_plate, t.carrier_name from trips t
+				where t.user_id is not distinct from p.user_id and t.name = p.name order by t.id desc limit 1) l on true
+			left join vehicles v on v.id = l.vehicle_id and v.is_active
+			order by p.user_id is null, p.name, p.user_id
+			""").query(DriverOption.class).list();
 	}
 
 }

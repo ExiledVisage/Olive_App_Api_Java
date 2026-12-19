@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Sevkiyatlar (docs/FACTORY_NETWORK.md 4): hazirlaniyor, yolda, teslim edildi; iptal yalniz yola cikmadan.
@@ -257,16 +258,16 @@ class Shipments {
 	/**
 	 * En yeni 200 sevkiyat.
 	 *
-	 * @param status {@code open}: hazirlanan ve yoldaki
+	 * @param statuses bossa hepsi; {@code open}: hazirlanan ve yoldaki
 	 * @param search numara, plaka, sofor ya da ucun adinda
 	 */
 	@Transactional(readOnly = true)
-	List<Shipment> all(String direction, String status, String search, Long orderId) {
+	List<Shipment> all(String direction, List<String> statuses, String search, Long orderId) {
 		ValidationErrors errors = new ValidationErrors();
 		if (direction != null && !DIRECTIONS.contains(direction)) {
 			errors.add("direction", MessageKeys.IN);
 		}
-		if (status != null && !STATUSES.contains(status)) {
+		if (statuses != null && !STATUSES.containsAll(statuses)) {
 			errors.add("status", MessageKeys.IN);
 		}
 		errors.throwIfAny();
@@ -281,11 +282,10 @@ class Shipments {
 			sql.append(" and s.order_id = :order");
 			params.put("order", orderId);
 		}
-		if ("open".equals(status)) {
-			sql.append(" and s.status in ('preparing', 'in_transit')");
-		} else if (status != null) {
-			sql.append(" and s.status = :status");
-			params.put("status", status);
+		if (statuses != null && !statuses.isEmpty()) {
+			sql.append(" and s.status in (:statuses)");
+			params.put("statuses", statuses.stream().flatMap(status -> status.equals("open")
+				? Stream.of("preparing", "in_transit") : Stream.of(status)).toList());
 		}
 		if (search != null && !search.isBlank()) {
 			sql.append(" and lower(concat_ws(' ', s.number, s.vehicle_plate, s.driver_name, ff.name, fp.name, tf.name,"
