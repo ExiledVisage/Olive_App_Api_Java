@@ -26,6 +26,7 @@ class CompanyOverviewIT {
 	private static final String ADMIN = "admin@anadoluzeytin.test";
 	private static final String GM = "gm@anadoluzeytin.test";
 	private static final String PLANNER = "planner@anadoluzeytin.test";
+	private static final String GUARD = "bekci.ayvalik@anadoluzeytin.test";
 
 	@LocalServerPort
 	int port;
@@ -65,6 +66,83 @@ class CompanyOverviewIT {
 		assertThat(factory.get("latitude").asDouble()).isEqualTo(38.5);
 		assertThat(api.put("/api/factories/" + id, Map.of("latitude", 38.6)).status()).isEqualTo(422);
 		assertThat(api.put("/api/factories/" + id, Map.of("is_active", false)).status()).isEqualTo(200);
+	}
+
+	@Test
+	void theTodayPageCoversEveryFactoryAndLabelsEachEvent() {
+		// bugunun bir olayi: izin talebi (fabrikasiz, sirketin)
+		String worker = "operator1.ayvalik@anadoluzeytin.test";
+		assertThat(api.as(worker).inFactory(null).post("/api/leave/me/requests",
+			Map.of("kind", "annual", "start_date", "2031-05-05", "end_date", "2031-05-06")).status()).isEqualTo(201);
+		JsonNode today = Api.data(api.as(GM).inFactory(null).get("/api/company/today"));
+		assertThat(today.get("company").asText()).isEqualTo("Anadolu Zeytin Grubu");
+		JsonNode totals = today.get("totals");
+		for (String field : List.of("olive_kg", "completed_batches", "filled_units", "trips_departed",
+			"vehicles_on_road", "at_work", "on_leave")) {
+			assertThat(totals.has(field)).as(field).isTrue();
+		}
+		List<Long> factoryIds = new ArrayList<>();
+		for (JsonNode factory : today.get("factories")) {
+			factoryIds.add(factory.get("id").asLong());
+			assertThat(factory.has("active_batches")).isTrue();
+			assertThat(factory.has("at_work")).isTrue();
+		}
+		assertThat(factoryIds).hasSize(2);
+		JsonNode leave = null;
+		for (JsonNode event : today.get("events")) {
+			if (event.get("kind").asText().equals("leave_requested")) {
+				leave = event;
+			}
+		}
+		assertThat(leave).as("izin talebi akista").isNotNull();
+		assertThat(leave.get("status").asText()).isEqualTo("annual");
+		assertThat(leave.get("quantity").asDouble()).isPositive();
+		assertThat(leave.hasNonNull("factory_id")).isFalse();
+		String previous = null;
+		for (JsonNode event : today.get("events")) {
+			if (event.hasNonNull("factory_id")) {
+				assertThat(factoryIds).contains(event.get("factory_id").asLong());
+			}
+			String at = event.get("at").asText();
+			assertThat(previous == null || previous.compareTo(at) >= 0).as("en yeni once").isTrue();
+			previous = at;
+		}
+		// bugunun olmayan bir gunu bos ama yapisi ayni
+		JsonNode old = Api.data(api.as(GM).inFactory(null).get("/api/company/today?date=2001-01-01"));
+		assertThat(old.get("totals").get("olive_kg").asDouble()).isZero();
+		assertThat(old.get("events")).isEmpty();
+		assertThat(api.as(PLANNER).inFactory(null).get("/api/company/today").status()).isEqualTo(403);
+	}
+
+	@Test
+	void aSectionWithoutItsViewPermissionIsLeftOutNotEmpty() {
+		JsonNode guard = role("guard");
+		long id = guard.get("id").asLong();
+		List<String> permissions = new ArrayList<>();
+		guard.get("permissions").forEach(p -> permissions.add(p.asText()));
+		List<String> widened = new ArrayList<>(permissions);
+		widened.add("company.overview");
+		assertThat(api.put("/api/roles/" + id, Map.of("name", "guard", "permissions", widened)).status()).isEqualTo(200);
+		try {
+			JsonNode today = Api.data(api.as(GUARD).inFactory(null).get("/api/company/today"));
+			assertThat(today.get("totals").size()).isZero();
+			assertThat(today.get("events")).isEmpty();
+			JsonNode factory = today.get("factories").get(0);
+			assertThat(factory.has("name")).isTrue();
+			assertThat(factory.has("active_batches")).isFalse();
+			assertThat(factory.has("at_work")).isFalse();
+		} finally {
+			api.put("/api/roles/" + id, Map.of("name", "guard", "permissions", permissions));
+		}
+	}
+
+	private JsonNode role(String name) {
+		for (JsonNode role : Api.data(api.inFactory(null).get("/api/roles"))) {
+			if (role.get("name").asText().equals(name)) {
+				return role;
+			}
+		}
+		throw new IllegalStateException("rol yok: " + name);
 	}
 
 	private static List<String> codes(JsonNode company) {

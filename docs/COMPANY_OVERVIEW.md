@@ -52,6 +52,9 @@ Durum (2026-12-21): plan; kod yok. Tasarim: claude.ai/artifact/7xJDEM4Tqy5UNwMkR
   kabulu ve bitisi, asama kapanisi, dolum bitisi, siparis durum degisikligi, sevkiyat cikis/varis/teslim, izin
   talebi, entegrasyondan gelen siparis. Sayfali (son 50).
 - Uyari ozeti: Uyarilar sayfasinin ilk uc satiri.
+- Yapildi (2. asama): toplamlarda "cikan yag kg" yerine "biten parti"; yag sikim asamasinin ciktisinda (JSON)
+  durdugu icin gunluk toplami guvenilir degil, yag kilosu Fabrikalar karsilastirmasinda (5. asama) gelir. Akis her
+  kaynaktan en cok 50, toplam 50 satir; sayfalama yok. Izin talebi fabrikasiz ("Sirket").
 
 ### 2. Fabrikalar: `GET /api/company/factories?from&to`
 
