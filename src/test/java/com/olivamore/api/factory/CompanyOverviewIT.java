@@ -139,6 +139,8 @@ class CompanyOverviewIT {
 			assertThat(factory.has("at_work")).isFalse();
 			// Firmalar: tedarikci, musteri ve firma gorme izni yok, liste bos
 			assertThat(Api.data(api.as(GUARD).inFactory(null).get("/api/company/partners")).get("partners")).isEmpty();
+			// Satis ve stok: bolumler yok
+			assertThat(Api.data(api.as(GUARD).inFactory(null).get("/api/company/sales")).size()).isZero();
 		} finally {
 			api.put("/api/roles/" + id, Map.of("name", "guard", "permissions", permissions));
 		}
@@ -315,6 +317,39 @@ class CompanyOverviewIT {
 
 		assertThat(api.as(GM).inFactory(null).get("/api/company/partners?kind=x").status()).isEqualTo(422);
 		assertThat(api.as(PLANNER).inFactory(null).get("/api/company/partners").status()).isEqualTo(403);
+	}
+
+	@Test
+	void openOrdersStockAcrossFactoriesAndShops() {
+		JsonNode sales = Api.data(api.as(GM).inFactory(null).get("/api/company/sales"));
+		JsonNode orders = sales.get("orders");
+		int byStatus = 0;
+		for (JsonNode count : orders.get("by_status")) {
+			byStatus += count.asInt();
+		}
+		assertThat(byStatus).isEqualTo(orders.get("count").asInt());
+		int byFactory = 0;
+		for (JsonNode factory : orders.get("by_factory")) {
+			byFactory += factory.get("count").asInt();
+		}
+		assertThat(byFactory).isEqualTo(orders.get("count").asInt());
+		assertThat(orders.get("by_status").has("delivered")).isFalse();
+
+		assertThat(sales.get("products")).isNotEmpty();
+		for (JsonNode product : sales.get("products")) {
+			double parts = 0;
+			for (JsonNode part : product.get("factories")) {
+				parts += part.get("quantity").asDouble();
+			}
+			assertThat(parts).isEqualTo(product.get("total").asDouble());
+			if (product.has("days_left")) {
+				assertThat(product.get("low").asBoolean()).isEqualTo(product.get("days_left").asInt() < 14);
+			}
+		}
+		assertThat(sales.get("bulk")).isNotEmpty();
+		assertThat(sales.get("bulk").get(0).get("total").asDouble()).isPositive();
+		assertThat(sales.has("shops")).isTrue();
+		assertThat(api.as(PLANNER).inFactory(null).get("/api/company/sales").status()).isEqualTo(403);
 	}
 
 	private JsonNode role(String name) {

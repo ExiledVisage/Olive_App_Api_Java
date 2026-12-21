@@ -98,6 +98,10 @@ Durum (2026-12-21): plan; kod yok. Tasarim: claude.ai/artifact/7xJDEM4Tqy5UNwMkR
 - "Azaliyor": son 30 gunun satis hizina gore 14 gunden az yetecek stok (alt sinir alani yok; sonra elle sinir
   eklenebilir).
 - Pazar yerleri: baglanti durumu, son esitleme, son hata.
+- Yapildi: bolumler siparis order.view, raf finished_product_storage.view, tank storage_unit.view, pazar yeri
+  integration.view. Geciken = acik siparisin hazirlanan sevkiyatinin planli zamani gecmis. Satis hizi son 30 gunun
+  siparis toplamasi (iade dusulur); azaliyor < 14 gun. Dokme: son tanklardaki aktif materyal, kg. Hata: son hata
+  son basarili esitlemeden yeniyse. Uygulamada Menu > Satis ve stok; fabrika renkleri renk korlugune uygun sabit sira.
 
 ### 7. Uyarilar: `GET /api/company/alerts`
 
