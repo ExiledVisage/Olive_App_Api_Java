@@ -15,7 +15,8 @@ insert into roles (id, name) values
 	(4, 'production_operator'),
 	(5, 'warehouse_operator'),
 	(6, 'food_engineer'),
-	(7, 'guard');
+	(7, 'guard'),
+	(8, 'general_manager');
 
 insert into role_permissions (role_id, permission_id) values
 	(1, 1),
@@ -99,6 +100,7 @@ insert into role_permissions (role_id, permission_id) values
 	(1, 79),
 	(1, 80),
 	(1, 81),
+	(1, 82),
 	(2, 1),
 	(2, 4),
 	(2, 6),
@@ -211,7 +213,38 @@ insert into role_permissions (role_id, permission_id) values
 	(6, 61),
 	(6, 69),
 	(6, 71),
-	(7, 62);
+	(7, 62),
+	(8, 1),
+	(8, 3),
+	(8, 4),
+	(8, 6),
+	(8, 9),
+	(8, 11),
+	(8, 16),
+	(8, 18),
+	(8, 20),
+	(8, 24),
+	(8, 30),
+	(8, 32),
+	(8, 34),
+	(8, 38),
+	(8, 40),
+	(8, 42),
+	(8, 45),
+	(8, 49),
+	(8, 51),
+	(8, 56),
+	(8, 59),
+	(8, 63),
+	(8, 65),
+	(8, 67),
+	(8, 69),
+	(8, 72),
+	(8, 73),
+	(8, 75),
+	(8, 78),
+	(8, 81),
+	(8, 82);
 
 insert into attribute_definitions (id, attribute_key, label, data_type, unit, description) values
 	(1, 'acidity', 'Asitlik', 'decimal', '%', 'Asitlik oranı'),

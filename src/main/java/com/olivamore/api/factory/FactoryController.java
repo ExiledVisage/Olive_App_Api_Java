@@ -1,6 +1,7 @@
 package com.olivamore.api.factory;
 
 import com.olivamore.api.identity.CurrentUser;
+import com.olivamore.api.shared.tenant.TenantContext;
 import com.olivamore.api.shared.web.DataResponse;
 import com.olivamore.api.shared.web.ListResponse;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +36,13 @@ class FactoryController {
 	@GetMapping("/api/me/factories")
 	ListResponse<Factories.Choice> mine(@AuthenticationPrincipal CurrentUser user, Authentication authentication) {
 		return new ListResponse<>(factories.choices(user.id(), FactoryAccess.allAccess(authentication)));
+	}
+
+	/** Sirket geneli: sirket ve fabrikalari (docs/COMPANY_OVERVIEW.md); butun fabrikalarla acilir. */
+	@GetMapping("/api/company/factories")
+	@PreAuthorize("hasAuthority('company.overview')")
+	DataResponse<Factories.Company> company() {
+		return DataResponse.of(factories.company(TenantContext.company().orElseThrow().name()));
 	}
 
 	@GetMapping("/api/factories")

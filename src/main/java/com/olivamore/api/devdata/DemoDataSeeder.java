@@ -136,11 +136,13 @@ public class DemoDataSeeder {
 		LocalDateTime createdAt = firstDay.atTime(7, 0);
 		DemoStaff staff = TenantContext.asOwner(company, () -> {
 			List<DemoCompanies.Site> sites = profile.factories();
-			jdbc.update("update factories set name = ?, code = ? where id = 1", sites.getFirst().name(),
-				sites.getFirst().code());
+			DemoCompanies.Site first = sites.getFirst();
+			jdbc.update("update factories set name = ?, code = ?, latitude = ?, longitude = ? where id = 1",
+				first.name(), first.code(), first.latitude(), first.longitude());
 			for (int f = 1; f < sites.size(); f++) {
-				jdbc.update("insert into factories (id, name, code, is_active) values (?, ?, ?, true)", f + 1L,
-					sites.get(f).name(), sites.get(f).code());
+				DemoCompanies.Site site = sites.get(f);
+				jdbc.update("insert into factories (id, name, code, is_active, latitude, longitude)"
+					+ " values (?, ?, ?, true, ?, ?)", f + 1L, site.name(), site.code(), site.latitude(), site.longitude());
 			}
 			new ResourceDatabasePopulator(new ClassPathResource("devdata/master-data.sql")).execute(dataSource);
 			sequences();

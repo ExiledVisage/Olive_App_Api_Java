@@ -76,7 +76,7 @@ final class DemoStaff {
 		}
 		add("admin", name(), "admin", List.of());
 		if (profile.multiFactory()) {
-			add("gm", name(), "admin", List.of());
+			add("gm", name(), "general_manager", List.of());
 			add("muhendis", name(), "food_engineer", List.of());
 			add("danisman", name(), "food_engineer", List.of());
 			add("planner", name(), "planner", List.of(0, 1));

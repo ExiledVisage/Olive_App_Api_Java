@@ -107,4 +107,5 @@ insert into permissions (id, name) values
 	(78, 'shipment.view'),
 	(79, 'shipment.create'),
 	(80, 'shipment.receive'),
-	(81, 'vehicle.track');
+	(81, 'vehicle.track'),
+	(82, 'company.overview');

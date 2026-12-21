@@ -631,9 +631,10 @@
     "headers" : { },
     "response" : {
       "data" : {
-        "id" : 8,
+        "id" : 9,
         "name" : "deneme_izinli",
-        "permissions" : [ "customer.view", "order.view" ]
+        "permissions" : [ "customer.view", "order.view" ],
+        "requires_gate" : false
       }
     }
   }, {
@@ -647,15 +648,16 @@
     "headers" : { },
     "response" : {
       "data" : {
-        "id" : 9,
+        "id" : 10,
         "name" : "deneme_rolu",
-        "permissions" : [ ]
+        "permissions" : [ ],
+        "requires_gate" : false
       }
     }
   }, {
     "name" : "roles update izinsiz",
     "method" : "PUT",
-    "path" : "/api/roles/9",
+    "path" : "/api/roles/10",
     "body" : {
       "name" : "deneme_rolu_2"
     },
@@ -663,9 +665,10 @@
     "headers" : { },
     "response" : {
       "data" : {
-        "id" : 9,
+        "id" : 10,
         "name" : "deneme_rolu_2",
-        "permissions" : [ ]
+        "permissions" : [ ],
+        "requires_gate" : false
       }
     }
   }, {
@@ -699,7 +702,7 @@
   }, {
     "name" : "roles delete",
     "method" : "DELETE",
-    "path" : "/api/roles/9",
+    "path" : "/api/roles/10",
     "body" : null,
     "status" : 200,
     "headers" : { },

@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -28,7 +29,11 @@ class Factories {
 	 * @param kinds     fabrikanin turleri (docs/FACTORY_NETWORK.md 1)
 	 */
 	record Factory(long id, String name, String code, boolean isActive, int userCount,
-		LocalDateTime createdAt, List<FactoryMenus.KindRef> kinds) {
+		LocalDateTime createdAt, List<FactoryMenus.KindRef> kinds, BigDecimal latitude, BigDecimal longitude) {
+	}
+
+	/** Sirket geneli: sirketin adi ve butun fabrikalari, haritadaki yerleriyle. */
+	record Company(String name, List<Factory> factories) {
 	}
 
 	/**
@@ -40,13 +45,14 @@ class Factories {
 	}
 
 	private record FactoryRow(long id, String name, String code, boolean isActive, int userCount,
-		LocalDateTime createdAt) {
+		LocalDateTime createdAt, BigDecimal latitude, BigDecimal longitude) {
 	}
 
 	private record ChoiceRow(long id, String name, String code) {
 	}
 
-	record SaveRequest(String name, String code, Boolean isActive) {
+	/** Enlem ve boylam ikisi birlikte verilir; ikisi de bos gelirse yer silinir. */
+	record SaveRequest(String name, String code, Boolean isActive, BigDecimal latitude, BigDecimal longitude) {
 	}
 
 	record UserFactoriesRequest(List<Long> factoryIds) {
@@ -57,7 +63,8 @@ class Factories {
 
 	private static final String SELECT = """
 		select f.id, f.name, f.code, f.is_active,
-			(select count(*) from user_factories u where u.factory_id = f.id) as user_count, f.created_at
+			(select count(*) from user_factories u where u.factory_id = f.id) as user_count, f.created_at,
+			f.latitude, f.longitude
 		from factories f
 		""";
 
@@ -120,7 +127,8 @@ class Factories {
 	private List<Factory> withKinds(List<FactoryRow> rows) {
 		Map<Long, List<FactoryMenus.KindRef>> kinds = menus.kinds(rows.stream().map(FactoryRow::id).toList());
 		return rows.stream().map(row -> new Factory(row.id(), row.name(), row.code(), row.isActive(),
-			row.userCount(), row.createdAt(), kinds.getOrDefault(row.id(), List.of()))).toList();
+			row.userCount(), row.createdAt(), kinds.getOrDefault(row.id(), List.of()), row.latitude(),
+			row.longitude())).toList();
 	}
 
 	/** Yeni fabrika istegin sirketinin semasina acilir. */
@@ -129,12 +137,13 @@ class Factories {
 		ValidationErrors errors = new ValidationErrors();
 		String name = text(request.name(), "name", MAX_NAME, errors);
 		String code = code(request.code(), null, errors);
+		Place place = place(request, null, errors);
 		errors.throwIfAny();
 		LocalDateTime now = Timestamps.now();
 		long id = jdbc.sql("""
-			insert into factories (name, code, is_active, created_at, updated_at)
-			values (:name, :code, :active, :now, :now) returning id
-			""").param("name", name).param("code", code)
+			insert into factories (name, code, is_active, latitude, longitude, created_at, updated_at)
+			values (:name, :code, :active, :lat, :lon, :now, :now) returning id
+			""").param("name", name).param("code", code).param("lat", place.latitude()).param("lon", place.longitude())
 			.param("active", request.isActive() == null || request.isActive()).param("now", now)
 			.query(Long.class).single();
 		return get(id);
@@ -147,13 +156,39 @@ class Factories {
 		ValidationErrors errors = new ValidationErrors();
 		String name = request.name() == null ? current.name() : text(request.name(), "name", MAX_NAME, errors);
 		String code = request.code() == null ? current.code() : code(request.code(), id, errors);
+		Place place = place(request, current, errors);
 		errors.throwIfAny();
 		jdbc.sql("""
-			update factories set name = :name, code = :code, is_active = :active, updated_at = :now where id = :id
-			""").param("name", name).param("code", code)
+			update factories set name = :name, code = :code, is_active = :active, latitude = :lat, longitude = :lon,
+				updated_at = :now where id = :id
+			""").param("name", name).param("code", code).param("lat", place.latitude()).param("lon", place.longitude())
 			.param("active", request.isActive() == null ? current.isActive() : request.isActive())
 			.param("now", Timestamps.now()).param("id", id).update();
 		return get(id);
+	}
+
+	/** Sirketin adi ve butun fabrikalari, pasifler de (sirket geneli). */
+	@Transactional(readOnly = true)
+	Company company(String name) {
+		return new Company(name, all());
+	}
+
+	private record Place(BigDecimal latitude, BigDecimal longitude) {
+	}
+
+	/** Guncellemede ikisi de verilmezse yer degismez. */
+	private static Place place(SaveRequest request, Factory current, ValidationErrors errors) {
+		BigDecimal lat = request.latitude();
+		BigDecimal lon = request.longitude();
+		if (lat == null && lon == null) {
+			return current == null ? new Place(null, null) : new Place(current.latitude(), current.longitude());
+		}
+		if (lat == null || lon == null) {
+			errors.add(lat == null ? "latitude" : "longitude", "Enlem ve boylam birlikte girilmeli.");
+		} else if (lat.abs().compareTo(BigDecimal.valueOf(90)) > 0 || lon.abs().compareTo(BigDecimal.valueOf(180)) > 0) {
+			errors.add("latitude", "Geçersiz konum.");
+		}
+		return new Place(lat, lon);
 	}
 
 	/** Kullanicinin fabrikalari (id sirasiyla). */

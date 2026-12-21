@@ -38,7 +38,8 @@ import java.util.Optional;
 class FactoryFilter extends OncePerRequestFilter {
 
 	static final String HEADER = "X-Factory-Id";
-	static final String COMPANY_PATHS = "/api/integrations/";
+	/** Butun fabrikalarla acilir: entegrasyonlar ve sirket geneli (docs/COMPANY_OVERVIEW.md). */
+	static final List<String> COMPANY_PATHS = List.of("/api/integrations/", "/api/company/");
 	static final String PLATFORM_PATHS = "/api/platform/";
 	static final List<String> UNSCOPED_PATHS = List.of("/api/auth/", "/api/me/factories");
 
@@ -78,7 +79,7 @@ class FactoryFilter extends OncePerRequestFilter {
 		// Fabrika denetimi de sirketin semasinda; restore en bastaki duruma doner
 		Object previous = TenantContext.open(company.get(), null, false);
 		try {
-			if (path.startsWith(COMPANY_PATHS)) {
+			if (COMPANY_PATHS.stream().anyMatch(path::startsWith)) {
 				TenantContext.open(company.get(), null, true);
 			} else if (UNSCOPED_PATHS.stream().noneMatch(path::startsWith)) {
 				Selection selection = factory(request, response, user, authentication);
