@@ -1,10 +1,13 @@
 package com.olivamore.api.factory;
 
+import com.olivamore.api.devdata.DemoDataSeeder;
 import com.olivamore.api.support.Api;
 import com.olivamore.api.support.ApiIntegrationTest;
+import com.olivamore.api.support.DemoSnapshot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import tools.jackson.databind.JsonNode;
 
@@ -30,6 +33,9 @@ class CompanyOverviewIT {
 
 	@LocalServerPort
 	int port;
+
+	@Autowired
+	DemoDataSeeder seeder;
 
 	private Api api;
 
@@ -131,6 +137,59 @@ class CompanyOverviewIT {
 			assertThat(factory.has("name")).isTrue();
 			assertThat(factory.has("active_batches")).isFalse();
 			assertThat(factory.has("at_work")).isFalse();
+		} finally {
+			api.put("/api/roles/" + id, Map.of("name", "guard", "permissions", permissions));
+		}
+	}
+
+	@Test
+	void everyVehicleAndDriverOfTheCompanyWithoutAFactory() {
+		// fabrika agi (arac, sofor, sefer) demo verisinde ayri adim
+		seeder.network(DemoSnapshot.LAST_DAY, port, DemoDataSeeder.TEST_COMPANIES);
+		// kurulum oturumlari dusurur: yeni token onbellegi
+		api = Api.on(port).as(ADMIN);
+		JsonNode vehicles = Api.data(api.as(GM).inFactory(null).get("/api/company/vehicles"));
+		assertThat(vehicles).isNotEmpty();
+		java.util.Set<Long> homes = new java.util.HashSet<>();
+		for (JsonNode vehicle : vehicles) {
+			assertThat(vehicle.get("here").asBoolean()).isTrue();
+			assertThat(vehicle.get("state").asText()).isIn("on_road", "arrived", "returning", "boarded", "idle");
+			if (vehicle.hasNonNull("factory_id")) {
+				homes.add(vehicle.get("factory_id").asLong());
+			}
+		}
+		assertThat(homes).as("iki fabrikanin araclari").hasSize(2);
+		assertThat(vehicles.findValuesAsString("state")).contains("on_road");
+
+		JsonNode drivers = Api.data(api.as(GM).inFactory(null).get("/api/company/drivers"));
+		assertThat(drivers).isNotEmpty();
+		int previous = -1;
+		List<String> order = List.of("on_road", "arrived", "returning", "boarded", "at_work", "on_leave", "off");
+		for (JsonNode driver : drivers) {
+			int index = order.indexOf(driver.get("state").asText());
+			assertThat(index).as(driver.toString()).isGreaterThanOrEqualTo(previous);
+			previous = index;
+			if (index <= 3) {
+				assertThat(driver.hasNonNull("plate")).as(driver.toString()).isTrue();
+			}
+		}
+		// fabrika paneli eskisi gibi: fabrika secmeden acilmaz
+		assertThat(api.as(GM).inFactory(null).get("/api/vehicle-statuses").status()).isEqualTo(422);
+		assertThat(api.as(PLANNER).inFactory(null).get("/api/company/vehicles").status()).isEqualTo(403);
+	}
+
+	@Test
+	void theVehiclePagesNeedTheVehiclePermissionToo() {
+		JsonNode guard = role("guard");
+		long id = guard.get("id").asLong();
+		List<String> permissions = new ArrayList<>();
+		guard.get("permissions").forEach(p -> permissions.add(p.asText()));
+		List<String> widened = new ArrayList<>(permissions);
+		widened.add("company.overview");
+		assertThat(api.put("/api/roles/" + id, Map.of("name", "guard", "permissions", widened)).status()).isEqualTo(200);
+		try {
+			assertThat(api.as(GUARD).inFactory(null).get("/api/company/vehicles").status()).isEqualTo(403);
+			assertThat(api.as(GUARD).inFactory(null).get("/api/company/drivers").status()).isEqualTo(403);
 		} finally {
 			api.put("/api/roles/" + id, Map.of("name", "guard", "permissions", permissions));
 		}

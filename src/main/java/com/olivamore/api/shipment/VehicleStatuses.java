@@ -29,11 +29,15 @@ class VehicleStatuses {
 	 * @param load        yukun adlari; {@code shipment.view} yoksa bos
 	 * @param recordedAt  son konumun ani ve hizi; {@code vehicle.track} yoksa bos
 	 * @param lastToName  biten son seferin varisi @param nextToName hazirlanan ilk seferin varisi
+	 * @param factoryId   aracin ev fabrikasi (sirket geneli haritasinda pini); ortak ya da kiralik aracta bos
+	 * @param driverUserId soforun hesabi; seferdeki ya da aractaki, hesabi yoksa bos
+	 * @param lat         son konum; {@code vehicle.track} yoksa ya da konum gelmediyse bos
 	 */
 	record Status(long vehicleId, String plate, String name, String typeName, String ownerType, String factoryName,
 		boolean here, String state, LocalDateTime since, String driverName, Long tripId, String tripNumber,
 		boolean isPickup, String fromName, String toName, String load, Integer speedKmh, LocalDateTime recordedAt,
-		String lastToName, LocalDateTime lastDeliveredAt, String nextToName, LocalDateTime nextPlannedAt) {
+		String lastToName, LocalDateTime lastDeliveredAt, String nextToName, LocalDateTime nextPlannedAt,
+		Long factoryId, Long driverUserId, Double lat, Double lon) {
 	}
 
 	private final JdbcClient jdbc;
@@ -47,7 +51,14 @@ class VehicleStatuses {
 	/** Yoldakiler once, sonra plakaya gore; seferler baska fabrikanin olsa da gorunur. */
 	@Transactional(readOnly = true)
 	List<Status> all(boolean withLoad, boolean withPosition) {
-		long factory = ShipmentLimits.factory();
+		return all(ShipmentLimits.factory(), withLoad, withPosition);
+	}
+
+	/**
+	 * {@code factory} bos ise sirket geneli (docs/COMPANY_OVERVIEW.md 3): her arac {@code here} sayilir.
+	 */
+	@Transactional(readOnly = true)
+	List<Status> all(Long factory, boolean withLoad, boolean withPosition) {
 		return companyWide.read(() -> jdbc.sql("""
 			with trips as (
 				select s.*, case when s.is_pickup then 'Zeytin toplama' else coalesce(ff.name, fp.name) end as from_name,
@@ -60,7 +71,8 @@ class VehicleStatuses {
 				where s.vehicle_id is not null
 			), vehicle_states as (
 				select v.id as vehicle_id, v.plate, v.name, vt.name as type_name, v.owner_type, f.name as factory_name,
-					coalesce(v.factory_id = :factory, v.owner_type in ('company', 'rented'))
+					cast(:factory as bigint) is null
+						or coalesce(v.factory_id = :factory, v.owner_type in ('company', 'rented'))
 						or coalesce(:factory in (t.from_factory_id, t.to_factory_id), false) as here,
 					case
 						when t.arrived_at is not null then 'arrived'
@@ -72,7 +84,8 @@ class VehicleStatuses {
 					end as state,
 					t.id as trip_id, t.number as trip_number, coalesce(t.is_pickup, false) as is_pickup, t.from_name,
 					t.to_name, t.departed_at, t.arrived_at, b.boarded_at, left_by.left_at,
-					coalesce(t.driver_name, u.name) as driver_name,
+					coalesce(t.driver_name, u.name) as driver_name, v.factory_id,
+					case when t.id is not null then t.driver_user_id else b.user_id end as driver_user_id,
 					last.to_name as last_to_name, last.delivered_at as last_delivered_at,
 					next.to_name as next_to_name, next.planned_at as next_planned_at
 				from vehicles v
@@ -98,9 +111,10 @@ class VehicleStatuses {
 				case when :with_load then (select string_agg(distinct l.description, ', ') from shipment_lines l
 					where l.shipment_id = d.trip_id) end as load,
 				cast(round(p.speed_mps * 3.6) as integer) as speed_kmh, p.recorded_at,
-				d.last_to_name, d.last_delivered_at, d.next_to_name, d.next_planned_at
+				d.last_to_name, d.last_delivered_at, d.next_to_name, d.next_planned_at, d.factory_id, d.driver_user_id,
+				p.lat::float8 as lat, p.lon::float8 as lon
 			from vehicle_states d
-			left join lateral (select l.speed_mps, l.recorded_at from vehicle_positions l
+			left join lateral (select l.speed_mps, l.recorded_at, l.lat, l.lon from vehicle_positions l
 				where :with_position and l.shipment_id = d.trip_id order by l.recorded_at desc limit 1) p on true
 			order by array_position(array['on_road', 'arrived', 'returning', 'boarded', 'idle'], d.state), d.plate
 			""").param("factory", factory).param("return_after", Timestamps.now().minusHours(RETURN_HOURS))
