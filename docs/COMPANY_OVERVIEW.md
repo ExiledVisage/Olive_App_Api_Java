@@ -86,6 +86,10 @@ Durum (2026-12-21): plan; kod yok. Tasarim: claude.ai/artifact/7xJDEM4Tqy5UNwMkR
 - Musteri: acik siparis, sezon satisi (adet / kg ve tutar), son siparis, siparis verdigi fabrikalar.
 - Nakliyeci: arac sayisi, bu ay sefer, calistigi fabrikalar.
 - Kart Firmalar'daki firma ekranina gider (bugunku sayfa).
+- Yapildi: `?kind&q` (sezon her zaman Ekim'den bugune). Bolumler: tedarikci supplier.view (alim tutari
+  production_batch.price), musteri customer.view (olculer order.view), nakliyeci partner.view. Gonderici firmalar
+  listede yok. Uygulamada Firmalar sirket geneli Menu sekmesinde (alt cubuga sigmadi); tedarikci sayfasinda
+  getirisler fabrikanin verisi oldugu icin sirket genelinde gizli.
 
 ### 6. Satis ve stok: `GET /api/company/sales`
 

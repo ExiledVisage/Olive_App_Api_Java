@@ -137,6 +137,8 @@ class CompanyOverviewIT {
 			assertThat(factory.has("name")).isTrue();
 			assertThat(factory.has("active_batches")).isFalse();
 			assertThat(factory.has("at_work")).isFalse();
+			// Firmalar: tedarikci, musteri ve firma gorme izni yok, liste bos
+			assertThat(Api.data(api.as(GUARD).inFactory(null).get("/api/company/partners")).get("partners")).isEmpty();
 		} finally {
 			api.put("/api/roles/" + id, Map.of("name", "guard", "permissions", permissions));
 		}
@@ -285,6 +287,34 @@ class CompanyOverviewIT {
 			.status()).isEqualTo(422);
 		assertThat(api.as(PLANNER).inFactory(null).get("/api/company/factories/compare?from=" + from + "&to=" + to)
 			.status()).isEqualTo(403);
+	}
+
+	@Test
+	void suppliersCustomersAndCarriersAcrossFactories() {
+		JsonNode all = Api.data(api.as(GM).inFactory(null).get("/api/company/partners"));
+		assertThat(all.get("season").asText()).endsWith("-10-01");
+		List<String> kinds = new ArrayList<>();
+		all.get("partners").forEach(p -> kinds.add(p.get("kind").asText()));
+		assertThat(kinds).contains("supplier", "customer");
+		JsonNode top = all.get("partners").get(0);
+		assertThat(top.get("kind").asText()).isEqualTo("supplier");
+		assertThat(top.get("olive_kg").asDouble()).isPositive();
+		assertThat(top.get("factories")).isNotEmpty();
+		assertThat(top.has("last_delivery")).isTrue();
+
+		JsonNode customers = Api.data(api.as(GM).inFactory(null).get("/api/company/partners?kind=customer"))
+			.get("partners");
+		assertThat(customers).isNotEmpty();
+		customers.forEach(c -> assertThat(c.get("kind").asText()).isEqualTo("customer"));
+		String name = customers.get(0).get("name").asText();
+		JsonNode found = Api.data(api.as(GM).inFactory(null).get("/api/company/partners?q="
+			+ java.net.URLEncoder.encode(name.substring(0, Math.min(name.length(), 5)).toUpperCase(java.util.Locale.ROOT),
+				java.nio.charset.StandardCharsets.UTF_8))).get("partners");
+		assertThat(found).isNotEmpty();
+		assertThat(found.size()).isLessThan(all.get("partners").size());
+
+		assertThat(api.as(GM).inFactory(null).get("/api/company/partners?kind=x").status()).isEqualTo(422);
+		assertThat(api.as(PLANNER).inFactory(null).get("/api/company/partners").status()).isEqualTo(403);
 	}
 
 	private JsonNode role(String name) {
