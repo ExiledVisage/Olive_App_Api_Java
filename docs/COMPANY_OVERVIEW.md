@@ -56,11 +56,14 @@ Durum (2026-12-21): plan; kod yok. Tasarim: claude.ai/artifact/7xJDEM4Tqy5UNwMkR
   durdugu icin gunluk toplami guvenilir degil, yag kilosu Fabrikalar karsilastirmasinda (5. asama) gelir. Akis her
   kaynaktan en cok 50, toplam 50 satir; sayfalama yok. Izin talebi fabrikasiz ("Sirket").
 
-### 2. Fabrikalar: `GET /api/company/factories?from&to`
+### 2. Fabrikalar: `GET /api/company/factories/compare?from&to`
 
 - Fabrika basina: gelen zeytin, yag, randiman, ortalama asitlik, pirina; dolum adedi ve firesi; tank dolulugu
   (bugun); mesaide / kadro. Fabrikanin turune uymayan olcu bos (dolum fabrikasinda randiman yok).
 - Donem: bugun, bu hafta, sezon (Ekim'den bugune) ve tarih araligi. Olcu secilince fabrikalar cubukla siralanir.
+- Yapildi: `/api/company/factories` fabrika listesi oldugu icin uc `/compare`; analiz izni ister, mesai sutunu
+  mesai izniyle. Yag/randiman/asitlik analizdeki parti hesabi; fire = paketleme firesi / (kullanilan + fire);
+  tank dolulugu litre kapasiteli son tanklarin toplami. Tarih araligi secimi ilk surumde yok (bugun/hafta/sezon).
 
 ### 3. Araclar: `GET /api/company/vehicles`, `GET /api/company/drivers`
 

@@ -247,6 +247,46 @@ class CompanyOverviewIT {
 		assertThat(api.as(GM).inFactory(null).get("/api/leave/requests").status()).isEqualTo(200);
 	}
 
+	@Test
+	void factoriesSideBySideForThePeriod() {
+		String to = DemoSnapshot.LAST_DAY.toString();
+		String from = DemoSnapshot.LAST_DAY.minusDays(400).toString();
+		JsonNode compare = Api.data(api.as(GM).inFactory(null)
+			.get("/api/company/factories/compare?from=" + from + "&to=" + to));
+		assertThat(compare.get("from").asText()).isEqualTo(from);
+		JsonNode factories = compare.get("factories");
+		assertThat(factories).hasSize(2);
+		double olive = 0;
+		double oil = 0;
+		for (JsonNode factory : factories) {
+			olive += factory.path("olive_kg").asDouble();
+			oil += factory.path("oil_kg").asDouble();
+			assertThat(factory.get("staff").asInt()).isPositive();
+			assertThat(factory.has("at_work")).isTrue();
+		}
+		assertThat(olive).isPositive();
+		assertThat(oil).isPositive();
+		assertThat(compare.get("company").get("olive_kg").asDouble()).isCloseTo(olive, org.assertj.core.data.Offset.offset(1.0));
+		assertThat(compare.get("company").get("oil_kg").asDouble()).isCloseTo(oil, org.assertj.core.data.Offset.offset(1.0));
+		JsonNode yielding = null;
+		for (JsonNode factory : factories) {
+			if (factory.has("yield_pct")) {
+				yielding = factory;
+			}
+		}
+		assertThat(yielding.get("yield_pct").asDouble()).isBetween(1.0, 60.0);
+
+		// Bos donem: olcu yok, kadro var
+		JsonNode empty = Api.data(api.as(GM).inFactory(null)
+			.get("/api/company/factories/compare?from=2001-01-01&to=2001-01-31"));
+		assertThat(empty.get("factories").get(0).has("oil_kg")).isFalse();
+		assertThat(empty.get("company").has("oil_kg")).isFalse();
+		assertThat(api.as(GM).inFactory(null).get("/api/company/factories/compare?from=2001-02-01&to=2001-01-01")
+			.status()).isEqualTo(422);
+		assertThat(api.as(PLANNER).inFactory(null).get("/api/company/factories/compare?from=" + from + "&to=" + to)
+			.status()).isEqualTo(403);
+	}
+
 	private JsonNode role(String name) {
 		for (JsonNode role : Api.data(api.inFactory(null).get("/api/roles"))) {
 			if (role.get("name").asText().equals(name)) {
