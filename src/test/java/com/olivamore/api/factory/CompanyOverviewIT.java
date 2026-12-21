@@ -195,6 +195,58 @@ class CompanyOverviewIT {
 		}
 	}
 
+	@Test
+	void everyoneWithTheirStateAndFactoryCounts() {
+		JsonNode before = Api.data(api.as(GM).inFactory(null).get("/api/company/people"));
+		// Ayvalik'ta calisan, su an iceride olmayan biri elle iceri alinir
+		JsonNode worker = null;
+		for (JsonNode person : before.get("people")) {
+			List<String> factories = new ArrayList<>();
+			person.get("factories").forEach(f -> factories.add(f.asText()));
+			if (factories.equals(List.of("Ayvalık")) && !person.get("state").asText().equals("in")) {
+				worker = person;
+				break;
+			}
+		}
+		assertThat(worker).as("Ayvalik calisani").isNotNull();
+		String at = com.olivamore.api.shared.time.Timestamps.now().minusMinutes(10)
+			.truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString();
+		assertThat(api.inFactory(1L).post("/api/attendance/events", Map.of("user_id", worker.get("id").asLong(),
+			"kind", "in", "occurred_at", at, "note", "Sirket geneli testi")).status()).isEqualTo(201);
+
+		JsonNode people = Api.data(api.as(GM).inFactory(null).get("/api/company/people"));
+		int total = 0;
+		for (String state : List.of("in", "leave", "out", "absent", "expected", "none")) {
+			total += people.get("counts").get(state).asInt();
+		}
+		assertThat(total).isEqualTo(people.get("people").size());
+		assertThat(people.get("factories")).hasSize(2);
+		JsonNode inside = null;
+		int previous = -1;
+		List<String> order = List.of("in", "leave", "out", "absent", "expected", "none");
+		for (JsonNode person : people.get("people")) {
+			int index = order.indexOf(person.get("state").asText());
+			assertThat(index).isGreaterThanOrEqualTo(previous);
+			previous = index;
+			if (person.get("id").asLong() == worker.get("id").asLong()) {
+				inside = person;
+			}
+		}
+		assertThat(inside.get("state").asText()).isEqualTo("in");
+		assertThat(inside.get("factory").asText()).isEqualTo("Ayvalık");
+		JsonNode ayvalik = people.get("factories").get(1);
+		assertThat(ayvalik.get("name").asText()).isEqualTo("Ayvalık");
+		assertThat(ayvalik.get("counts").get("in").asInt()).isPositive();
+
+		JsonNode hours = Api.data(api.as(GM).inFactory(null).get("/api/company/people/hours"));
+		assertThat(hours).hasSize(7);
+		assertThat(api.as(GM).inFactory(null).get("/api/company/people/hours?from=2026-01-10&to=2026-01-01").status())
+			.isEqualTo(422);
+		assertThat(api.as(PLANNER).inFactory(null).get("/api/company/people").status()).isEqualTo(403);
+		// izin talepleri sirketin: fabrika secmeden de
+		assertThat(api.as(GM).inFactory(null).get("/api/leave/requests").status()).isEqualTo(200);
+	}
+
 	private JsonNode role(String name) {
 		for (JsonNode role : Api.data(api.inFactory(null).get("/api/roles"))) {
 			if (role.get("name").asText().equals(name)) {
