@@ -117,6 +117,16 @@ Durum (2026-12-21): plan; kod yok. Tasarim: claude.ai/artifact/7xJDEM4Tqy5UNwMkR
 
 Gruplar: acil (tank, entegrasyon), onay bekleyen, yaklasan ve geciken.
 
+- Yapildi: her tur kendi gorme izniyle: tank storage_unit.view, entegrasyon integration.view, izin leave.manage,
+  analiz batch_process.view (onaylayan degil goren; genel mudur onaylamaz ama gorur, onay dugmesi asama sayfasinda
+  izne gore), arac vehicle.view, sevkiyat shipment.view, gelmeyen attendance.view. Tank: etkin son tanklar, kendi
+  biriminde (litre/kg, urun yogunluguyla). Entegrasyon: duraklatilmamis, son hata son basarili esitlemeden yeni
+  (Satis ve stok ile ayni; 24 saat siniri yok, suren hata gorunur). Gelmeyen: fabrika basina tek satir, adlar ile;
+  kural Kisiler'deki "gelmedi" (attendance modulunun `AbsentPeople` servisi). Yanit metin degil veri tasir
+  (kind, subject, detail, quantity...); metin uygulamada. Uygulamada Menu > Uyarilar; Genel'de "Dikkat" ilk uc
+  uyari + Hepsi. Fabrikanin kaydina (tank, asama, sevkiyat) dokununca o fabrikaya gecilir ve kayit ustte acilir;
+  sirketin kaydi (izin, arac, baglanti) sirket genelinde acilir. Genel'in akis satirlari da ayni yolla acilir.
+
 ## Asamalar (her biri ayri commit; API ve Flutter birlikte)
 
 1. Temel: izin, "Genel mudur" demo rolu, `/api/company/**` kapsami, `factories.lat/lon`; Flutter'da girisin Genel'e

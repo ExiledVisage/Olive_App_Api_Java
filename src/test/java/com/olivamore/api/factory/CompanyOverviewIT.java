@@ -141,6 +141,8 @@ class CompanyOverviewIT {
 			assertThat(Api.data(api.as(GUARD).inFactory(null).get("/api/company/partners")).get("partners")).isEmpty();
 			// Satis ve stok: bolumler yok
 			assertThat(Api.data(api.as(GUARD).inFactory(null).get("/api/company/sales")).size()).isZero();
+			// Uyarilar: hicbir turun gorme izni yok
+			assertThat(Api.data(api.as(GUARD).inFactory(null).get("/api/company/alerts")).get("alerts")).isEmpty();
 		} finally {
 			api.put("/api/roles/" + id, Map.of("name", "guard", "permissions", permissions));
 		}
@@ -350,6 +352,48 @@ class CompanyOverviewIT {
 		assertThat(sales.get("bulk").get(0).get("total").asDouble()).isPositive();
 		assertThat(sales.has("shops")).isTrue();
 		assertThat(api.as(PLANNER).inFactory(null).get("/api/company/sales").status()).isEqualTo(403);
+	}
+
+	@Test
+	void alertsGroupedWithWhereToGo() {
+		long type = Api.data(api.inFactory(null).get("/api/vehicle-types")).get(0).get("id").asLong();
+		java.time.LocalDate today = java.time.LocalDate.now(java.time.ZoneOffset.UTC);
+		long vehicle = Api.id(api.inFactory(null).post("/api/vehicles", Map.of("plate", "45 UYR 10", "vehicle_type_id",
+			type, "owner_type", "company", "inspection_until", today.plusDays(10).toString(), "insurance_until",
+			today.plusYears(1).toString())));
+
+		JsonNode body = Api.data(api.as(GM).inFactory(null).get("/api/company/alerts"));
+		JsonNode alerts = body.get("alerts");
+		int total = 0;
+		for (JsonNode count : body.get("counts")) {
+			total += count.asInt();
+		}
+		assertThat(total).isEqualTo(alerts.size());
+		List<String> groups = List.of("urgent", "approval", "upcoming");
+		int previous = 0;
+		JsonNode inspection = null;
+		for (JsonNode alert : alerts) {
+			int index = groups.indexOf(alert.get("group").asText());
+			assertThat(index).as(alert.toString()).isGreaterThanOrEqualTo(previous);
+			previous = index;
+			if (alert.get("kind").asText().equals("vehicle_document") && alert.get("ref_id").asLong() == vehicle) {
+				assertThat(alert.get("detail").asText()).as("sigorta bir yil sonra, uyari yok").isEqualTo("inspection");
+				inspection = alert;
+			}
+			if (alert.get("kind").asText().equals("tank_full")) {
+				assertThat(alert.get("quantity").asInt()).isGreaterThanOrEqualTo(90);
+				assertThat(alert.hasNonNull("factory_id")).isTrue();
+			}
+			if (alert.get("kind").asText().equals("analysis_pending")) {
+				assertThat(alert.hasNonNull("factory")).isTrue();
+			}
+		}
+		assertThat(inspection).isNotNull();
+		assertThat(inspection.get("group").asText()).isEqualTo("upcoming");
+		assertThat(inspection.get("quantity").asInt()).isEqualTo(10);
+		assertThat(inspection.get("date").asText()).isEqualTo(today.plusDays(10).toString());
+
+		assertThat(api.as(PLANNER).inFactory(null).get("/api/company/alerts").status()).isEqualTo(403);
 	}
 
 	private JsonNode role(String name) {
